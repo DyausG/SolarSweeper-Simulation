@@ -1,0 +1,16 @@
+{
+  "command": [
+    "python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "simulation/tests",
+    "-v"
+  ],
+  "python": "3.12.1 (tags/v3.12.1:2305ca5, Dec  7 2023, 22:03:25) [MSC v.1937 64 bit (AMD64)]",
+  "exit_code": 0,
+  "scope": "Disposable copy: all tests, CAD export and report/cache mutations are isolated",
+  "original_baseline_or_audit_writers_invoked": false,
+  "temporary_workspace_retained": false
+}

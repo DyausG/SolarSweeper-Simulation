@@ -1,0 +1,2 @@
+# Preserve byte-for-byte baseline, evidence and imported sources on every checkout.
+* -text

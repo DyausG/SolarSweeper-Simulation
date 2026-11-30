@@ -1,0 +1,327 @@
+{
+  "interrupted_disarm_1": {
+    "passed": true,
+    "rejected_commands": [
+      {
+        "op": 17,
+        "kind": 2,
+        "payload": {
+          "err": "REFERENCE",
+          "ok": 0,
+          "st": "STOPPING"
+        }
+      },
+      {
+        "op": 18,
+        "kind": 2,
+        "payload": {
+          "err": "STATE",
+          "ok": 0,
+          "st": "STOPPING"
+        }
+      },
+      {
+        "op": 19,
+        "kind": 2,
+        "payload": {
+          "err": "STATE",
+          "ok": 0,
+          "st": "STOPPING"
+        }
+      },
+      {
+        "op": 16,
+        "kind": 2,
+        "payload": {
+          "err": "STATE",
+          "ok": 0,
+          "st": "STOPPING"
+        }
+      }
+    ],
+    "stop_distance_mm": 3.1299999999999972
+  },
+  "interrupted_disarm_-1": {
+    "passed": true,
+    "rejected_commands": [
+      {
+        "op": 17,
+        "kind": 2,
+        "payload": {
+          "err": "REFERENCE",
+          "ok": 0,
+          "st": "STOPPING"
+        }
+      },
+      {
+        "op": 18,
+        "kind": 2,
+        "payload": {
+          "err": "STATE",
+          "ok": 0,
+          "st": "STOPPING"
+        }
+      },
+      {
+        "op": 19,
+        "kind": 2,
+        "payload": {
+          "err": "STATE",
+          "ok": 0,
+          "st": "STOPPING"
+        }
+      },
+      {
+        "op": 16,
+        "kind": 2,
+        "payload": {
+          "err": "STATE",
+          "ok": 0,
+          "st": "STOPPING"
+        }
+      }
+    ],
+    "stop_distance_mm": 3.1299999999999955
+  },
+  "confirmed_then_link_lost": {
+    "passed": true,
+    "state": "EMERGENCY_STOP_PENDING",
+    "stop_status": {
+      "requested": true,
+      "request_acknowledged": true,
+      "outputs_confirmed": false,
+      "confirmation": "REQUESTED",
+      "source": "unconfirmed",
+      "observed_at_ms": 11220,
+      "observation_age_ms": 700,
+      "physical_rest_confirmed": false
+    }
+  },
+  "invalid_kind": {
+    "passed": true,
+    "stop_status": {
+      "requested": true,
+      "request_acknowledged": true,
+      "outputs_confirmed": false,
+      "confirmation": "REQUESTED",
+      "source": "unconfirmed",
+      "observed_at_ms": null,
+      "observation_age_ms": null,
+      "physical_rest_confirmed": false
+    }
+  },
+  "invalid_opcode": {
+    "passed": true,
+    "stop_status": {
+      "requested": true,
+      "request_acknowledged": true,
+      "outputs_confirmed": false,
+      "confirmation": "REQUESTED",
+      "source": "unconfirmed",
+      "observed_at_ms": null,
+      "observation_age_ms": null,
+      "physical_rest_confirmed": false
+    }
+  },
+  "invalid_sequence": {
+    "passed": true,
+    "stop_status": {
+      "requested": true,
+      "request_acknowledged": true,
+      "outputs_confirmed": false,
+      "confirmation": "REQUESTED",
+      "source": "unconfirmed",
+      "observed_at_ms": null,
+      "observation_age_ms": null,
+      "physical_rest_confirmed": false
+    }
+  },
+  "invalid_boot": {
+    "passed": true,
+    "stop_status": {
+      "requested": true,
+      "request_acknowledged": true,
+      "outputs_confirmed": false,
+      "confirmation": "REQUESTED",
+      "source": "unconfirmed",
+      "observed_at_ms": null,
+      "observation_age_ms": null,
+      "physical_rest_confirmed": false
+    }
+  },
+  "invalid_pg": {
+    "passed": true,
+    "stop_status": {
+      "requested": true,
+      "request_acknowledged": true,
+      "outputs_confirmed": false,
+      "confirmation": "REQUESTED",
+      "source": "unconfirmed",
+      "observed_at_ms": null,
+      "observation_age_ms": null,
+      "physical_rest_confirmed": false
+    }
+  },
+  "invalid_en_missing": {
+    "passed": true,
+    "stop_status": {
+      "requested": true,
+      "request_acknowledged": true,
+      "outputs_confirmed": false,
+      "confirmation": "REQUESTED",
+      "source": "unconfirmed",
+      "observed_at_ms": 12020,
+      "observation_age_ms": 80,
+      "physical_rest_confirmed": false
+    }
+  },
+  "supplied_trace_review": {
+    "passed": true,
+    "traces": {
+      "background_completed": {
+        "passed": true,
+        "samples": 220,
+        "post_terminal_ms": 4380,
+        "rail_to_1V_ms": 420
+      },
+      "background_lost_stop": {
+        "passed": true,
+        "samples": 130,
+        "post_terminal_ms": 2220,
+        "rail_to_1V_ms": 460
+      },
+      "disarm_1": {
+        "passed": true,
+        "samples": 131,
+        "post_terminal_ms": 2340,
+        "rail_to_1V_ms": 460
+      },
+      "disarm_-1": {
+        "passed": true,
+        "samples": 131,
+        "post_terminal_ms": 2340,
+        "rail_to_1V_ms": 460
+      },
+      "foreign_status": {
+        "passed": true,
+        "samples": 131,
+        "post_terminal_ms": 2340,
+        "rail_to_1V_ms": 460
+      },
+      "estop_pressed": {
+        "passed": true,
+        "samples": 131,
+        "post_terminal_ms": 2600,
+        "rail_to_1V_ms": 440
+      },
+      "hard_chain_open": {
+        "passed": true,
+        "samples": 131,
+        "post_terminal_ms": 2600,
+        "rail_to_1V_ms": 440
+      },
+      "hard_overtravel": {
+        "passed": true,
+        "samples": 131,
+        "post_terminal_ms": 2600,
+        "rail_to_1V_ms": 440
+      },
+      "mutation_control": {
+        "passed": true,
+        "samples": 131,
+        "post_terminal_ms": 2340,
+        "rail_to_1V_ms": 460
+      },
+      "leak": {
+        "passed": true,
+        "samples": 131,
+        "post_terminal_ms": 2600,
+        "rail_to_1V_ms": 460
+      },
+      "lease": {
+        "passed": true,
+        "samples": 131,
+        "post_terminal_ms": 2200,
+        "rail_to_1V_ms": 460
+      },
+      "invalid_stop_up": {
+        "passed": true,
+        "samples": 131,
+        "post_terminal_ms": 2340,
+        "rail_to_1V_ms": 460
+      },
+      "invalid_stop_en": {
+        "passed": true,
+        "samples": 131,
+        "post_terminal_ms": 2340,
+        "rail_to_1V_ms": 460
+      },
+      "invalid_stop_rc": {
+        "passed": true,
+        "samples": 131,
+        "post_terminal_ms": 2340,
+        "rail_to_1V_ms": 460
+      },
+      "old_status": {
+        "passed": true,
+        "samples": 131,
+        "post_terminal_ms": 2340,
+        "rail_to_1V_ms": 460
+      },
+      "pending_background": {
+        "passed": true,
+        "samples": 232,
+        "post_terminal_ms": 4260,
+        "rail_to_1V_ms": 460
+      },
+      "remote_False": {
+        "passed": true,
+        "samples": 131,
+        "post_terminal_ms": 2340,
+        "rail_to_1V_ms": 460
+      },
+      "remote_True": {
+        "passed": true,
+        "samples": 131,
+        "post_terminal_ms": 2200,
+        "rail_to_1V_ms": 460
+      },
+      "reconnected": {
+        "passed": true,
+        "samples": 111,
+        "post_terminal_ms": 2200,
+        "rail_to_1V_ms": 0
+      },
+      "stop_after_disarm": {
+        "passed": true,
+        "samples": 131,
+        "post_terminal_ms": 2340,
+        "rail_to_1V_ms": 460
+      },
+      "stop_after_fault": {
+        "passed": true,
+        "samples": 131,
+        "post_terminal_ms": 2600,
+        "rail_to_1V_ms": 460
+      },
+      "jam": {
+        "passed": true,
+        "samples": 130,
+        "post_terminal_ms": 2540,
+        "rail_to_1V_ms": 460
+      },
+      "partial_stop_delivery": {
+        "passed": true,
+        "samples": 131,
+        "post_terminal_ms": 2320,
+        "rail_to_1V_ms": 460
+      },
+      "stop_then_lost_disarm": {
+        "passed": true,
+        "samples": 131,
+        "post_terminal_ms": 2320,
+        "rail_to_1V_ms": 460
+      }
+    }
+  }
+}

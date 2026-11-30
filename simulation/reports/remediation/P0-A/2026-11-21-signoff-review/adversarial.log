@@ -1,0 +1,56 @@
+TAP version 13
+# 500 ms from the prior valid observation: Stop: outputs off confirmed by serial · Model settling: quiet for 100 ms (synthetic) | EMERGENCY_STOP
+# Subtest: watchdog boot change cannot extend the old serial confirmation
+not ok 1 - watchdog boot change cannot extend the old serial confirmation
+  ---
+  duration_ms: 7.9043
+  type: 'test'
+  location: 'simulation\\reports\\remediation\\P0-A\\2026-11-21-signoff-review\\review_probe.cjs:15:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input was expected to not match the regular expression /outputs off confirmed by serial/. Input:
+    
+    'Stop: outputs off confirmed by serial · Model settling: quiet for 100 ms (synthetic)'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'Stop: outputs off confirmed by serial · Model settling: quiet for 100 ms (synthetic)'
+  operator: 'doesNotMatch'
+  stack: |-
+    TestContext.<anonymous> (simulation\reports\remediation\P0-A\2026-11-21-signoff-review\review_probe.cjs:25:10)
+    async Test.run (node:internal/test_runner/test:1332:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+  ...
+# After repeating the superseded-session response: Stop: outputs off confirmed by serial · Model settling: quiet for 100 ms (synthetic) | EMERGENCY_STOP
+# Subtest: repeated snapshot from a superseded session cannot restore confirmation
+not ok 2 - repeated snapshot from a superseded session cannot restore confirmation
+  ---
+  duration_ms: 4.7076
+  type: 'test'
+  location: 'simulation\\reports\\remediation\\P0-A\\2026-11-21-signoff-review\\review_probe.cjs:28:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input was expected to not match the regular expression /outputs off confirmed by serial/. Input:
+    
+    'Stop: outputs off confirmed by serial · Model settling: quiet for 100 ms (synthetic)'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'Stop: outputs off confirmed by serial · Model settling: quiet for 100 ms (synthetic)'
+  operator: 'doesNotMatch'
+  stack: |-
+    TestContext.<anonymous> (simulation\reports\remediation\P0-A\2026-11-21-signoff-review\review_probe.cjs:40:10)
+    async Test.run (node:internal/test_runner/test:1332:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 131.1135

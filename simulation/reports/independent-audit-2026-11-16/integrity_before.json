@@ -1,0 +1,782 @@
+{
+  "manifest_entries": 100,
+  "matched": 100,
+  "missing": [],
+  "mismatched": [],
+  "checks": [
+    {
+      "path": "bom.csv",
+      "expected": "6a827cd8abaca4bf4f11086c40f148dd5b613b5d90bdbf21a43a4f71d7410cc5",
+      "actual": "6a827cd8abaca4bf4f11086c40f148dd5b613b5d90bdbf21a43a4f71d7410cc5",
+      "matched": true
+    },
+    {
+      "path": "budget.json",
+      "expected": "ea0d204563d601b19abf9aac73d7723e39f716b4b8236ec2b65f8cba1fd222b7",
+      "actual": "ea0d204563d601b19abf9aac73d7723e39f716b4b8236ec2b65f8cba1fd222b7",
+      "matched": true
+    },
+    {
+      "path": "budget.md",
+      "expected": "8e1cc44d6e0d491aa2c83739481c8e8280fd140cb7b43c5d8a7ff357f926022a",
+      "actual": "8e1cc44d6e0d491aa2c83739481c8e8280fd140cb7b43c5d8a7ff357f926022a",
+      "matched": true
+    },
+    {
+      "path": "connectors.csv",
+      "expected": "fa220b9921790d73f06ce68af2e3322be6f10f1c01e1cb10d8c665a93fc2f47c",
+      "actual": "fa220b9921790d73f06ce68af2e3322be6f10f1c01e1cb10d8c665a93fc2f47c",
+      "matched": true
+    },
+    {
+      "path": "cut-list.csv",
+      "expected": "3b3eb50cda9f99e6a8489627631fef146a2b6839d220394a64232fe0e1edac29",
+      "actual": "3b3eb50cda9f99e6a8489627631fef146a2b6839d220394a64232fe0e1edac29",
+      "matched": true
+    },
+    {
+      "path": "decisions.md",
+      "expected": "9de463838c511fe115441d4ce2d74b46648656160df302b48cd556acd4a3e71d",
+      "actual": "9de463838c511fe115441d4ce2d74b46648656160df302b48cd556acd4a3e71d",
+      "matched": true
+    },
+    {
+      "path": "driver-interface.csv",
+      "expected": "b2150c3ec80b23b3d4310be74e50f70f246e7b9b96d1c3f97320e3998d165d9a",
+      "actual": "b2150c3ec80b23b3d4310be74e50f70f246e7b9b96d1c3f97320e3998d165d9a",
+      "matched": true
+    },
+    {
+      "path": "electrical-netlist.csv",
+      "expected": "2ee0a3832f27370457dce996703cb149d754d82344b7c7b2d6881cf6cbdc1aa9",
+      "actual": "2ee0a3832f27370457dce996703cb149d754d82344b7c7b2d6881cf6cbdc1aa9",
+      "matched": true
+    },
+    {
+      "path": "electrical.md",
+      "expected": "6b7f88958a5b0eb4c3dbaf08afa7c1fa2108dea0a0af4da39198be178bede214",
+      "actual": "6b7f88958a5b0eb4c3dbaf08afa7c1fa2108dea0a0af4da39198be178bede214",
+      "matched": true
+    },
+    {
+      "path": "engineering-review-EC01.md",
+      "expected": "85b053df4c3064d69a8dfe317e96914764bb62a407fec09e5eec58553803b076",
+      "actual": "85b053df4c3064d69a8dfe317e96914764bb62a407fec09e5eec58553803b076",
+      "matched": true
+    },
+    {
+      "path": "interfaces.md",
+      "expected": "9198cb12d8f518c88cc7c8e7ec4d3140dbe307c7e2a44a1f40c81008317e21a1",
+      "actual": "9198cb12d8f518c88cc7c8e7ec4d3140dbe307c7e2a44a1f40c81008317e21a1",
+      "matched": true
+    },
+    {
+      "path": "manufacturing.md",
+      "expected": "e64a4581b928e4d3fc0aa950cdf020f366be652f63b7f4bf100b52123d7ba313",
+      "actual": "e64a4581b928e4d3fc0aa950cdf020f366be652f63b7f4bf100b52123d7ba313",
+      "matched": true
+    },
+    {
+      "path": "mechanical-specification.md",
+      "expected": "276d8ec6ab723e5c79a495a3cd33a3408d7ac50b9b69707909f27e6dedf9d9e1",
+      "actual": "276d8ec6ab723e5c79a495a3cd33a3408d7ac50b9b69707909f27e6dedf9d9e1",
+      "matched": true
+    },
+    {
+      "path": "module-release-inputs.json",
+      "expected": "ffbda19c3d550a5db0400c97403bb55aeb1d517546ed47a012d3758ca8d96e82",
+      "actual": "ffbda19c3d550a5db0400c97403bb55aeb1d517546ed47a012d3758ca8d96e82",
+      "matched": true
+    },
+    {
+      "path": "parameter-register.csv",
+      "expected": "9503f10bda7d075857bcd3e9b9661d98f8d6ca0dba1a613163d6cdda3aeac6e2",
+      "actual": "9503f10bda7d075857bcd3e9b9661d98f8d6ca0dba1a613163d6cdda3aeac6e2",
+      "matched": true
+    },
+    {
+      "path": "parameters.json",
+      "expected": "629fd550d1b38f4011569bd3222e035a130e2bd64e695f6d2285a6aece488100",
+      "actual": "629fd550d1b38f4011569bd3222e035a130e2bd64e695f6d2285a6aece488100",
+      "matched": true
+    },
+    {
+      "path": "pico-pin-map.csv",
+      "expected": "d63d37bc9982315d3a5fafabd1ffef23e7a26cabf08d5428b5ce34f55d5696b3",
+      "actual": "d63d37bc9982315d3a5fafabd1ffef23e7a26cabf08d5428b5ce34f55d5696b3",
+      "matched": true
+    },
+    {
+      "path": "readiness.json",
+      "expected": "428b6decfe16fed5edb2d82b2ada2bc0439ff324e74839b01cd1b756d767d992",
+      "actual": "428b6decfe16fed5edb2d82b2ada2bc0439ff324e74839b01cd1b756d767d992",
+      "matched": true
+    },
+    {
+      "path": "README.md",
+      "expected": "9ebd9556272c590857951873ee6d87a6a40cdcc26ecd288b37eae74b6e9d52fc",
+      "actual": "9ebd9556272c590857951873ee6d87a6a40cdcc26ecd288b37eae74b6e9d52fc",
+      "matched": true
+    },
+    {
+      "path": "sources.md",
+      "expected": "1e0af4c65494f847fc78c822f7fccb7bae8f0cf3b097dea8b5215c5c9dcb4b3b",
+      "actual": "1e0af4c65494f847fc78c822f7fccb7bae8f0cf3b097dea8b5215c5c9dcb4b3b",
+      "matched": true
+    },
+    {
+      "path": "supplier-interfaces.csv",
+      "expected": "281718b3377a775ae4abfbab19d18a1136befa905586b7c9ed5ba01ee9e77e57",
+      "actual": "281718b3377a775ae4abfbab19d18a1136befa905586b7c9ed5ba01ee9e77e57",
+      "matched": true
+    },
+    {
+      "path": "validation.md",
+      "expected": "e3ade8de12040c47e41a49acd8abfac6f239916cb9673fc9a03146301599274f",
+      "actual": "e3ade8de12040c47e41a49acd8abfac6f239916cb9673fc9a03146301599274f",
+      "matched": true
+    },
+    {
+      "path": "wire-fuse-schedule.csv",
+      "expected": "f2d3420f1eb8ce757c4d82bc0046bd82a5c3391f7cdc57ed79656801c9655976",
+      "actual": "f2d3420f1eb8ce757c4d82bc0046bd82a5c3391f7cdc57ed79656801c9655976",
+      "matched": true
+    },
+    {
+      "path": "bench/capture-telemetry.ps1",
+      "expected": "3ada47c1d638c55cc6e9813eac3a25ce356a6eb9bee0f1cd77af0cf11d1cf792",
+      "actual": "3ada47c1d638c55cc6e9813eac3a25ce356a6eb9bee0f1cd77af0cf11d1cf792",
+      "matched": true
+    },
+    {
+      "path": "bench/commissioning-profile.json",
+      "expected": "02a978406e9c73b231d7b61d25e216feb84d52e1694ba929e46c03f0d6d05285",
+      "actual": "02a978406e9c73b231d7b61d25e216feb84d52e1694ba929e46c03f0d6d05285",
+      "matched": true
+    },
+    {
+      "path": "bench/evaluate_stops.py",
+      "expected": "a3cf7642b1441a79758bbbf43c0383201cae21bde2e9eddd0f93196d9f91dd3a",
+      "actual": "a3cf7642b1441a79758bbbf43c0383201cae21bde2e9eddd0f93196d9f91dd3a",
+      "matched": true
+    },
+    {
+      "path": "bench/README.md",
+      "expected": "6a88aaecf76885998bf1939be7904ddb38aca9bc07ac9b0075da1dbd2466c284",
+      "actual": "6a88aaecf76885998bf1939be7904ddb38aca9bc07ac9b0075da1dbd2466c284",
+      "matched": true
+    },
+    {
+      "path": "bench/stop-results-template.csv",
+      "expected": "1ecdf12bb14a926cb077308e2495d262e779276c08fd7715ca3adbd17b22a5d1",
+      "actual": "1ecdf12bb14a926cb077308e2495d262e779276c08fd7715ca3adbd17b22a5d1",
+      "matched": true
+    },
+    {
+      "path": "bench/telemetry-schema.json",
+      "expected": "92c26b3aff1585fe30584b9634730009894aea95e395618ea66b2495dabd13ab",
+      "actual": "92c26b3aff1585fe30584b9634730009894aea95e395618ea66b2495dabd13ab",
+      "matched": true
+    },
+    {
+      "path": "cad/assembly-envelopes.json",
+      "expected": "926ec5c117d452f8817935ec85fa8c377ba453a0862d160bd36a10ae563ae055",
+      "actual": "926ec5c117d452f8817935ec85fa8c377ba453a0862d160bd36a10ae563ae055",
+      "matched": true
+    },
+    {
+      "path": "cad/audit-readonly.scr",
+      "expected": "ed6ced2a0a03db41f91b470d3a0af96d4afbab8b9d3bae1ee3f8d6a45659f608",
+      "actual": "ed6ced2a0a03db41f91b470d3a0af96d4afbab8b9d3bae1ee3f8d6a45659f608",
+      "matched": true
+    },
+    {
+      "path": "cad/geometry-checks.json",
+      "expected": "8a970bf82e138fb71e940bc4c7d7fcde69fa108c3bbe5426bd683758d0f6553e",
+      "actual": "8a970bf82e138fb71e940bc4c7d7fcde69fa108c3bbe5426bd683758d0f6553e",
+      "matched": true
+    },
+    {
+      "path": "cad/HW-V1-A-EC01-envelopes.dxf",
+      "expected": "5d04efcef1be4ed6cb6489ff5fcbf16d702913b43a9aa6b5da4ffff266d454b8",
+      "actual": "5d04efcef1be4ed6cb6489ff5fcbf16d702913b43a9aa6b5da4ffff266d454b8",
+      "matched": true
+    },
+    {
+      "path": "cad/README.md",
+      "expected": "fc073aac45f4e3127d3faa6e06723a6521052d1cdb0b05f80c12bd2fea9c05a7",
+      "actual": "fc073aac45f4e3127d3faa6e06723a6521052d1cdb0b05f80c12bd2fea9c05a7",
+      "matched": true
+    },
+    {
+      "path": "calculations/engineering-checks.json",
+      "expected": "94a6ed6c733503a879623f23e568ee53b388837d0319aee3d3af87d0c447ff83",
+      "actual": "94a6ed6c733503a879623f23e568ee53b388837d0319aee3d3af87d0c447ff83",
+      "matched": true
+    },
+    {
+      "path": "calculations/engineering-checks.md",
+      "expected": "37761c6fd7cff73c39524bdbc025dd07bf1e47f526f843ed5eb9c3bc794cf8bc",
+      "actual": "37761c6fd7cff73c39524bdbc025dd07bf1e47f526f843ed5eb9c3bc794cf8bc",
+      "matched": true
+    },
+    {
+      "path": "calculations/methods.md",
+      "expected": "0a1b04fa59b989421e3e7eef1772391969c5ee47d0a2d414f7a7f2c23d57e97a",
+      "actual": "0a1b04fa59b989421e3e7eef1772391969c5ee47d0a2d414f7a7f2c23d57e97a",
+      "matched": true
+    },
+    {
+      "path": "calculations/results.json",
+      "expected": "65250d3f283e836dd7d9ffefee0487312c2cf3953bb95f7b3f8d3c780d0eb445",
+      "actual": "65250d3f283e836dd7d9ffefee0487312c2cf3953bb95f7b3f8d3c780d0eb445",
+      "matched": true
+    },
+    {
+      "path": "calculations/results.md",
+      "expected": "7f69a3adc0fd85d4ce5a895207022b5064896695c830f32e427e98f42b111ea1",
+      "actual": "7f69a3adc0fd85d4ce5a895207022b5064896695c830f32e427e98f42b111ea1",
+      "matched": true
+    },
+    {
+      "path": "drawings/D01.svg",
+      "expected": "3d89462b2afc892b8edd66c9111c2188fb84af7c540e779d8666f6afd18cb8ef",
+      "actual": "3d89462b2afc892b8edd66c9111c2188fb84af7c540e779d8666f6afd18cb8ef",
+      "matched": true
+    },
+    {
+      "path": "drawings/D02.svg",
+      "expected": "07d026975e74d09c76dc7e264cafb1b200de5d2223d1b4704624d664ecf2b586",
+      "actual": "07d026975e74d09c76dc7e264cafb1b200de5d2223d1b4704624d664ecf2b586",
+      "matched": true
+    },
+    {
+      "path": "drawings/D03.svg",
+      "expected": "f325a0dfe66759d31dca9f04a19e63f411a5418e1a3350762073e503a5c220ba",
+      "actual": "f325a0dfe66759d31dca9f04a19e63f411a5418e1a3350762073e503a5c220ba",
+      "matched": true
+    },
+    {
+      "path": "drawings/D04.svg",
+      "expected": "fc221c33519f754f769ab8c0983ca812a0ad760e78cb5165bde93504a886fabd",
+      "actual": "fc221c33519f754f769ab8c0983ca812a0ad760e78cb5165bde93504a886fabd",
+      "matched": true
+    },
+    {
+      "path": "drawings/D05.svg",
+      "expected": "719c52dfb369f62b2512a3e7cbcf2b6c2af8338b7b3193a55c764821bb38ed1c",
+      "actual": "719c52dfb369f62b2512a3e7cbcf2b6c2af8338b7b3193a55c764821bb38ed1c",
+      "matched": true
+    },
+    {
+      "path": "drawings/D06.svg",
+      "expected": "f908b4c5a4e85f31b29d0f1588f5a7d472ca93b7f56070c5b7518a6a77d8dfd6",
+      "actual": "f908b4c5a4e85f31b29d0f1588f5a7d472ca93b7f56070c5b7518a6a77d8dfd6",
+      "matched": true
+    },
+    {
+      "path": "drawings/D07.svg",
+      "expected": "1d4a8dc1a7b7fbe5bf70e031903ab952feb4ed369a9a89eb0e07bd36f38a56d9",
+      "actual": "1d4a8dc1a7b7fbe5bf70e031903ab952feb4ed369a9a89eb0e07bd36f38a56d9",
+      "matched": true
+    },
+    {
+      "path": "drawings/D08.svg",
+      "expected": "2b3deb155e6d49e7cf299caf3f73a5dd9385a83ba680ccb90ce480c333b56e01",
+      "actual": "2b3deb155e6d49e7cf299caf3f73a5dd9385a83ba680ccb90ce480c333b56e01",
+      "matched": true
+    },
+    {
+      "path": "drawings/D09.svg",
+      "expected": "49fc7ed713c55daa75484564fee030c519e6e7fec3849c85b632f4c182026607",
+      "actual": "49fc7ed713c55daa75484564fee030c519e6e7fec3849c85b632f4c182026607",
+      "matched": true
+    },
+    {
+      "path": "drawings/D10.svg",
+      "expected": "c383305274d415dfdc38ec6007e130ae6cea83f6d1512265a27522972f0ec3ba",
+      "actual": "c383305274d415dfdc38ec6007e130ae6cea83f6d1512265a27522972f0ec3ba",
+      "matched": true
+    },
+    {
+      "path": "drawings/hardware-drawings.pdf",
+      "expected": "bc20c812f0c5d6ee944b5ddd4cdcd96a1d6bc8b2f4d396239c14f581a8e01094",
+      "actual": "bc20c812f0c5d6ee944b5ddd4cdcd96a1d6bc8b2f4d396239c14f581a8e01094",
+      "matched": true
+    },
+    {
+      "path": "drawings/README.md",
+      "expected": "103cab138654b72d51e9f4d557ee64d3118ddd264741d2646b33a188187ec333",
+      "actual": "103cab138654b72d51e9f4d557ee64d3118ddd264741d2646b33a188187ec333",
+      "matched": true
+    },
+    {
+      "path": "tools/build_tables.py",
+      "expected": "dc2fa3b22bbfd4cdfbf59f178c216b36d36625bc4e55d5b607deedce3d248301",
+      "actual": "dc2fa3b22bbfd4cdfbf59f178c216b36d36625bc4e55d5b607deedce3d248301",
+      "matched": true
+    },
+    {
+      "path": "tools/calculate.py",
+      "expected": "c52aaa58202191592988e25301cf44e70e8a91fbcc6c7fdfd5f82155f499b8ed",
+      "actual": "c52aaa58202191592988e25301cf44e70e8a91fbcc6c7fdfd5f82155f499b8ed",
+      "matched": true
+    },
+    {
+      "path": "tools/draw.py",
+      "expected": "3165d91d64e73be877441d25e5d9769fb6619518d23f873f2fc52cce700e6cf0",
+      "actual": "3165d91d64e73be877441d25e5d9769fb6619518d23f873f2fc52cce700e6cf0",
+      "matched": true
+    },
+    {
+      "path": "tools/ec01_docs.py",
+      "expected": "b0000570a6bc0f4b19e0ed6eeb94932620154f4a0f5a71d650e02b350c675d6c",
+      "actual": "b0000570a6bc0f4b19e0ed6eeb94932620154f4a0f5a71d650e02b350c675d6c",
+      "matched": true
+    },
+    {
+      "path": "tools/ec01_evidence.py",
+      "expected": "a1050ea7b4f7b0f3bf8125edb906d4044cb603fd4fd2c1b9c5404a24faa7294c",
+      "actual": "a1050ea7b4f7b0f3bf8125edb906d4044cb603fd4fd2c1b9c5404a24faa7294c",
+      "matched": true
+    },
+    {
+      "path": "tools/ec01_parameters.py",
+      "expected": "3c353f2d8bf3dd55b59531897ed9c2e981e82cb7b03f204ba21436851a38b346",
+      "actual": "3c353f2d8bf3dd55b59531897ed9c2e981e82cb7b03f204ba21436851a38b346",
+      "matched": true
+    },
+    {
+      "path": "tools/engineering_checks.py",
+      "expected": "880a822e695fd699e2d491a98c0d62040f2d647c923a3f3dccdec05f5c022449",
+      "actual": "880a822e695fd699e2d491a98c0d62040f2d647c923a3f3dccdec05f5c022449",
+      "matched": true
+    },
+    {
+      "path": "tools/geometry.py",
+      "expected": "3423ad2383ed802681d73f9350c79c94030e0a3f39688a0be3c71398c9d3b129",
+      "actual": "3423ad2383ed802681d73f9350c79c94030e0a3f39688a0be3c71398c9d3b129",
+      "matched": true
+    },
+    {
+      "path": "tools/preserve.py",
+      "expected": "c6fa8ae8164faa95feabbc8b715c4823eac1d3bebc3baf5fe0a77dd0babc9552",
+      "actual": "c6fa8ae8164faa95feabbc8b715c4823eac1d3bebc3baf5fe0a77dd0babc9552",
+      "matched": true
+    },
+    {
+      "path": "tools/protocol.py",
+      "expected": "bfd28719d076b12147e0fb4de647bed84e16aa525c08f659fcaa03ce840bb049",
+      "actual": "bfd28719d076b12147e0fb4de647bed84e16aa525c08f659fcaa03ce840bb049",
+      "matched": true
+    },
+    {
+      "path": "tools/verify.py",
+      "expected": "4a08e6961149a7cabdc8490730fc6fa53351b4f447d6b8b1cd285c2e9535e01a",
+      "actual": "4a08e6961149a7cabdc8490730fc6fa53351b4f447d6b8b1cd285c2e9535e01a",
+      "matched": true
+    },
+    {
+      "path": "verification/drawing-review.md",
+      "expected": "6b6df66dc8b8807f9b3c74270f735b802617d07063cc0c50ebd775f7771f25b0",
+      "actual": "6b6df66dc8b8807f9b3c74270f735b802617d07063cc0c50ebd775f7771f25b0",
+      "matched": true
+    },
+    {
+      "path": "verification/historical-before.json",
+      "expected": "77e12692eafef2b1e11be03841f17e1cc8450fa9b01b45ce79cf129a71a84999",
+      "actual": "77e12692eafef2b1e11be03841f17e1cc8450fa9b01b45ce79cf129a71a84999",
+      "matched": true
+    },
+    {
+      "path": "verification/historical-preservation.json",
+      "expected": "116db8ad78e3246a657110300c3ada60109c88da525b7a87dc8b37ebb11bc88e",
+      "actual": "116db8ad78e3246a657110300c3ada60109c88da525b7a87dc8b37ebb11bc88e",
+      "matched": true
+    },
+    {
+      "path": "verification/protocol-reference-checks.json",
+      "expected": "e23c4259040ef8f23dbf2812af72969c77cff8930fe3d9908ad5d34cd4019553",
+      "actual": "e23c4259040ef8f23dbf2812af72969c77cff8930fe3d9908ad5d34cd4019553",
+      "matched": true
+    },
+    {
+      "path": "verification/EC01/btt-current-tree.json",
+      "expected": "323648916a1c9ed50eac8bfae3068e9a81f4974d9f2a6a53a495a92db5450e67",
+      "actual": "323648916a1c9ed50eac8bfae3068e9a81f4974d9f2a6a53a495a92db5450e67",
+      "matched": true
+    },
+    {
+      "path": "verification/EC01/btt-tree.json",
+      "expected": "58f537120aa14d889f7e1274a6a0b55569c5c4ebda7bd6cdf317beb5f1893c50",
+      "actual": "58f537120aa14d889f7e1274a6a0b55569c5c4ebda7bd6cdf317beb5f1893c50",
+      "matched": true
+    },
+    {
+      "path": "verification/EC01/btt-v13-schematic.pdf",
+      "expected": "e17eac5f81e40fc0d626007d2d02d44cdbfa632e9bf54d9fc70f820c872023b1",
+      "actual": "e17eac5f81e40fc0d626007d2d02d44cdbfa632e9bf54d9fc70f820c872023b1",
+      "matched": true
+    },
+    {
+      "path": "verification/EC01/btt-v13-schematic.png",
+      "expected": "df0c095f544d98d4da00aa272368ec416f3888852e13c835832e770839dfffe3",
+      "actual": "df0c095f544d98d4da00aa272368ec416f3888852e13c835832e770839dfffe3",
+      "matched": true
+    },
+    {
+      "path": "verification/EC01/btt-v13-schematic.txt",
+      "expected": "35cba8153d41e839fd11eb57b1cddca1d3ba1cbae5d2baafb5aab59b3d1af17c",
+      "actual": "35cba8153d41e839fd11eb57b1cddca1d3ba1cbae5d2baafb5aab59b3d1af17c",
+      "matched": true
+    },
+    {
+      "path": "verification/EC01/btt-v13-size.pdf",
+      "expected": "ee5bd6a6b8f2166958107e2e7d504377c1aabb61e616f99fba7d85ccfc15370c",
+      "actual": "ee5bd6a6b8f2166958107e2e7d504377c1aabb61e616f99fba7d85ccfc15370c",
+      "matched": true
+    },
+    {
+      "path": "verification/EC01/btt-v13-size.png",
+      "expected": "7e49e8f12dcfff4dd5b7055fddab36765eeba550e2124e9aadb14c9790e8fbbb",
+      "actual": "7e49e8f12dcfff4dd5b7055fddab36765eeba550e2124e9aadb14c9790e8fbbb",
+      "matched": true
+    },
+    {
+      "path": "verification/EC01/btt-v13-size.txt",
+      "expected": "8ae3d37e0b905cc65906bb84037da86586a57ee42627168aef05b4f5d4174fe5",
+      "actual": "8ae3d37e0b905cc65906bb84037da86586a57ee42627168aef05b4f5d4174fe5",
+      "matched": true
+    },
+    {
+      "path": "verification/EC01/checks.json",
+      "expected": "0700f4d662e3e4b5c9aaa434c1a3deb62f780bd1ee12f8621b84be41e324cfd5",
+      "actual": "0700f4d662e3e4b5c9aaa434c1a3deb62f780bd1ee12f8621b84be41e324cfd5",
+      "matched": true
+    },
+    {
+      "path": "verification/EC01/entry-integrity.json",
+      "expected": "ed1e8e96a99ccf054a33316e1e919c03c9246c26b78972d5b6c8fcaa83c06743",
+      "actual": "ed1e8e96a99ccf054a33316e1e919c03c9246c26b78972d5b6c8fcaa83c06743",
+      "matched": true
+    },
+    {
+      "path": "verification/EC01/HW-V1-A-before-EC01.zip",
+      "expected": "53db679008fa42aee6ffde2c5a541dc9fb5023bfdf0f16c0cb94553aecf2a9a0",
+      "actual": "53db679008fa42aee6ffde2c5a541dc9fb5023bfdf0f16c0cb94553aecf2a9a0",
+      "matched": true
+    },
+    {
+      "path": "verification/EC01/logger-syntax.json",
+      "expected": "6c1f754e630b919aa7323c6124508a4aba93343a4201e5a0a7b85a68abdd8820",
+      "actual": "6c1f754e630b919aa7323c6124508a4aba93343a4201e5a0a7b85a68abdd8820",
+      "matched": true
+    },
+    {
+      "path": "verification/EC01/outside-before.json",
+      "expected": "e77bf097d36839014da035fb58741080bc894c5e6cdb1e681611d21e029822bd",
+      "actual": "e77bf097d36839014da035fb58741080bc894c5e6cdb1e681611d21e029822bd",
+      "matched": true
+    },
+    {
+      "path": "verification/EC01/outside-preservation.json",
+      "expected": "e27fbfab3183c2bebfe35ae4939ae2712456fcf1cb0782daf076912c4366bdd7",
+      "actual": "e27fbfab3183c2bebfe35ae4939ae2712456fcf1cb0782daf076912c4366bdd7",
+      "matched": true
+    },
+    {
+      "path": "verification/EC01/source-access.json",
+      "expected": "ac85a5e2370992b1d12328c375fcb759010e0f1047b6e83f968a58d7496664f6",
+      "actual": "ac85a5e2370992b1d12328c375fcb759010e0f1047b6e83f968a58d7496664f6",
+      "matched": true
+    },
+    {
+      "path": "verification/render/sheet-1.png",
+      "expected": "202eb9223a26de82995e5d345eea5d5b3fa197a8b937479bf7bc50397141b1ee",
+      "actual": "202eb9223a26de82995e5d345eea5d5b3fa197a8b937479bf7bc50397141b1ee",
+      "matched": true
+    },
+    {
+      "path": "verification/render/sheet-2.png",
+      "expected": "d64c311f62f53f85472ae24d69e68d132bca689e26559ba61cc23392301e36dc",
+      "actual": "d64c311f62f53f85472ae24d69e68d132bca689e26559ba61cc23392301e36dc",
+      "matched": true
+    },
+    {
+      "path": "verification/render/sheet-3.png",
+      "expected": "c3e25a05e8a0d88549395f0880dd8ff3f9d2ce79d9f4a996b7b5d467dcc61adf",
+      "actual": "c3e25a05e8a0d88549395f0880dd8ff3f9d2ce79d9f4a996b7b5d467dcc61adf",
+      "matched": true
+    },
+    {
+      "path": "verification/render/sheet-4.png",
+      "expected": "6266249b1e8359f9a653f57988e7db7a2c1a409aed1e73e42488ca9e214a0009",
+      "actual": "6266249b1e8359f9a653f57988e7db7a2c1a409aed1e73e42488ca9e214a0009",
+      "matched": true
+    },
+    {
+      "path": "verification/render/sheet-5.png",
+      "expected": "7b69035e612cf7e50d621eb060967b69f8e8daf7bad1463d4c2a9a24e566a675",
+      "actual": "7b69035e612cf7e50d621eb060967b69f8e8daf7bad1463d4c2a9a24e566a675",
+      "matched": true
+    },
+    {
+      "path": "verification/render/sheet-6.png",
+      "expected": "9c5abbcb1583ec9e3d0366fb9c8b0b0f49c2f2a23f5cc1c3c0655238d564c72b",
+      "actual": "9c5abbcb1583ec9e3d0366fb9c8b0b0f49c2f2a23f5cc1c3c0655238d564c72b",
+      "matched": true
+    },
+    {
+      "path": "verification/render/sheet-7.png",
+      "expected": "7a4747c29232afbe1bdf1802487e84f17fde5f62a15095a472a851386635e17f",
+      "actual": "7a4747c29232afbe1bdf1802487e84f17fde5f62a15095a472a851386635e17f",
+      "matched": true
+    },
+    {
+      "path": "verification/render/sheet-8.png",
+      "expected": "971fcff21d29d706bf5f511edba8db8f3303c47069577f90aa21c739e07a73d2",
+      "actual": "971fcff21d29d706bf5f511edba8db8f3303c47069577f90aa21c739e07a73d2",
+      "matched": true
+    },
+    {
+      "path": "verification/render/sheet-9.png",
+      "expected": "7ed5f4d46963b2fe0dfe24cfa8dd924c0484ca94e2f57d7de66374a102cab519",
+      "actual": "7ed5f4d46963b2fe0dfe24cfa8dd924c0484ca94e2f57d7de66374a102cab519",
+      "matched": true
+    },
+    {
+      "path": "verification/render-EC01/sheet-01.png",
+      "expected": "34d7c3a5a8dcd0645466d4b6966592da29abb850d60c543072768ba7856be152",
+      "actual": "34d7c3a5a8dcd0645466d4b6966592da29abb850d60c543072768ba7856be152",
+      "matched": true
+    },
+    {
+      "path": "verification/render-EC01/sheet-02.png",
+      "expected": "d5a477fb39eef62c525ea4c1e27b2076f4f0fb50d8e55e9b5478808b2b7c1a6e",
+      "actual": "d5a477fb39eef62c525ea4c1e27b2076f4f0fb50d8e55e9b5478808b2b7c1a6e",
+      "matched": true
+    },
+    {
+      "path": "verification/render-EC01/sheet-03.png",
+      "expected": "ed74ddd6f366f81c7f53fd206202e0c0c53ebc1b7be9ce542878b8ca4cd2dc93",
+      "actual": "ed74ddd6f366f81c7f53fd206202e0c0c53ebc1b7be9ce542878b8ca4cd2dc93",
+      "matched": true
+    },
+    {
+      "path": "verification/render-EC01/sheet-04.png",
+      "expected": "9edccaa0e75c03402e00a5fa12eb4a4aa6db9e7a8ad5e6b8ec83e5aa7ae03857",
+      "actual": "9edccaa0e75c03402e00a5fa12eb4a4aa6db9e7a8ad5e6b8ec83e5aa7ae03857",
+      "matched": true
+    },
+    {
+      "path": "verification/render-EC01/sheet-05.png",
+      "expected": "f9cdb8a21f87c4de4619c0c10fe938fc9aa2812f2d141a751c4fcdb03d97b4ab",
+      "actual": "f9cdb8a21f87c4de4619c0c10fe938fc9aa2812f2d141a751c4fcdb03d97b4ab",
+      "matched": true
+    },
+    {
+      "path": "verification/render-EC01/sheet-06.png",
+      "expected": "ffacc58a5aa703fac7329da262b4958f6e0c8eadd0528e950981c1d9e8aeab80",
+      "actual": "ffacc58a5aa703fac7329da262b4958f6e0c8eadd0528e950981c1d9e8aeab80",
+      "matched": true
+    },
+    {
+      "path": "verification/render-EC01/sheet-07.png",
+      "expected": "3fe3ed8c691504439bd5ef3e212a79e7f11ba746f427f89a2032b0423aed63f6",
+      "actual": "3fe3ed8c691504439bd5ef3e212a79e7f11ba746f427f89a2032b0423aed63f6",
+      "matched": true
+    },
+    {
+      "path": "verification/render-EC01/sheet-08.png",
+      "expected": "52601e666945c0a58db45b5c5a39b85694f850252a0c55e6bf398899b20457c8",
+      "actual": "52601e666945c0a58db45b5c5a39b85694f850252a0c55e6bf398899b20457c8",
+      "matched": true
+    },
+    {
+      "path": "verification/render-EC01/sheet-09.png",
+      "expected": "6013633cf50232156f7f8d0723e235be069f973a2f200b8c132e96550b125fc5",
+      "actual": "6013633cf50232156f7f8d0723e235be069f973a2f200b8c132e96550b125fc5",
+      "matched": true
+    },
+    {
+      "path": "verification/render-EC01/sheet-10.png",
+      "expected": "4e174f555d8f8df34cef6a2b82efb9b41864969cb7bbb12d63f6469e4fcf8eff",
+      "actual": "4e174f555d8f8df34cef6a2b82efb9b41864969cb7bbb12d63f6469e4fcf8eff",
+      "matched": true
+    }
+  ],
+  "protected_tree_snapshot": {
+    "design-baseline/hardware-v1/bench/capture-telemetry.ps1": "3ada47c1d638c55cc6e9813eac3a25ce356a6eb9bee0f1cd77af0cf11d1cf792",
+    "design-baseline/hardware-v1/bench/commissioning-profile.json": "02a978406e9c73b231d7b61d25e216feb84d52e1694ba929e46c03f0d6d05285",
+    "design-baseline/hardware-v1/bench/evaluate_stops.py": "a3cf7642b1441a79758bbbf43c0383201cae21bde2e9eddd0f93196d9f91dd3a",
+    "design-baseline/hardware-v1/bench/README.md": "6a88aaecf76885998bf1939be7904ddb38aca9bc07ac9b0075da1dbd2466c284",
+    "design-baseline/hardware-v1/bench/stop-results-template.csv": "1ecdf12bb14a926cb077308e2495d262e779276c08fd7715ca3adbd17b22a5d1",
+    "design-baseline/hardware-v1/bench/telemetry-schema.json": "92c26b3aff1585fe30584b9634730009894aea95e395618ea66b2495dabd13ab",
+    "design-baseline/hardware-v1/bom.csv": "6a827cd8abaca4bf4f11086c40f148dd5b613b5d90bdbf21a43a4f71d7410cc5",
+    "design-baseline/hardware-v1/budget.json": "ea0d204563d601b19abf9aac73d7723e39f716b4b8236ec2b65f8cba1fd222b7",
+    "design-baseline/hardware-v1/budget.md": "8e1cc44d6e0d491aa2c83739481c8e8280fd140cb7b43c5d8a7ff357f926022a",
+    "design-baseline/hardware-v1/cad/assembly-envelopes.json": "926ec5c117d452f8817935ec85fa8c377ba453a0862d160bd36a10ae563ae055",
+    "design-baseline/hardware-v1/cad/audit-readonly.scr": "ed6ced2a0a03db41f91b470d3a0af96d4afbab8b9d3bae1ee3f8d6a45659f608",
+    "design-baseline/hardware-v1/cad/geometry-checks.json": "8a970bf82e138fb71e940bc4c7d7fcde69fa108c3bbe5426bd683758d0f6553e",
+    "design-baseline/hardware-v1/cad/HW-V1-A-EC01-envelopes.dxf": "5d04efcef1be4ed6cb6489ff5fcbf16d702913b43a9aa6b5da4ffff266d454b8",
+    "design-baseline/hardware-v1/cad/README.md": "fc073aac45f4e3127d3faa6e06723a6521052d1cdb0b05f80c12bd2fea9c05a7",
+    "design-baseline/hardware-v1/calculations/engineering-checks.json": "94a6ed6c733503a879623f23e568ee53b388837d0319aee3d3af87d0c447ff83",
+    "design-baseline/hardware-v1/calculations/engineering-checks.md": "37761c6fd7cff73c39524bdbc025dd07bf1e47f526f843ed5eb9c3bc794cf8bc",
+    "design-baseline/hardware-v1/calculations/methods.md": "0a1b04fa59b989421e3e7eef1772391969c5ee47d0a2d414f7a7f2c23d57e97a",
+    "design-baseline/hardware-v1/calculations/results.json": "65250d3f283e836dd7d9ffefee0487312c2cf3953bb95f7b3f8d3c780d0eb445",
+    "design-baseline/hardware-v1/calculations/results.md": "7f69a3adc0fd85d4ce5a895207022b5064896695c830f32e427e98f42b111ea1",
+    "design-baseline/hardware-v1/connectors.csv": "fa220b9921790d73f06ce68af2e3322be6f10f1c01e1cb10d8c665a93fc2f47c",
+    "design-baseline/hardware-v1/cut-list.csv": "3b3eb50cda9f99e6a8489627631fef146a2b6839d220394a64232fe0e1edac29",
+    "design-baseline/hardware-v1/decisions.md": "9de463838c511fe115441d4ce2d74b46648656160df302b48cd556acd4a3e71d",
+    "design-baseline/hardware-v1/drawings/D01.svg": "3d89462b2afc892b8edd66c9111c2188fb84af7c540e779d8666f6afd18cb8ef",
+    "design-baseline/hardware-v1/drawings/D02.svg": "07d026975e74d09c76dc7e264cafb1b200de5d2223d1b4704624d664ecf2b586",
+    "design-baseline/hardware-v1/drawings/D03.svg": "f325a0dfe66759d31dca9f04a19e63f411a5418e1a3350762073e503a5c220ba",
+    "design-baseline/hardware-v1/drawings/D04.svg": "fc221c33519f754f769ab8c0983ca812a0ad760e78cb5165bde93504a886fabd",
+    "design-baseline/hardware-v1/drawings/D05.svg": "719c52dfb369f62b2512a3e7cbcf2b6c2af8338b7b3193a55c764821bb38ed1c",
+    "design-baseline/hardware-v1/drawings/D06.svg": "f908b4c5a4e85f31b29d0f1588f5a7d472ca93b7f56070c5b7518a6a77d8dfd6",
+    "design-baseline/hardware-v1/drawings/D07.svg": "1d4a8dc1a7b7fbe5bf70e031903ab952feb4ed369a9a89eb0e07bd36f38a56d9",
+    "design-baseline/hardware-v1/drawings/D08.svg": "2b3deb155e6d49e7cf299caf3f73a5dd9385a83ba680ccb90ce480c333b56e01",
+    "design-baseline/hardware-v1/drawings/D09.svg": "49fc7ed713c55daa75484564fee030c519e6e7fec3849c85b632f4c182026607",
+    "design-baseline/hardware-v1/drawings/D10.svg": "c383305274d415dfdc38ec6007e130ae6cea83f6d1512265a27522972f0ec3ba",
+    "design-baseline/hardware-v1/drawings/hardware-drawings.pdf": "bc20c812f0c5d6ee944b5ddd4cdcd96a1d6bc8b2f4d396239c14f581a8e01094",
+    "design-baseline/hardware-v1/drawings/README.md": "103cab138654b72d51e9f4d557ee64d3118ddd264741d2646b33a188187ec333",
+    "design-baseline/hardware-v1/driver-interface.csv": "b2150c3ec80b23b3d4310be74e50f70f246e7b9b96d1c3f97320e3998d165d9a",
+    "design-baseline/hardware-v1/electrical-netlist.csv": "2ee0a3832f27370457dce996703cb149d754d82344b7c7b2d6881cf6cbdc1aa9",
+    "design-baseline/hardware-v1/electrical.md": "6b7f88958a5b0eb4c3dbaf08afa7c1fa2108dea0a0af4da39198be178bede214",
+    "design-baseline/hardware-v1/engineering-review-EC01.md": "85b053df4c3064d69a8dfe317e96914764bb62a407fec09e5eec58553803b076",
+    "design-baseline/hardware-v1/interfaces.md": "9198cb12d8f518c88cc7c8e7ec4d3140dbe307c7e2a44a1f40c81008317e21a1",
+    "design-baseline/hardware-v1/manufacturing.md": "e64a4581b928e4d3fc0aa950cdf020f366be652f63b7f4bf100b52123d7ba313",
+    "design-baseline/hardware-v1/mechanical-specification.md": "276d8ec6ab723e5c79a495a3cd33a3408d7ac50b9b69707909f27e6dedf9d9e1",
+    "design-baseline/hardware-v1/module-release-inputs.json": "ffbda19c3d550a5db0400c97403bb55aeb1d517546ed47a012d3758ca8d96e82",
+    "design-baseline/hardware-v1/parameter-register.csv": "9503f10bda7d075857bcd3e9b9661d98f8d6ca0dba1a613163d6cdda3aeac6e2",
+    "design-baseline/hardware-v1/parameters.json": "629fd550d1b38f4011569bd3222e035a130e2bd64e695f6d2285a6aece488100",
+    "design-baseline/hardware-v1/pico-pin-map.csv": "d63d37bc9982315d3a5fafabd1ffef23e7a26cabf08d5428b5ce34f55d5696b3",
+    "design-baseline/hardware-v1/readiness.json": "428b6decfe16fed5edb2d82b2ada2bc0439ff324e74839b01cd1b756d767d992",
+    "design-baseline/hardware-v1/README.md": "9ebd9556272c590857951873ee6d87a6a40cdcc26ecd288b37eae74b6e9d52fc",
+    "design-baseline/hardware-v1/sources.md": "1e0af4c65494f847fc78c822f7fccb7bae8f0cf3b097dea8b5215c5c9dcb4b3b",
+    "design-baseline/hardware-v1/supplier-interfaces.csv": "281718b3377a775ae4abfbab19d18a1136befa905586b7c9ed5ba01ee9e77e57",
+    "design-baseline/hardware-v1/tools/__pycache__/calculate.cpython-312.pyc": "1f1b31b55f245e3ef4e56e69d21c63c9c3f146a868efd86fd05ccb73b90f8dff",
+    "design-baseline/hardware-v1/tools/__pycache__/geometry.cpython-312.pyc": "65570c5c376cda3c39e588193958082f9dafca907c45b005c147b428c171a72e",
+    "design-baseline/hardware-v1/tools/__pycache__/protocol.cpython-312.pyc": "df6d7c0579eec7d486601a95ce33a5d91bf829bfde149c634e5ab1c144658767",
+    "design-baseline/hardware-v1/tools/build_tables.py": "dc2fa3b22bbfd4cdfbf59f178c216b36d36625bc4e55d5b607deedce3d248301",
+    "design-baseline/hardware-v1/tools/calculate.py": "c52aaa58202191592988e25301cf44e70e8a91fbcc6c7fdfd5f82155f499b8ed",
+    "design-baseline/hardware-v1/tools/draw.py": "3165d91d64e73be877441d25e5d9769fb6619518d23f873f2fc52cce700e6cf0",
+    "design-baseline/hardware-v1/tools/ec01_docs.py": "b0000570a6bc0f4b19e0ed6eeb94932620154f4a0f5a71d650e02b350c675d6c",
+    "design-baseline/hardware-v1/tools/ec01_evidence.py": "a1050ea7b4f7b0f3bf8125edb906d4044cb603fd4fd2c1b9c5404a24faa7294c",
+    "design-baseline/hardware-v1/tools/ec01_parameters.py": "3c353f2d8bf3dd55b59531897ed9c2e981e82cb7b03f204ba21436851a38b346",
+    "design-baseline/hardware-v1/tools/engineering_checks.py": "880a822e695fd699e2d491a98c0d62040f2d647c923a3f3dccdec05f5c022449",
+    "design-baseline/hardware-v1/tools/geometry.py": "3423ad2383ed802681d73f9350c79c94030e0a3f39688a0be3c71398c9d3b129",
+    "design-baseline/hardware-v1/tools/preserve.py": "c6fa8ae8164faa95feabbc8b715c4823eac1d3bebc3baf5fe0a77dd0babc9552",
+    "design-baseline/hardware-v1/tools/protocol.py": "bfd28719d076b12147e0fb4de647bed84e16aa525c08f659fcaa03ce840bb049",
+    "design-baseline/hardware-v1/tools/verify.py": "4a08e6961149a7cabdc8490730fc6fa53351b4f447d6b8b1cd285c2e9535e01a",
+    "design-baseline/hardware-v1/validation.md": "e3ade8de12040c47e41a49acd8abfac6f239916cb9673fc9a03146301599274f",
+    "design-baseline/hardware-v1/verification/documentation-checks.json": "613c032fa4d20cf43c550523edefc6b6301275dbac7270bb77d664e00f60b3f7",
+    "design-baseline/hardware-v1/verification/documentation-checks.md": "57d9ca7ef547c5afb5aa1758c4bf66d1c292acca2a1b210de9cebefee53748f2",
+    "design-baseline/hardware-v1/verification/drawing-review.md": "6b6df66dc8b8807f9b3c74270f735b802617d07063cc0c50ebd775f7771f25b0",
+    "design-baseline/hardware-v1/verification/EC01/btt-current-tree.json": "323648916a1c9ed50eac8bfae3068e9a81f4974d9f2a6a53a495a92db5450e67",
+    "design-baseline/hardware-v1/verification/EC01/btt-tree.json": "58f537120aa14d889f7e1274a6a0b55569c5c4ebda7bd6cdf317beb5f1893c50",
+    "design-baseline/hardware-v1/verification/EC01/btt-v13-schematic.pdf": "e17eac5f81e40fc0d626007d2d02d44cdbfa632e9bf54d9fc70f820c872023b1",
+    "design-baseline/hardware-v1/verification/EC01/btt-v13-schematic.png": "df0c095f544d98d4da00aa272368ec416f3888852e13c835832e770839dfffe3",
+    "design-baseline/hardware-v1/verification/EC01/btt-v13-schematic.txt": "35cba8153d41e839fd11eb57b1cddca1d3ba1cbae5d2baafb5aab59b3d1af17c",
+    "design-baseline/hardware-v1/verification/EC01/btt-v13-size.pdf": "ee5bd6a6b8f2166958107e2e7d504377c1aabb61e616f99fba7d85ccfc15370c",
+    "design-baseline/hardware-v1/verification/EC01/btt-v13-size.png": "7e49e8f12dcfff4dd5b7055fddab36765eeba550e2124e9aadb14c9790e8fbbb",
+    "design-baseline/hardware-v1/verification/EC01/btt-v13-size.txt": "8ae3d37e0b905cc65906bb84037da86586a57ee42627168aef05b4f5d4174fe5",
+    "design-baseline/hardware-v1/verification/EC01/checks.json": "0700f4d662e3e4b5c9aaa434c1a3deb62f780bd1ee12f8621b84be41e324cfd5",
+    "design-baseline/hardware-v1/verification/EC01/entry-integrity.json": "ed1e8e96a99ccf054a33316e1e919c03c9246c26b78972d5b6c8fcaa83c06743",
+    "design-baseline/hardware-v1/verification/EC01/HW-V1-A-before-EC01.zip": "53db679008fa42aee6ffde2c5a541dc9fb5023bfdf0f16c0cb94553aecf2a9a0",
+    "design-baseline/hardware-v1/verification/EC01/logger-syntax.json": "6c1f754e630b919aa7323c6124508a4aba93343a4201e5a0a7b85a68abdd8820",
+    "design-baseline/hardware-v1/verification/EC01/outside-before.json": "e77bf097d36839014da035fb58741080bc894c5e6cdb1e681611d21e029822bd",
+    "design-baseline/hardware-v1/verification/EC01/outside-preservation.json": "e27fbfab3183c2bebfe35ae4939ae2712456fcf1cb0782daf076912c4366bdd7",
+    "design-baseline/hardware-v1/verification/EC01/source-access.json": "ac85a5e2370992b1d12328c375fcb759010e0f1047b6e83f968a58d7496664f6",
+    "design-baseline/hardware-v1/verification/historical-before.json": "77e12692eafef2b1e11be03841f17e1cc8450fa9b01b45ce79cf129a71a84999",
+    "design-baseline/hardware-v1/verification/historical-preservation.json": "116db8ad78e3246a657110300c3ada60109c88da525b7a87dc8b37ebb11bc88e",
+    "design-baseline/hardware-v1/verification/package-sha256.json": "fe18768457e2dbe16dc6cdcd4875dfe7d100eebc5e08fd5b7e5dd3b1effb3aff",
+    "design-baseline/hardware-v1/verification/protocol-reference-checks.json": "e23c4259040ef8f23dbf2812af72969c77cff8930fe3d9908ad5d34cd4019553",
+    "design-baseline/hardware-v1/verification/render/sheet-1.png": "202eb9223a26de82995e5d345eea5d5b3fa197a8b937479bf7bc50397141b1ee",
+    "design-baseline/hardware-v1/verification/render/sheet-2.png": "d64c311f62f53f85472ae24d69e68d132bca689e26559ba61cc23392301e36dc",
+    "design-baseline/hardware-v1/verification/render/sheet-3.png": "c3e25a05e8a0d88549395f0880dd8ff3f9d2ce79d9f4a996b7b5d467dcc61adf",
+    "design-baseline/hardware-v1/verification/render/sheet-4.png": "6266249b1e8359f9a653f57988e7db7a2c1a409aed1e73e42488ca9e214a0009",
+    "design-baseline/hardware-v1/verification/render/sheet-5.png": "7b69035e612cf7e50d621eb060967b69f8e8daf7bad1463d4c2a9a24e566a675",
+    "design-baseline/hardware-v1/verification/render/sheet-6.png": "9c5abbcb1583ec9e3d0366fb9c8b0b0f49c2f2a23f5cc1c3c0655238d564c72b",
+    "design-baseline/hardware-v1/verification/render/sheet-7.png": "7a4747c29232afbe1bdf1802487e84f17fde5f62a15095a472a851386635e17f",
+    "design-baseline/hardware-v1/verification/render/sheet-8.png": "971fcff21d29d706bf5f511edba8db8f3303c47069577f90aa21c739e07a73d2",
+    "design-baseline/hardware-v1/verification/render/sheet-9.png": "7ed5f4d46963b2fe0dfe24cfa8dd924c0484ca94e2f57d7de66374a102cab519",
+    "design-baseline/hardware-v1/verification/render-EC01/sheet-01.png": "34d7c3a5a8dcd0645466d4b6966592da29abb850d60c543072768ba7856be152",
+    "design-baseline/hardware-v1/verification/render-EC01/sheet-02.png": "d5a477fb39eef62c525ea4c1e27b2076f4f0fb50d8e55e9b5478808b2b7c1a6e",
+    "design-baseline/hardware-v1/verification/render-EC01/sheet-03.png": "ed74ddd6f366f81c7f53fd206202e0c0c53ebc1b7be9ce542878b8ca4cd2dc93",
+    "design-baseline/hardware-v1/verification/render-EC01/sheet-04.png": "9edccaa0e75c03402e00a5fa12eb4a4aa6db9e7a8ad5e6b8ec83e5aa7ae03857",
+    "design-baseline/hardware-v1/verification/render-EC01/sheet-05.png": "f9cdb8a21f87c4de4619c0c10fe938fc9aa2812f2d141a751c4fcdb03d97b4ab",
+    "design-baseline/hardware-v1/verification/render-EC01/sheet-06.png": "ffacc58a5aa703fac7329da262b4958f6e0c8eadd0528e950981c1d9e8aeab80",
+    "design-baseline/hardware-v1/verification/render-EC01/sheet-07.png": "3fe3ed8c691504439bd5ef3e212a79e7f11ba746f427f89a2032b0423aed63f6",
+    "design-baseline/hardware-v1/verification/render-EC01/sheet-08.png": "52601e666945c0a58db45b5c5a39b85694f850252a0c55e6bf398899b20457c8",
+    "design-baseline/hardware-v1/verification/render-EC01/sheet-09.png": "6013633cf50232156f7f8d0723e235be069f973a2f200b8c132e96550b125fc5",
+    "design-baseline/hardware-v1/verification/render-EC01/sheet-10.png": "4e174f555d8f8df34cef6a2b82efb9b41864969cb7bbb12d63f6469e4fcf8eff",
+    "design-baseline/hardware-v1/wire-fuse-schedule.csv": "f2d3420f1eb8ce757c4d82bc0046bd82a5c3391f7cdc57ed79656801c9655976",
+    "audits/2026-10-31/__pycache__/extract_reports.cpython-313.pyc": "671b2acb6f3dbdfed65f72884e17298a9eba741be7ff80848b0e699e2aceca2c",
+    "audits/2026-10-31/__pycache__/inspect_video.cpython-313.pyc": "d2d27acdab45271c1609fdf3fb51d1d5f40eb0b9e960833eb88970c1587574ed",
+    "audits/2026-10-31/__pycache__/inspect_workspace.cpython-313.pyc": "c27f514e1140a01ab6a82eea756f7c1ee732109ce345c79c9c56eddf563398c4",
+    "audits/2026-10-31/__pycache__/read_pages.cpython-313.pyc": "022d52d2c8561a785bfd5fe6fc5c574048c3fcfccff4abe1a31dd6d048808d67",
+    "audits/2026-10-31/__pycache__/recalculate.cpython-313.pyc": "ed5fd65cba768ca7a5182a91c41fc91c32af6bd7e2279dff75daf20f1b67c271",
+    "audits/2026-10-31/__pycache__/verify_audit.cpython-313.pyc": "3fa4822bc272143053700de1804f4994b0782c57d17ead476905f745b6f0ac8e",
+    "audits/2026-10-31/audit-verification.json": "0e109a4847593d3b09ffc6274f0810c9565a148aa9affceb26b97c202626d9b5",
+    "audits/2026-10-31/bom-evidence.csv": "acbcdb5fa818fa946c65c8d46eb606e4a2142f202de25a6f092c3088220a1f28",
+    "audits/2026-10-31/calculation-results.json": "3268f52342d386dae3e71f215b144032d2662feabac7d89745ecc3e7991981e3",
+    "audits/2026-10-31/csed-evidence-74.png": "a95cfe8d7e5713255c8e5e53c4a872a0b99244eaa1db68f0a80f42421bc6e139",
+    "audits/2026-10-31/csed-evidence-75.png": "e644cbf7f0e1f7ddb66482f437e943feaf2755ffb833faa13a5f8ece889abbdb",
+    "audits/2026-10-31/csed-evidence-76.png": "be70a0e4e18e16b881b27d321fbe21e82ae692fd5dc3b4e760855e59a97f438d",
+    "audits/2026-10-31/csed-extracted.txt": "362717be34310991ca6661c5b8b16d0f29c9b7b4d1da5e8a7166bad7c89dee45",
+    "audits/2026-10-31/csed-pages.json": "fa5da447b0d2c6af32b0b99d943ebff03f76988ef82bcfef4ffe8937932a8a61",
+    "audits/2026-10-31/csed-render-74.png": "6ba690eb182a7927dfd6dc1c43eb366778a4fe016d76b1008ff88b6e7cdfa97b",
+    "audits/2026-10-31/csed-render-75.png": "da1ba8a6336a809f8f8a86d445e58d924b00a3717ea0ffd1bf4b6ac7ffe3f735",
+    "audits/2026-10-31/csed-render-76.png": "56964ca0416c1b0d33f59d54061caa88a919c238eeeac88c78b1cd282ee792f3",
+    "audits/2026-10-31/csed-source-extraction.json": "817d2b53102a65fe4c064b787421c4de06a0af4aa54d775b936b07b9baac1a25",
+    "audits/2026-10-31/decision-register.md": "7527eadb255c007fab043c762ba1859d8dadedd9ac449685b66a9981e0b327d1",
+    "audits/2026-10-31/design-audit.md": "ff016d95a3f923797faa294b47dcbc069473dc47fad8ce2b7dc8759fd7cab622",
+    "audits/2026-10-31/extended-read-checks.json": "ca194c0a6b328fd4073e8010bbd74c3c13233053ca7cab59b16de534e72569b1",
+    "audits/2026-10-31/extended_checks.py": "0c95f04122b8813a947f2c04cfa2d1aecd6f6b9c8ab534df2d5671b3aee5aefa",
+    "audits/2026-10-31/extract_reports.py": "44460bac76e72e49d303e7719a968b33ae9a889fc2a1bccd57a225847ca24e95",
+    "audits/2026-10-31/final-workspace-inventory.csv": "d9407b922c1eae0bebef9ad3fd86afbc1c9fbc834caf83c441b85a94950419ea",
+    "audits/2026-10-31/graphify-detection.json": "07d0d55d93c6ace153f1ffab03030633e3c26e0e10258fcb577eb88030efa002",
+    "audits/2026-10-31/inspect_video.py": "d6083c393faf62d90fc48d378c6e4591487cdd0b9a1998977df4697a2fb8ce01",
+    "audits/2026-10-31/inspect_workspace.py": "7dd59f68dd303e18a3adfba33f33ed9de24df36c1e6f0ccca204577371b8cf36",
+    "audits/2026-10-31/inventory-summary.json": "79d135bb12489c626c1d9c58c858bd988ae83005488e66eb79621b311029f8a6",
+    "audits/2026-10-31/mech-detail-31.png": "2a55b5c0f1ca83694ac462d397a752810b20136c68d9c6b7bc98e4e8a2a8b039",
+    "audits/2026-10-31/mech-detail-32.png": "2db071070ac1489a123aec484a1f2999f1d5731801d350fe78503fe5875bac03",
+    "audits/2026-10-31/mech-detail-33.png": "6420309acb1da927baf5f0b95f99eeb48f8140a3e41c2bd2989ab3375280ef71",
+    "audits/2026-10-31/mech-detail-34.png": "aeb81078d544df639268c9c7e1a9e0fb9795e5f22f2257345ebc7bd9d64b2950",
+    "audits/2026-10-31/mech-geometry-23.png": "3d7efc3359bc2ff755de4baa05c769a6e7a3962073b5d5e9ecc6cb4d17b06c36",
+    "audits/2026-10-31/mech-geometry-24.png": "016f34a8dd6fa06aaa6839ee3cb0bb35fb610a392186a084f5e207e12d216a3a",
+    "audits/2026-10-31/mech-geometry-25.png": "c3a9368a7ada4fe9736abf2cef2ad642ae33f961cf56ad5de5a57fecbe264635",
+    "audits/2026-10-31/mech-geometry-26.png": "8bda0e03e3dcac185690626f9f229cc6cf427e424881560d2d6987beb9b399b7",
+    "audits/2026-10-31/mech-geometry-27.png": "c1491e3fd81a61abbcdf4c8a92af78aedec183bfeae186fad3afab9e4475abc6",
+    "audits/2026-10-31/mech-geometry-28.png": "bf872a88a359d34c87042d46b736ce25bd5d04bf14a6c753b40889cdd987b1eb",
+    "audits/2026-10-31/mech-render-30.png": "9df87a669647acf86f0535f85b010814927e1199f3f38a11c049aea6be7b2d0d",
+    "audits/2026-10-31/mech-render-31.png": "d467ea6eb1c5be95367e2f86178cea3f0abd831905419222a1a2cc83674d05b1",
+    "audits/2026-10-31/mech-render-32.png": "5c5050a26c66ba7e5b8d068e935a49dddaa374f884ccd4616bd3084d3d981c4a",
+    "audits/2026-10-31/mech-render-33.png": "840e8013c11fada0e4cacf97dc2842d51c7ee870031c7fa90fe49a8f6343e6b2",
+    "audits/2026-10-31/mech-render-34.png": "86459f3ed4a58f45d23c3afea3698af08f8baee3d2bb113afc2953d235ac5a97",
+    "audits/2026-10-31/mechanical-extracted.txt": "321b2481093bff878ce7151fb3575d415cbec70504b558da866ab2441e8ca32d",
+    "audits/2026-10-31/mechanical-pages.json": "c26a7f98e4190a15e3f9bbe7fbec05a8b13a93e84946cf0a5e8ba7cd6ce8a611",
+    "audits/2026-10-31/mechanical-source-extraction.json": "44fb36b60c2407a26da9bb8f14a50f6ca1516ff20af276a44725a7bf89c4f8f7",
+    "audits/2026-10-31/open-questions.md": "821118afafd3a938c6bfaa703a655375bb209165b261a885629345c2ad3bf4e2",
+    "audits/2026-10-31/prototype-baseline.md": "f50c934423f5dbd641126f5565ddcb0387772154618ddd4571ef0305bcc11f25",
+    "audits/2026-10-31/read_pages.py": "7774e3d9086f8867f01e5f67208303466b80ca0774910aa56991c0801fcb66d7",
+    "audits/2026-10-31/README.md": "7e6769f0f112d572d3b6e27fcc2706d4c368e956651fe5d81397c1543737d1cd",
+    "audits/2026-10-31/recalculate.py": "5ae6be2d43932f5c49aaac0bf42f1262697ae88a4a58b05b33e98e63651b9be3",
+    "audits/2026-10-31/reports-manifest.json": "c5e76a742a508b9e35e2931eeb296c79b8b4878b440ce8fd423dab979147d6ed",
+    "audits/2026-10-31/roadmap.md": "b737704aa538dfc3995a7d88e495dbaf6c508ce00114e0933e8b8ec091340925",
+    "audits/2026-10-31/save_csed_extraction.py": "ea455caa0168ebe4e33496c0528fd81e614f28b0df556f7bc440ac44dd06c780",
+    "audits/2026-10-31/second-video-inspection.json": "c3167cabbfd09a22dc259c972394e2aeb499173319fd2e89f236fe204869f019",
+    "audits/2026-10-31/second-video-sample-0000.png": "5708ca474f44413211608473b94d6484c3dfdf59648d8181ea3c34bbc15a9cde",
+    "audits/2026-10-31/second-video-sample-0060.png": "c5ac0b052a38aaf2eccbf8c1c0c4164b750f45658f61065ec4781f30ba560f13",
+    "audits/2026-10-31/source-read-results.json": "e89beb45160b7dfdb86eb8737b1d02faaab2381f9ae0b6383c9a15bc6ec732cc",
+    "audits/2026-10-31/source-read-summary.json": "66381c1502701b12cb81364e1fe5c3f57379c987c43fd678e95c372c077290be",
+    "audits/2026-10-31/verify_audit.py": "019c1de9ebb0a86e442eca7fe1981d7f25b9936cfe50439fcd18e7a03cdf1f9e",
+    "audits/2026-10-31/video-inspection.json": "0241264cc48c8c10dfa317ad37188a08ba30c3ea8286262b900815e32f50fa62",
+    "audits/2026-10-31/video-sample-0000.png": "96bf99e888830b7fc8fa55c95ad67ff94db162c5c4149242f546cc37e8849233",
+    "audits/2026-10-31/video-sample-0060.png": "8ec25a7a5bdc3c21fd93b4b12a68d20e7beb0293c219d247b6e837cffca90081",
+    "audits/2026-10-31/video-sample-0150.png": "c050875252b99738b35ee112d41b538a8be82e1157244623f45128153bf4cafe",
+    "audits/2026-10-31/video-sample-0300.png": "406e983342a7a6d75f70429cc044c1ed874c73bbaad42458dd456224185ab7a9",
+    "audits/2026-10-31/workspace-inventory.csv": "a6af781c34b1506890843f1c34b6dc1bff14a98b5156586a8805dc803edb3c96"
+  }
+}

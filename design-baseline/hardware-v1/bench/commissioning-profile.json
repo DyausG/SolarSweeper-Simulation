@@ -1,0 +1,14 @@
+{
+  "architecture":"HW-V1-A","engineering_change":"EC01","profile":"FULL_FRAME_RAISED_HEAD_TRAVERSE",
+  "status":"DESIGN_INPUT_NOT_DEPLOYED_FIRMWARE_OR_RELEASE",
+  "full_frame_required":true,"utility_shelf_required":true,"actual_module_required":false,
+  "actual_module_identity":null,"motor_positive_dir_level":null,
+  "manual_requirements":["two lift pins verified","water disconnected/drained","roller/pump connectors and F6-F9 removed","guards installed","bench anchors approved"],
+  "actuators":{"traverse":true,"roller":false,"peristaltic_mask_allowed":0},
+  "traverse":{"speed_max_mm_s":25,"acceleration_max_mm_s2":100,"logical_limits_mm":[0,1200],"absolute_home_mm":150,"hard_trip_absolute_mm":[135,1365],"barrier_centre_absolute_mm":[100,1400]},
+  "homing":{"seek_mm_s":5,"reapproach_mm_s":1,"backoff_mm":5,"edge_agreement_mm":0.5,"max_search_mm":1300,"max_time_s":270},
+  "driver":{"board":"BIGTREETECH TMC2209 V1.3","sense_ohm":0.11,"uart_terminal":"P1A5_RX_to_U1pin14","uart_address":0,"microsteps":16,"I_scale_analog":0,"vsense":0,"IRUN":17,"IHOLD":4,"mode":"spreadCycle","fallback_VREF_V":1.2},
+  "timing":{"command_lease_max_ms":250,"host_renewal_nominal_ms":50,"external_WD_max_ms":230,"WDI_nominal_ms":20,"boot_ARM_inhibit_min_ms":500,"relay_release_max_ms":20,"rail_decay_to_1V_max_ms":1000},
+  "authority":{"boot_identity":"persistent journal not yet implemented","sequence":"strict increasing no replay lease renewal","fault_recovery":"cause cleared + acknowledgement + fresh physical reset; no automatic resume","external_watchdog":"drop K1 and reset Pico RUN in RUN mode"},
+  "release_inputs":["supplier/native-solid interfaces","motor direction/phase/current/pull","electrical review","compiled firmware build + host/HIL tests","explicit procurement/fabrication authorization","as-built inspection"]
+}

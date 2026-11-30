@@ -1,0 +1,30 @@
+test_all_21_scenarios_end_to_end (test_full_pipeline.TestSolarSweeperFullPipeline.test_all_21_scenarios_end_to_end) ... ok
+test_cad_export_and_geometry (test_full_pipeline.TestSolarSweeperFullPipeline.test_cad_export_and_geometry) ... ok
+test_cloud_http_mqtt_sqlite_integration (test_full_pipeline.TestSolarSweeperFullPipeline.test_cloud_http_mqtt_sqlite_integration) ... ok
+test_protocol_and_pico_sil_contract (test_full_pipeline.TestSolarSweeperFullPipeline.test_protocol_and_pico_sil_contract) ... ok
+test_read_only_baseline_integrity (test_full_pipeline.TestSolarSweeperFullPipeline.test_read_only_baseline_integrity) ... ok
+test_acceleration_and_reversal_integrate_the_reported_bound (test_remediation_p0_a.TestP0A.test_acceleration_and_reversal_integrate_the_reported_bound) ... ok
+test_background_clock_continues_after_normal_completion (test_remediation_p0_a.TestP0A.test_background_clock_continues_after_normal_completion) ... ok
+test_background_clock_continues_after_undelivered_estop (test_remediation_p0_a.TestP0A.test_background_clock_continues_after_undelivered_estop) ... ok
+test_disarm_is_controlled_in_both_directions (test_remediation_p0_a.TestP0A.test_disarm_is_controlled_in_both_directions) ... ok
+test_foreign_status_cannot_confirm_remote_stop (test_remediation_p0_a.TestP0A.test_foreign_status_cannot_confirm_remote_stop) ... ok
+test_hard_chain_overrides_controlled_stop (test_remediation_p0_a.TestP0A.test_hard_chain_overrides_controlled_stop) ... ok
+test_hard_overtravel_cuts_power_without_controlled_wait (test_remediation_p0_a.TestP0A.test_hard_overtravel_cuts_power_without_controlled_wait) ... ok
+test_headless_runner_observes_after_terminal_state (test_remediation_p0_a.TestP0A.test_headless_runner_observes_after_terminal_state) ... ok
+test_independent_acceptance_rejects_unsafe_trace_mutations (test_remediation_p0_a.TestP0A.test_independent_acceptance_rejects_unsafe_trace_mutations) ... ok
+test_leak_cuts_permission_and_rails_keep_decaying (test_remediation_p0_a.TestP0A.test_leak_cuts_permission_and_rails_keep_decaying) ... ok
+test_lease_stops_under_control_then_disarms (test_remediation_p0_a.TestP0A.test_lease_stops_under_control_then_disarms) ... ok
+test_mixed_status_uptimes_and_nonzero_enable_cannot_confirm_stop (test_remediation_p0_a.TestP0A.test_mixed_status_uptimes_and_nonzero_enable_cannot_confirm_stop) ... ok
+test_old_consistent_status_cannot_confirm_a_new_stop (test_remediation_p0_a.TestP0A.test_old_consistent_status_cannot_confirm_a_new_stop) ... ok
+test_pending_stop_is_not_recorded_as_completed_and_background_keeps_running (test_remediation_p0_a.TestP0A.test_pending_stop_is_not_recorded_as_completed_and_background_keeps_running) ... ok
+test_remote_stop_requires_wire_confirmation (test_remediation_p0_a.TestP0A.test_remote_stop_requires_wire_confirmation) ... ok
+test_repeated_stop_cannot_downgrade_fault_or_disarm (test_remediation_p0_a.TestP0A.test_repeated_stop_cannot_downgrade_fault_or_disarm) ... ok
+test_roller_jam_cuts_all_output_permission (test_remediation_p0_a.TestP0A.test_roller_jam_cuts_all_output_permission) ... ok
+test_stop_event_waits_for_disable_and_does_not_claim_rest (test_remediation_p0_a.TestP0A.test_stop_event_waits_for_disable_and_does_not_claim_rest) ... ok
+test_stop_only_delivery_then_serial_loss_still_expires_ready_lease (test_remediation_p0_a.TestP0A.test_stop_only_delivery_then_serial_loss_still_expires_ready_lease) ... ok
+test_stop_without_following_disarm_cannot_hold_k1_after_lease_loss (test_remediation_p0_a.TestP0A.test_stop_without_following_disarm_cannot_hold_k1_after_lease_loss) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 37.423s
+
+OK

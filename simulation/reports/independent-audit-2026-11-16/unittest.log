@@ -1,0 +1,10 @@
+test_all_21_scenarios_end_to_end (test_full_pipeline.TestSolarSweeperFullPipeline.test_all_21_scenarios_end_to_end) ... ok
+test_cad_export_and_geometry (test_full_pipeline.TestSolarSweeperFullPipeline.test_cad_export_and_geometry) ... ok
+test_cloud_http_mqtt_sqlite_integration (test_full_pipeline.TestSolarSweeperFullPipeline.test_cloud_http_mqtt_sqlite_integration) ... ok
+test_protocol_and_pico_sil_contract (test_full_pipeline.TestSolarSweeperFullPipeline.test_protocol_and_pico_sil_contract) ... ok
+test_read_only_baseline_integrity (test_full_pipeline.TestSolarSweeperFullPipeline.test_read_only_baseline_integrity) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 26.539s
+
+OK

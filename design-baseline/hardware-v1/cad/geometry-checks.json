@@ -1,0 +1,97 @@
+{
+  "values": {
+    "post_to_bridge_lateral_mm": 30.0,
+    "belt_to_side_riser_mm": 15.5,
+    "moving_guide_to_crossmember_vertical_mm": 115,
+    "cleaning_plane_to_crossmember_mm": 60,
+    "moving_to_fixed_head_plate_face_gap_mm": 12,
+    "motor_body_to_rail_inboard_mm": 35,
+    "motor_to_bridge_at10mm_lift_mm": 15.557384882665588,
+    "motor_to_notch_floor_mm": 2.299999999999997,
+    "carriage_notch_side_mm": 2,
+    "carriage_notch_bottom_mm": 2,
+    "camera_lens_drop_mm": 100,
+    "reservoir_water_below_outlet_min_mm": 50,
+    "capture_to_wheel_longitudinal_mm": 5,
+    "manual_lift_sleeve_clearance_nominal_mm": 9.0,
+    "reference_module": "NOT_MODELLED_UNIDENTIFIED",
+    "physical_validation": "NOT RUN"
+  },
+  "checks": [
+    {
+      "name": "post_to_bridge_lateral_mm",
+      "value": 30.0,
+      "minimum": 20,
+      "pass": true
+    },
+    {
+      "name": "belt_to_side_riser_mm",
+      "value": 15.5,
+      "minimum": 10,
+      "pass": true
+    },
+    {
+      "name": "moving_guide_to_crossmember_vertical_mm",
+      "value": 115,
+      "minimum": 10,
+      "pass": true
+    },
+    {
+      "name": "cleaning_plane_to_crossmember_mm",
+      "value": 60,
+      "minimum": 50,
+      "pass": true
+    },
+    {
+      "name": "moving_to_fixed_head_plate_face_gap_mm",
+      "value": 12,
+      "minimum": 5,
+      "pass": true
+    },
+    {
+      "name": "motor_body_to_rail_inboard_mm",
+      "value": 35,
+      "minimum": 10,
+      "pass": true
+    },
+    {
+      "name": "motor_to_bridge_at10mm_lift_mm",
+      "value": 15.557384882665588,
+      "minimum": 5,
+      "pass": true
+    },
+    {
+      "name": "motor_to_notch_floor_mm",
+      "value": 2.299999999999997,
+      "minimum": 2,
+      "pass": true
+    },
+    {
+      "name": "carriage_notch_side_mm",
+      "value": 2,
+      "minimum": 2,
+      "pass": true
+    },
+    {
+      "name": "carriage_notch_bottom_mm",
+      "value": 2,
+      "minimum": 2,
+      "pass": true
+    },
+    {
+      "name": "reservoir_water_below_outlet_min_mm",
+      "value": 50,
+      "minimum": 50,
+      "pass": true
+    },
+    {
+      "name": "capture_to_wheel_longitudinal_mm",
+      "value": 5,
+      "minimum": 5,
+      "pass": true
+    }
+  ],
+  "limitations": "Envelope checks only, at selected purchase bounds. Not supplier-solid interference, profile fit, as-built clearance or actual-module fit.",
+  "parts": 68,
+  "dxf_faces": 1028
+}

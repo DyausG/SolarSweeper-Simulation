@@ -1,0 +1,36 @@
+{
+  "date_local": "2026-11-16",
+  "timezone": "Asia/Calcutta",
+  "target": "Temporary local dashboard at http://127.0.0.1:56302/",
+  "method": "Computer Use in-app browser, rendered screenshot plus accessibility observations and button clicks",
+  "initial_scenario": "SCN-A03",
+  "observed_geometry": {
+    "mesh_status": "7 OBJ assemblies (3776 tris, watertight)",
+    "visual_confirmation": "Rendered fixture, moving head, panel soiling texture and camera image were visible",
+    "qualification": "The UI's watertight label is a hardcoded claim; independent manifold results are in engine_results.json"
+  },
+  "start_observation": {
+    "action": "Clicked Start Cleaning",
+    "edge_fsm": "HOMING",
+    "pico_state": "HOMING",
+    "sim_time_s": 3.9,
+    "k1": "CLOSED / OK",
+    "mqtt_and_db_counts": "40 / 40"
+  },
+  "estop_observation": {
+    "action": "Clicked E-STOP",
+    "edge_fsm": "EMERGENCY_STOP",
+    "pico_state": "DISARMED",
+    "k1": "OPEN / OK",
+    "velocity_mm_s": 0,
+    "rail12act_mV": 9609,
+    "sim_time_s": 11.4,
+    "job_status": "EMERGENCY_STOP"
+  },
+  "limits": [
+    "No browser latency bound was measured",
+    "This checks the successful delivery path, not serial-loss behavior",
+    "No browser screenshot file was retained; the screenshot was inspected in the tool output",
+    "The temporary server was stopped after inspection"
+  ]
+}

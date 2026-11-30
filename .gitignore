@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.sqlite*
+*.db
+.env
+.env.*
+!.env.example
+.external/
+.artifacts/
+simulation/reports/remediation/local-*/
+simulation/reports/remediation/P0-A/2026-11-17-review1/http_samples.json

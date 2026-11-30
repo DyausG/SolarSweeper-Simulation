@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: loss of state polling expires both badges at 500 ms even while fleet succeeds
+ok 1 - loss of state polling expires both badges at 500 ms even while fleet succeeds
+  ---
+  duration_ms: 10.3012
+  type: 'test'
+  ...
+# Subtest: fresh pending stop appears even when fleet fetch fails, then confirmation recovers
+ok 2 - fresh pending stop appears even when fleet fetch fails, then confirmation recovers
+  ---
+  duration_ms: 3.3486
+  type: 'test'
+  ...
+# Subtest: identical and older successful snapshots cannot extend either observation
+ok 3 - identical and older successful snapshots cannot extend either observation
+  ---
+  duration_ms: 2.6279
+  type: 'test'
+  ...
+# Subtest: a running plant does not renew an unchanged serial observation
+ok 4 - a running plant does not renew an unchanged serial observation
+  ---
+  duration_ms: 1.4312
+  type: 'test'
+  ...
+# Subtest: delayed data spends the freshness budget and timed-out data cannot restore it
+ok 5 - delayed data spends the freshness budget and timed-out data cannot restore it
+  ---
+  duration_ms: 1.7219
+  type: 'test'
+  ...
+# Subtest: a state request with a hung body expires and leaves polling able to recover
+ok 6 - a state request with a hung body expires and leaves polling able to recover
+  ---
+  duration_ms: 1.3858
+  type: 'test'
+  ...
+# Subtest: missing or invalid observations are unknown and cannot create affirmative labels
+ok 7 - missing or invalid observations are unknown and cannot create affirmative labels
+  ---
+  duration_ms: 1.4197
+  type: 'test'
+  ...
+# Subtest: HTTP error or a hung fleet body cannot hold back fresh stop data
+ok 8 - HTTP error or a hung fleet body cannot hold back fresh stop data
+  ---
+  duration_ms: 1.3166
+  type: 'test'
+  ...
+# Subtest: server-reported serial age consumes the budget independently of settling
+ok 9 - server-reported serial age consumes the budget independently of settling
+  ---
+  duration_ms: 1.7152
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 236.4205

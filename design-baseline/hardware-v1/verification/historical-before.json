@@ -1,0 +1,1426 @@
+{
+  "metadata": {
+    "Copy of Captone Report - Mech.docx.pdf": {
+      "bytes": 1715967,
+      "mtime_ns": 1793468566309141600
+    },
+    "Final_assem_log.xml": {
+      "bytes": 270253,
+      "mtime_ns": 1786117479947564500
+    },
+    "SolarSweeper_Codex_Design_Audit_and_Forward_Plan.md": {
+      "bytes": 87795,
+      "mtime_ns": 1793466885003561300
+    },
+    "std.out": {
+      "bytes": 137,
+      "mtime_ns": 1786117533645301700
+    },
+    "TechnicalReport_CPG77.pdf": {
+      "bytes": 14880986,
+      "mtime_ns": 1793468561014268300
+    },
+    "trail.txt.1": {
+      "bytes": 19294,
+      "mtime_ns": 1786117533575877000
+    },
+    "trail.txt.2": {
+      "bytes": 381247,
+      "mtime_ns": 1786640255664171400
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Untitled Project (3).jpg": {
+      "bytes": 1486303,
+      "mtime_ns": 1775467020560538800
+    },
+    "solar-panel-cleaning-system/a-new-assembly.jpg": {
+      "bytes": 311975,
+      "mtime_ns": 1775465267588492800
+    },
+    "solar-panel-cleaning-system/solar-project/Solar Project/A NEW assembly.mp4": {
+      "bytes": 2334573,
+      "mtime_ns": 1775465281239670700
+    },
+    "solar-panel-cleaning-system/solar-project/Solar Project/A NEW assembly.SLDASM": {
+      "bytes": 10161475,
+      "mtime_ns": 1775465281353040200
+    },
+    "solar-panel-cleaning-system/solar-project/Solar Project/Assem2.SLDASM": {
+      "bytes": 7818564,
+      "mtime_ns": 1775465281412729500
+    },
+    "solar-panel-cleaning-system/solar-project/Solar Project/barcode1.p2d": {
+      "bytes": 23614,
+      "mtime_ns": 1775465281417300800
+    },
+    "solar-panel-cleaning-system/solar-project/Solar Project/bolt box - .SLDPRT": {
+      "bytes": 67289,
+      "mtime_ns": 1775465281426855000
+    },
+    "solar-panel-cleaning-system/solar-project/Solar Project/bolt motor holder.SLDPRT": {
+      "bytes": 60582,
+      "mtime_ns": 1775465281436962800
+    },
+    "solar-panel-cleaning-system/solar-project/Solar Project/bolt small soler -.SLDPRT": {
+      "bytes": 66727,
+      "mtime_ns": 1775465281439490900
+    },
+    "solar-panel-cleaning-system/solar-project/Solar Project/box cover.SLDPRT": {
+      "bytes": 73190,
+      "mtime_ns": 1775465281447171800
+    },
+    "solar-panel-cleaning-system/solar-project/Solar Project/box.SLDPRT": {
+      "bytes": 103739,
+      "mtime_ns": 1775465281457202100
+    },
+    "solar-panel-cleaning-system/solar-project/Solar Project/Connection Rod.SLDPRT": {
+      "bytes": 74166,
+      "mtime_ns": 1775465281464763800
+    },
+    "solar-panel-cleaning-system/solar-project/Solar Project/L shape.SLDPRT": {
+      "bytes": 83842,
+      "mtime_ns": 1775465281466771000
+    },
+    "solar-panel-cleaning-system/solar-project/Solar Project/lock.SLDPRT": {
+      "bytes": 77939,
+      "mtime_ns": 1775465281477032700
+    },
+    "solar-panel-cleaning-system/solar-project/Solar Project/Motor Holder.SLDPRT": {
+      "bytes": 105727,
+      "mtime_ns": 1775465281485012100
+    },
+    "solar-panel-cleaning-system/solar-project/Solar Project/Motor.SLDPRT": {
+      "bytes": 193888,
+      "mtime_ns": 1775465281491964300
+    },
+    "solar-panel-cleaning-system/solar-project/Solar Project/pannel.SLDPRT": {
+      "bytes": 42767,
+      "mtime_ns": 1775465281496845100
+    },
+    "solar-panel-cleaning-system/solar-project/Solar Project/pin connector.SLDPRT": {
+      "bytes": 46257,
+      "mtime_ns": 1775465281496845100
+    },
+    "solar-panel-cleaning-system/solar-project/Solar Project/pin.SLDPRT": {
+      "bytes": 67862,
+      "mtime_ns": 1775465281512670500
+    },
+    "solar-panel-cleaning-system/solar-project/Solar Project/rails.SLDPRT": {
+      "bytes": 78956,
+      "mtime_ns": 1775465281517286800
+    },
+    "solar-panel-cleaning-system/solar-project/Solar Project/Roller Holder.SLDPRT": {
+      "bytes": 290938,
+      "mtime_ns": 1775465281523595100
+    },
+    "solar-panel-cleaning-system/solar-project/Solar Project/Roller.SLDPRT": {
+      "bytes": 2340498,
+      "mtime_ns": 1775465281547092900
+    },
+    "solar-panel-cleaning-system/solar-project/Solar Project/Small pannel - Copy.SLDPRT": {
+      "bytes": 50572,
+      "mtime_ns": 1775465281553259900
+    },
+    "solar-panel-cleaning-system/solar-project/Solar Project/Small solar cover - Copy.SLDPRT": {
+      "bytes": 79713,
+      "mtime_ns": 1775465281556774400
+    },
+    "solar-panel-cleaning-system/solar-project/Solar Project/solar cover.SLDPRT": {
+      "bytes": 107037,
+      "mtime_ns": 1775465281567075000
+    },
+    "solar-panel-cleaning-system/solar-project/Solar Project/Solar Frame.SLDPRT": {
+      "bytes": 224105,
+      "mtime_ns": 1775465281574997700
+    },
+    "solar-panel-cleaning-system/solar-project/Solar Project/SOLAR PANNEL FINAL ASSEMBLY.mp4": {
+      "bytes": 2027893,
+      "mtime_ns": 1775465281597149700
+    },
+    "solar-panel-cleaning-system/solar-project/Solar Project/SOLAR PANNEL FINAL ASSEMBLY.SLDASM": {
+      "bytes": 4958991,
+      "mtime_ns": 1775465281634480600
+    },
+    "solar-panel-cleaning-system/solar-project/Solar Project/spur gear_1am.SLDPRT": {
+      "bytes": 322712,
+      "mtime_ns": 1775465281643825200
+    },
+    "solar-panel-cleaning-system/solar-project/Solar Project/spur gear_am.SLDPRT": {
+      "bytes": 324881,
+      "mtime_ns": 1775465281650523700
+    },
+    "solar-panel-cleaning-system/solar-project/Solar Project/U shape ROD.SLDPRT": {
+      "bytes": 105937,
+      "mtime_ns": 1775465281658969300
+    },
+    "solar-panel-cleaning-system/solar-project/Solar Project/Wheel leg.SLDPRT": {
+      "bytes": 74336,
+      "mtime_ns": 1775465281666259800
+    },
+    "solar-panel-cleaning-system/solar-project/Solar Project/Wheel.SLDPRT": {
+      "bytes": 60697,
+      "mtime_ns": 1775465281668783800
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/1' AL L channel.SLDPRT": {
+      "bytes": 69731,
+      "mtime_ns": 1571655352000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/18 deg frame.SLDASM": {
+      "bytes": 356336,
+      "mtime_ns": 1571655352000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/acrylic.SLDPRT": {
+      "bytes": 47168,
+      "mtime_ns": 1571655346000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/AL pipeline.SLDPRT": {
+      "bytes": 46175,
+      "mtime_ns": 1571655346000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/assem ppt.SLDASM": {
+      "bytes": 20260957,
+      "mtime_ns": 1571655352000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/assem2.SLDASM": {
+      "bytes": 357565,
+      "mtime_ns": 1571655352000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/assem3.SLDASM": {
+      "bytes": 440407,
+      "mtime_ns": 1571655352000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/assem4.SLDASM": {
+      "bytes": 485458,
+      "mtime_ns": 1571655352000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/assem5.SLDASM": {
+      "bytes": 602758,
+      "mtime_ns": 1571655352000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/assem6.SLDASM": {
+      "bytes": 648990,
+      "mtime_ns": 1571655352000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/bearing and mount.SLDASM": {
+      "bytes": 175508,
+      "mtime_ns": 1571655346000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/bearing mount.SLDPRT": {
+      "bytes": 64985,
+      "mtime_ns": 1571655352000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/brush motor mount.SLDPRT": {
+      "bytes": 60273,
+      "mtime_ns": 1571655352000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/brush shaft.SLDPRT": {
+      "bytes": 190276,
+      "mtime_ns": 1571655352000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/cap.SLDPRT": {
+      "bytes": 69992,
+      "mtime_ns": 1571655352000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/cover.SLDPRT": {
+      "bytes": 64742,
+      "mtime_ns": 1571655352000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/EL plate.SLDPRT": {
+      "bytes": 91831,
+      "mtime_ns": 1571655350000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/electronic.SLDPRT": {
+      "bytes": 73458,
+      "mtime_ns": 1571655346000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/epdm.SLDPRT": {
+      "bytes": 47578,
+      "mtime_ns": 1571655350000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/ER plate.SLDPRT": {
+      "bytes": 80288,
+      "mtime_ns": 1571655348000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/final proto1(1).SLDASM": {
+      "bytes": 350197,
+      "mtime_ns": 1571655350000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/final proto1.SLDASM": {
+      "bytes": 349359,
+      "mtime_ns": 1571655350000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/final proto2.SLDASM": {
+      "bytes": 359439,
+      "mtime_ns": 1571655350000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/frame 3.SLDPRT": {
+      "bytes": 130812,
+      "mtime_ns": 1571655348000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/frame1.SLDPRT": {
+      "bytes": 149812,
+      "mtime_ns": 1571655346000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/frame2.SLDPRT": {
+      "bytes": 182148,
+      "mtime_ns": 1571655348000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/h1.SLDPRT": {
+      "bytes": 68050,
+      "mtime_ns": 1571655348000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/h2.SLDPRT": {
+      "bytes": 64066,
+      "mtime_ns": 1571655348000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/high torque.SLDPRT": {
+      "bytes": 126779,
+      "mtime_ns": 1571655348000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/highrpm.SLDPRT": {
+      "bytes": 99273,
+      "mtime_ns": 1571655348000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/hinge.SLDASM": {
+      "bytes": 60391,
+      "mtime_ns": 1571655350000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/L cahnnel connector with hinge hole.SLDPRT": {
+      "bytes": 82882,
+      "mtime_ns": 1571655348000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/L channel connector.SLDPRT": {
+      "bytes": 82850,
+      "mtime_ns": 1571655348000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/left assembly.SLDASM": {
+      "bytes": 232843,
+      "mtime_ns": 1571655350000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/Limit switch.SLDPRT": {
+      "bytes": 87607,
+      "mtime_ns": 1571655348000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/long bolt M5.SLDPRT": {
+      "bytes": 62692,
+      "mtime_ns": 1571655348000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/metal strip.SLDPRT": {
+      "bytes": 42935,
+      "mtime_ns": 1571655350000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/motor mount.SLDASM": {
+      "bytes": 69097,
+      "mtime_ns": 1571655350000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/new brush wire.SLDPRT": {
+      "bytes": 707111,
+      "mtime_ns": 1571655350000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/nippolet.SLDPRT": {
+      "bytes": 63950,
+      "mtime_ns": 1571655350000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/nut.SLDPRT": {
+      "bytes": 55977,
+      "mtime_ns": 1571655350000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/nylon brush.SLDPRT": {
+      "bytes": 31520117,
+      "mtime_ns": 1571655350000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/plate.SLDPRT": {
+      "bytes": 63619,
+      "mtime_ns": 1571655350000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/ppt.JPG": {
+      "bytes": 82838,
+      "mtime_ns": 1571655350000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/pvc pipe water.SLDPRT": {
+      "bytes": 222927,
+      "mtime_ns": 1571655350000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/railing brush motor.SLDPRT": {
+      "bytes": 156507,
+      "mtime_ns": 1571655350000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/railing.SLDPRT": {
+      "bytes": 157270,
+      "mtime_ns": 1571655350000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/right assembly.SLDASM": {
+      "bytes": 301525,
+      "mtime_ns": 1571655350000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/servo.SLDPRT": {
+      "bytes": 136561,
+      "mtime_ns": 1571655348000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/shaft.SLDPRT": {
+      "bytes": 99540,
+      "mtime_ns": 1571655348000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/short bolt brush motor mount M5.SLDPRT": {
+      "bytes": 63135,
+      "mtime_ns": 1571655350000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/silicon strip.SLDPRT": {
+      "bytes": 67066,
+      "mtime_ns": 1571655350000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/sleve.SLDPRT": {
+      "bytes": 71902,
+      "mtime_ns": 1571655350000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/solenoid.SLDPRT": {
+      "bytes": 308448,
+      "mtime_ns": 1571655348000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/stand.SLDPRT": {
+      "bytes": 86752,
+      "mtime_ns": 1571655348000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/T and solenoid attachment.SLDASM": {
+      "bytes": 203611,
+      "mtime_ns": 1571655348000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/T joint.SLDPRT": {
+      "bytes": 77704,
+      "mtime_ns": 1571655348000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/tank and stand.SLDASM": {
+      "bytes": 76673,
+      "mtime_ns": 1571655348000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/tank.SLDPRT": {
+      "bytes": 108064,
+      "mtime_ns": 1571655348000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/U Clip.SLDPRT": {
+      "bytes": 88431,
+      "mtime_ns": 1571655348000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/water channel.SLDPRT": {
+      "bytes": 127090,
+      "mtime_ns": 1571655348000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/water clip.SLDPRT": {
+      "bytes": 85296,
+      "mtime_ns": 1571655348000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/water pipe for t joint.SLDPRT": {
+      "bytes": 35405,
+      "mtime_ns": 1571655348000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/wheels (white).SLDPRT": {
+      "bytes": 130853,
+      "mtime_ns": 1571655348000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/white wheel coupler.SLDPRT": {
+      "bytes": 70270,
+      "mtime_ns": 1571655348000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/with electronics.JPG": {
+      "bytes": 91896,
+      "mtime_ns": 1571655348000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/with nipolet.JPG": {
+      "bytes": 95759,
+      "mtime_ns": 1571655348000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/~$nippolet.SLDPRT": {
+      "bytes": 6,
+      "mtime_ns": 1571655348000000000
+    },
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/~$white wheel coupler.SLDPRT": {
+      "bytes": 6,
+      "mtime_ns": 1571655348000000000
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/flanged-wheel.SLDPRT": {
+      "bytes": 102315,
+      "mtime_ns": 1775467020603876200
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/@@ Assemply  @@/Assem3.SLDASM": {
+      "bytes": 819441,
+      "mtime_ns": 1775467022942316100
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/@@ Assemply  @@/Final assem.SLDASM": {
+      "bytes": 10349926,
+      "mtime_ns": 1775467022927946800
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/@@ Assemply  @@/Final assem.SLDASM.creo": {
+      "bytes": 113705,
+      "mtime_ns": 1786117485007921000
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/@@ Assemply  @@/Gear Box Assem-DESKTOP-S4OIJI4.SLDASM": {
+      "bytes": 3433328,
+      "mtime_ns": 1775467022853786300
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/@@ Assemply  @@/Gear Box Assem.SLDASM": {
+      "bytes": 3474488,
+      "mtime_ns": 1775467022826196600
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/@@ Assemply  @@/Gear Box Assem.SLDASM.creo": {
+      "bytes": 137117,
+      "mtime_ns": 1786117483476625500
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/@@ Assemply  @@/Solar panel cleaner assem-DESKTOP-S4OIJI4.SLDASM": {
+      "bytes": 7982453,
+      "mtime_ns": 1775467022800415800
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/@@ Assemply  @@/Solar panel cleaner assem.SLDASM": {
+      "bytes": 7910083,
+      "mtime_ns": 1775467022732634600
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/@@ Assemply  @@/Solar panel cleaner assem.SLDASM.creo": {
+      "bytes": 117933,
+      "mtime_ns": 1786117484190436500
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/Assem4.SLDASM": {
+      "bytes": 3427796,
+      "mtime_ns": 1775467020815452600
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Gear Box housing/cope-DESKTOP-S4OIJI4.SLDPRT": {
+      "bytes": 201476,
+      "mtime_ns": 1775467022374995800
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Gear Box housing/cope.SLDPRT": {
+      "bytes": 183974,
+      "mtime_ns": 1775467022361989600
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Gear Box housing/cope.SLDPRT.creo": {
+      "bytes": 184452,
+      "mtime_ns": 1786117482480844900
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Gear Box housing/drag-DESKTOP-S4OIJI4.SLDPRT": {
+      "bytes": 264290,
+      "mtime_ns": 1775467022352202300
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Gear Box housing/drag.SLDPRT": {
+      "bytes": 304962,
+      "mtime_ns": 1775467022348156600
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Gear Box housing/drag.SLDPRT.creo": {
+      "bytes": 339698,
+      "mtime_ns": 1786117482207434400
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Gear Box housing/plate screw.SLDPRT": {
+      "bytes": 78426,
+      "mtime_ns": 1775467022338059600
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Gear Box housing/plate screw.SLDPRT.creo": {
+      "bytes": 91626,
+      "mtime_ns": 1786117482190961500
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Gears/Gear 1.sldprt": {
+      "bytes": 968910,
+      "mtime_ns": 1775467022326392400
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Gears/Gear 1.sldprt.creo": {
+      "bytes": 1784575,
+      "mtime_ns": 1786117482313116400
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Gears/Gear 2.sldprt": {
+      "bytes": 1242352,
+      "mtime_ns": 1775467022313896400
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Gears/Gear 2.sldprt.creo": {
+      "bytes": 2187503,
+      "mtime_ns": 1786117482432269300
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Gears/Pinion 1.sldprt": {
+      "bytes": 459049,
+      "mtime_ns": 1775467022300244200
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Gears/Pinion 1.sldprt.creo": {
+      "bytes": 440272,
+      "mtime_ns": 1786117482264728900
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Gears/Pinion 2.sldprt": {
+      "bytes": 451940,
+      "mtime_ns": 1775467022285398900
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Gears/Pinion 2.sldprt.creo": {
+      "bytes": 445715,
+      "mtime_ns": 1786117482341655100
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Keys/15 mm key 3x3 for brush.SLDPRT": {
+      "bytes": 78297,
+      "mtime_ns": 1775467022242105300
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Keys/15 mm key 3x3 for brush.SLDPRT.creo": {
+      "bytes": 78129,
+      "mtime_ns": 1786117483261768500
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Keys/15mm key wheel.SLDPRT": {
+      "bytes": 80768,
+      "mtime_ns": 1775467022235123500
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Keys/15mm key wheel.SLDPRT.creo": {
+      "bytes": 77936,
+      "mtime_ns": 1786117483437410900
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Keys/30mm key.SLDPRT": {
+      "bytes": 56598,
+      "mtime_ns": 1775467022226342600
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Keys/30mm key.SLDPRT.creo": {
+      "bytes": 77548,
+      "mtime_ns": 1786117482369246400
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Keys/40mm key.SLDPRT": {
+      "bytes": 55392,
+      "mtime_ns": 1775467022220124400
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Keys/40mm key.SLDPRT.creo": {
+      "bytes": 77628,
+      "mtime_ns": 1786117482450852900
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Motor/motor DC.SLDPRT": {
+      "bytes": 1120577,
+      "mtime_ns": 1775467022210213700
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Motor/motor DC.SLDPRT.creo": {
+      "bytes": 1755485,
+      "mtime_ns": 1786117482811382800
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/out side/box-DESKTOP-S4OIJI4.SLDPRT": {
+      "bytes": 159653,
+      "mtime_ns": 1775467022194518000
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/out side/box.SLDPRT": {
+      "bytes": 1148120,
+      "mtime_ns": 1775467022185544800
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/out side/box.SLDPRT.creo": {
+      "bytes": 1488618,
+      "mtime_ns": 1786117482883019000
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/retainers rings/retainers for shaft 2.png": {
+      "bytes": 14431,
+      "mtime_ns": 1775467022052062700
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/retainers rings/retainers for shaft 3.png": {
+      "bytes": 15525,
+      "mtime_ns": 1775467022044394600
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Roller brush/Roller Brush-DESKTOP-S4OIJI4.SLDPRT": {
+      "bytes": 5920532,
+      "mtime_ns": 1775467022024214200
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Roller brush/Roller Brush.SLDPRT": {
+      "bytes": 5606260,
+      "mtime_ns": 1775467021950259600
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Roller brush/Roller Brush.SLDPRT.creo": {
+      "bytes": 18606578,
+      "mtime_ns": 1786117483235975900
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/SAFETY ETC/RC RECEIVER v2.step": {
+      "bytes": 4006251,
+      "mtime_ns": 1775467020647810600
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Shafts/Shaft 1.SLDPRT": {
+      "bytes": 148317,
+      "mtime_ns": 1775467022276102100
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Shafts/Shaft 1.SLDPRT.creo": {
+      "bytes": 97633,
+      "mtime_ns": 1786117482274347600
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Shafts/Shaft 2.SLDPRT": {
+      "bytes": 235380,
+      "mtime_ns": 1775467022270082600
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Shafts/Shaft 2.SLDPRT.creo": {
+      "bytes": 198164,
+      "mtime_ns": 1786117482381916500
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Shafts/shaft 3.SLDPRT": {
+      "bytes": 204479,
+      "mtime_ns": 1775467022262135100
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Shafts/shaft 3.SLDPRT.creo": {
+      "bytes": 160908,
+      "mtime_ns": 1786117482465805700
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Shafts/wheel small shaft.SLDPRT": {
+      "bytes": 164598,
+      "mtime_ns": 1775467022253181800
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Shafts/wheel small shaft.SLDPRT.creo": {
+      "bytes": 101683,
+      "mtime_ns": 1786117482825183100
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Solar Panel/Small solar panel.SLDPRT": {
+      "bytes": 7097432,
+      "mtime_ns": 1775467021902561800
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Solar Panel/Small solar panel.SLDPRT.creo": {
+      "bytes": 1785081,
+      "mtime_ns": 1786117483810929100
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Solar Panel/SOLAR PANEL.SLDPRT": {
+      "bytes": 9081130,
+      "mtime_ns": 1775467021854441100
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Solar Panel/SOLAR PANEL.SLDPRT.creo": {
+      "bytes": 32968436,
+      "mtime_ns": 1786117484636927000
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Solar Panel/Stand 2.SLDPRT": {
+      "bytes": 261720,
+      "mtime_ns": 1775467021794568900
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Solar Panel/Stand 2.SLDPRT.creo": {
+      "bytes": 403037,
+      "mtime_ns": 1786117484986025000
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Wheel/Wheel.SLDPRT": {
+      "bytes": 1186915,
+      "mtime_ns": 1775467021784476200
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Wheel/Wheel.SLDPRT.creo": {
+      "bytes": 3916011,
+      "mtime_ns": 1786117483357725800
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/SAFETY ETC/5mm-led-7.snapshot.4/led.png": {
+      "bytes": 87156,
+      "mtime_ns": 1775467020770457000
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/SAFETY ETC/5mm-led-7.snapshot.4/led.SLDPRT": {
+      "bytes": 773646,
+      "mtime_ns": 1775467020769439500
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/SAFETY ETC/acil-stop-emergency-stop-1.snapshot.3/AC\u0130L STOP.SLDPRT": {
+      "bytes": 324246,
+      "mtime_ns": 1775467020752860700
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/SAFETY ETC/acil-stop-emergency-stop-1.snapshot.3/AC\u0130L STOP.SLDPRT.creo": {
+      "bytes": 569434,
+      "mtime_ns": 1786117484164523800
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/SAFETY ETC/acil-stop-emergency-stop-1.snapshot.3/emercgeny stop.png": {
+      "bytes": 86179,
+      "mtime_ns": 1775467020740427800
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/SAFETY ETC/dfrobot-beetle-esp32-c6-mini-1.snapshot.5/Beetle ESP32-C6 Back.PNG": {
+      "bytes": 228780,
+      "mtime_ns": 1775467020708269300
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/SAFETY ETC/dfrobot-beetle-esp32-c6-mini-1.snapshot.5/Beetle ESP32-C6 Front.PNG": {
+      "bytes": 248395,
+      "mtime_ns": 1775467020697698800
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/SAFETY ETC/dfrobot-beetle-esp32-c6-mini-1.snapshot.5/Beetle ESP32-C6.SLDPRT": {
+      "bytes": 1550817,
+      "mtime_ns": 1775467020690300300
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/SAFETY ETC/dfrobot-beetle-esp32-c6-mini-1.snapshot.5/Beetle ESP32-C6.SLDPRT.creo": {
+      "bytes": 2484700,
+      "mtime_ns": 1786117483975888000
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/SAFETY ETC/dfrobot-beetle-esp32-c6-mini-1.snapshot.5/Beetle ESP32-C6.STEP": {
+      "bytes": 2426327,
+      "mtime_ns": 1775467020674742800
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/SAFETY ETC/ingram-products-amber-led-alarm-light-1.snapshot.1/707353 - Amber LED Light.JPG": {
+      "bytes": 112678,
+      "mtime_ns": 1775467020731879100
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/SAFETY ETC/ingram-products-amber-led-alarm-light-1.snapshot.1/707353.SLDPRT": {
+      "bytes": 692692,
+      "mtime_ns": 1775467020722354200
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/SAFETY ETC/ingram-products-amber-led-alarm-light-1.snapshot.1/707353.SLDPRT.creo": {
+      "bytes": 1319859,
+      "mtime_ns": 1786117484117408800
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/SAFETY ETC/lcd-20x4-4.snapshot.1/LCD.SLDPRT": {
+      "bytes": 99911,
+      "mtime_ns": 1775467020786768300
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/SAFETY ETC/lcd-20x4-4.snapshot.1/LCD.SLDPRT.creo": {
+      "bytes": 96643,
+      "mtime_ns": 1786117484135864400
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/retainers rings/dsh 12/10_dsh-12.SLDPRT": {
+      "bytes": 85085,
+      "mtime_ns": 1775467022144451400
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/retainers rings/dsh 12/10_dsh-12.SLDPRT.creo": {
+      "bytes": 133731,
+      "mtime_ns": 1786117483273919100
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/retainers rings/dsh 12/10_dsh-12.txt": {
+      "bytes": 1331,
+      "mtime_ns": 1775467022130450000
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/retainers rings/dsh 17/15_dsh-17.SLDPRT": {
+      "bytes": 93904,
+      "mtime_ns": 1775467022118073600
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/retainers rings/dsh 17/15_dsh-17.SLDPRT.creo": {
+      "bytes": 151158,
+      "mtime_ns": 1786117483460153800
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/retainers rings/dsh 17/15_dsh-17.txt": {
+      "bytes": 1331,
+      "mtime_ns": 1775467022103594000
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/retainers rings/dsh-15/13_dsh-15.SLDPRT": {
+      "bytes": 132392,
+      "mtime_ns": 1775467022162271700
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/retainers rings/dsh-15/13_dsh-15.SLDPRT.creo": {
+      "bytes": 155853,
+      "mtime_ns": 1786117482325591600
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/retainers rings/dsh-15/13_dsh-15.txt": {
+      "bytes": 1331,
+      "mtime_ns": 1775467022156073700
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/retainers rings/dsh-20/18_dsh-20.SLDPRT": {
+      "bytes": 141326,
+      "mtime_ns": 1775467022087174600
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/retainers rings/dsh-20/18_dsh-20.SLDPRT.creo": {
+      "bytes": 153025,
+      "mtime_ns": 1786117482357276300
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/retainers rings/dsh-20/18_dsh-20.txt": {
+      "bytes": 1332,
+      "mtime_ns": 1775467022067090800
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Couplings/plum-coupling-14-10mm-1.snapshot.2/Plum coupling 14-10mm/Plum coupling 14-10mm.JPG": {
+      "bytes": 762963,
+      "mtime_ns": 1775467022430231900
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Couplings/plum-coupling-14-10mm-1.snapshot.2/Plum coupling 14-10mm/Plum coupling 14-10mm.SLDPRT": {
+      "bytes": 409725,
+      "mtime_ns": 1775467022413359600
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Couplings/plum-coupling-14-10mm-1.snapshot.2/Plum coupling 14-10mm/Plum coupling 14-10mm.SLDPRT.creo": {
+      "bytes": 692009,
+      "mtime_ns": 1786117482769563800
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Couplings/plum-coupling-14-10mm-1.snapshot.2/Plum coupling 14-10mm/Plum coupling 14-10mm.STEP": {
+      "bytes": 483074,
+      "mtime_ns": 1775467022400376600
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/154921943-7-skf_bearing_61803_2/skf_bearing_61803_2.SLDASM": {
+      "bytes": 357889,
+      "mtime_ns": 1775467022663890700
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/154921943-7-skf_bearing_61803_2/skf_bearing_61803_2.SLDASM.creo": {
+      "bytes": 76763,
+      "mtime_ns": 1786117482840225100
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/154921943-7-skf_bearing_61803_2/skf_bearing_61803_2.txt": {
+      "bytes": 480,
+      "mtime_ns": 1775467022654727800
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/154921943-7-skf_bearing_61803_2/skf_bearing_61803_2_01.SLDPRT": {
+      "bytes": 104475,
+      "mtime_ns": 1775467022648078300
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/154921943-7-skf_bearing_61803_2/skf_bearing_61803_2_01.SLDPRT.creo": {
+      "bytes": 120415,
+      "mtime_ns": 1786117482179889800
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/154921943-7-skf_bearing_61803_2/skf_bearing_61803_2_02.SLDPRT": {
+      "bytes": 107091,
+      "mtime_ns": 1775467022640472500
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/154921943-7-skf_bearing_61803_2/skf_bearing_61803_2_02.SLDPRT.creo": {
+      "bytes": 120969,
+      "mtime_ns": 1786117482167877000
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/154921943-7-skf_bearing_61803_2/skf_bearing_61803_2_03.SLDPRT": {
+      "bytes": 285223,
+      "mtime_ns": 1775467022632052000
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/154921943-7-skf_bearing_61803_2/skf_bearing_61803_2_03.SLDPRT.creo": {
+      "bytes": 335900,
+      "mtime_ns": 1786117482144777500
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/bearing_6303/skf_bearing_6303_2.SLDASM": {
+      "bytes": 396084,
+      "mtime_ns": 1775467022620086400
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/bearing_6303/skf_bearing_6303_2.SLDASM.creo": {
+      "bytes": 76923,
+      "mtime_ns": 1786117482394042400
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/bearing_6303/skf_bearing_6303_2.txt": {
+      "bytes": 478,
+      "mtime_ns": 1775467022610260900
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/bearing_6303/skf_bearing_6303_2_01.SLDPRT": {
+      "bytes": 181641,
+      "mtime_ns": 1775467022600258900
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/bearing_6303/skf_bearing_6303_2_01.SLDPRT.creo": {
+      "bytes": 160065,
+      "mtime_ns": 1786117482131297300
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/bearing_6303/skf_bearing_6303_2_02.SLDPRT": {
+      "bytes": 119814,
+      "mtime_ns": 1775467022593150700
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/bearing_6303/skf_bearing_6303_2_02.SLDPRT.creo": {
+      "bytes": 122181,
+      "mtime_ns": 1786117482118159800
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/bearing_6303/skf_bearing_6303_2_03.SLDPRT": {
+      "bytes": 242186,
+      "mtime_ns": 1775467022580394500
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/bearing_6303/skf_bearing_6303_2_03.SLDPRT.creo": {
+      "bytes": 180062,
+      "mtime_ns": 1786117482106545200
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/skf_bearing_628-2z_2/skf_bearing_628-2z_2.SLDASM": {
+      "bytes": 387345,
+      "mtime_ns": 1775467022568107200
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/skf_bearing_628-2z_2/skf_bearing_628-2z_2.SLDASM.creo": {
+      "bytes": 80648,
+      "mtime_ns": 1786117482232136800
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/skf_bearing_628-2z_2/skf_bearing_628-2z_2.txt": {
+      "bytes": 524,
+      "mtime_ns": 1775467022558122000
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/skf_bearing_628-2z_2/skf_bearing_628-2z_2_01.SLDPRT": {
+      "bytes": 176875,
+      "mtime_ns": 1775467022543133100
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/skf_bearing_628-2z_2/skf_bearing_628-2z_2_01.SLDPRT.creo": {
+      "bytes": 159471,
+      "mtime_ns": 1786117482042504900
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/skf_bearing_628-2z_2/skf_bearing_628-2z_2_02.SLDPRT": {
+      "bytes": 109494,
+      "mtime_ns": 1775467022530527400
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/skf_bearing_628-2z_2/skf_bearing_628-2z_2_02.SLDPRT.creo": {
+      "bytes": 121633,
+      "mtime_ns": 1786117482027444000
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/skf_bearing_628-2z_2/skf_bearing_628-2z_2_03.SLDPRT": {
+      "bytes": 56606,
+      "mtime_ns": 1775467022520217600
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/skf_bearing_628-2z_2/skf_bearing_628-2z_2_03.SLDPRT.creo": {
+      "bytes": 117127,
+      "mtime_ns": 1786117482011900400
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/skf_bearing_628-2z_2/skf_bearing_628-2z_2_04.SLDPRT": {
+      "bytes": 59356,
+      "mtime_ns": 1775467022516203800
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/skf_bearing_628-2z_2/skf_bearing_628-2z_2_04.SLDPRT.creo": {
+      "bytes": 117819,
+      "mtime_ns": 1786117481997873400
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/skf_bearing_628-2z_2/skf_bearing_628-2z_2_05.SLDPRT": {
+      "bytes": 233434,
+      "mtime_ns": 1775467022510280300
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/skf_bearing_628-2z_2/skf_bearing_628-2z_2_05.SLDPRT.creo": {
+      "bytes": 182451,
+      "mtime_ns": 1786117481979887500
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/skf_bearing_6301_2/skf_bearing_6301_2.SLDASM": {
+      "bytes": 377488,
+      "mtime_ns": 1775467022495307800
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/skf_bearing_6301_2/skf_bearing_6301_2.SLDASM.creo": {
+      "bytes": 77096,
+      "mtime_ns": 1786117482284830700
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/skf_bearing_6301_2/skf_bearing_6301_2.txt": {
+      "bytes": 479,
+      "mtime_ns": 1775467022485425900
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/skf_bearing_6301_2/skf_bearing_6301_2_01.SLDPRT": {
+      "bytes": 185069,
+      "mtime_ns": 1775467022476137300
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/skf_bearing_6301_2/skf_bearing_6301_2_01.SLDPRT.creo": {
+      "bytes": 160197,
+      "mtime_ns": 1786117482093252700
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/skf_bearing_6301_2/skf_bearing_6301_2_02.SLDPRT": {
+      "bytes": 125381,
+      "mtime_ns": 1775467022464815700
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/skf_bearing_6301_2/skf_bearing_6301_2_02.SLDPRT.creo": {
+      "bytes": 122341,
+      "mtime_ns": 1786117482075231000
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/skf_bearing_6301_2/skf_bearing_6301_2_03.SLDPRT": {
+      "bytes": 221805,
+      "mtime_ns": 1775467022452394000
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Bearings/skf_bearing_6301_2/skf_bearing_6301_2_03.SLDPRT.creo": {
+      "bytes": 162496,
+      "mtime_ns": 1786117482058100400
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/hr12-9-1.snapshot.1/HR12-9.SLDASM": {
+      "bytes": 518118,
+      "mtime_ns": 1775467021763155100
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/hr12-9-1.snapshot.1/HR12-9.SLDASM.creo": {
+      "bytes": 657603,
+      "mtime_ns": 1786117483774963500
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/AIMS_Power_LiFePO4_100Ah_LFP12V100B_battery_ASM.JPG": {
+      "bytes": 114836,
+      "mtime_ns": 1775467020840467700
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/AIMS_Power_LiFePO4_200Ah_LFP12V200B_battery_ASM.JPG": {
+      "bytes": 94754,
+      "mtime_ns": 1775467020830469200
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/AIMS_Power_LiFePO4_50Ah_LFP12V50B_battery_ASM.JPG": {
+      "bytes": 97894,
+      "mtime_ns": 1775467020827571800
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/Creo/aims_power_lifeop4_200ah_lfp12v.asm.1": {
+      "bytes": 30432,
+      "mtime_ns": 1775467021700341100
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/Creo/batterybolt.prt.1": {
+      "bytes": 208999,
+      "mtime_ns": 1775467021692300500
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/Creo/batterybolt_asm.asm.1": {
+      "bytes": 24794,
+      "mtime_ns": 1775467021683854900
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/Creo/lfp12v200b_handle_asm.asm.1": {
+      "bytes": 26075,
+      "mtime_ns": 1775467021676562400
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/Creo/lfp12v200b_handle_rope.prt.1": {
+      "bytes": 386890,
+      "mtime_ns": 1775467021667978800
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/Creo/lpf12v200b_handle.prt.1": {
+      "bytes": 1019507,
+      "mtime_ns": 1775467021658274200
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/Creo/lpf12v200b_handle_rope_end.prt.1": {
+      "bytes": 102789,
+      "mtime_ns": 1775467021644214300
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/Creo/terminalconnector.prt.1": {
+      "bytes": 218933,
+      "mtime_ns": 1775467021634643800
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/Creo/washer.prt.1": {
+      "bytes": 116935,
+      "mtime_ns": 1775467021622728200
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/Creo/washerlock_washer.prt.1": {
+      "bytes": 228689,
+      "mtime_ns": 1775467021616500000
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/Creo/_lpf12v200b200ah.prt.1": {
+      "bytes": 6021224,
+      "mtime_ns": 1775467021747395500
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/IGES/AIMS_Power_LiFePO4_100Ah_LFP12V100B_battery_ASM.IGS": {
+      "bytes": 14510310,
+      "mtime_ns": 1775467021602538000
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/IGES/AIMS_Power_LiFePO4_200Ah_LFP12V200B_battery_ASM.IGS": {
+      "bytes": 14832160,
+      "mtime_ns": 1775467021500405600
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/IGES/AIMS_Power_LiFePO4_50Ah_LFP12V50B_battery_ASM.IGS": {
+      "bytes": 14372304,
+      "mtime_ns": 1775467021384983000
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/Solidworks/AIMS_Power_LiFePO4_50Ah_LFP12V50B_battery_ASM.JPG": {
+      "bytes": 97894,
+      "mtime_ns": 1775467021294402100
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/Solidworks/AIMS_Power_LiFePO4_BatteryBolt.SLDPRT": {
+      "bytes": 77986,
+      "mtime_ns": 1775467021240213000
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/Solidworks/AIMS_Power_LiFePO4_BatteryBolt_ASM.SLDASM": {
+      "bytes": 103316,
+      "mtime_ns": 1775467021237508300
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/Solidworks/AIMS_Power_LiFePO4_LFP12V200B_handle_ASM.SLDASM": {
+      "bytes": 207083,
+      "mtime_ns": 1775467021230324700
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/Solidworks/AIMS_Power_LiFePO4_LFP12V200B_Handle_Rope.SLDPRT": {
+      "bytes": 77513,
+      "mtime_ns": 1775467021223971400
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/Solidworks/AIMS_Power_LiFePO4_LPF12V200B_handle.SLDPRT": {
+      "bytes": 368482,
+      "mtime_ns": 1775467021217879900
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/Solidworks/AIMS_Power_LiFePO4_LPF12V200B_handle_rope_end.SLDPRT": {
+      "bytes": 67716,
+      "mtime_ns": 1775467021210242400
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/Solidworks/AIMS_Power_LiFePO4_TerminalConnector.SLDPRT": {
+      "bytes": 142862,
+      "mtime_ns": 1775467021202615600
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/Solidworks/AIMS_Power_LiFePO4_Washer.SLDPRT": {
+      "bytes": 139593,
+      "mtime_ns": 1775467021197050300
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/Solidworks/AIMS_Power_LiFePO4__LFP12V200B_battery_ASM.SLDASM": {
+      "bytes": 894217,
+      "mtime_ns": 1775467021284663200
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/Solidworks/AIMS_Power_LiFePO4__LPF12V200B.SLDPRT": {
+      "bytes": 4752809,
+      "mtime_ns": 1775467021271451600
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/Solidworks/softbox.png": {
+      "bytes": 70839,
+      "mtime_ns": 1775467021192285200
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/STEP/AIMS_Power_LiFePO4_100Ah_LFP12V100B_battery.STEP": {
+      "bytes": 7975456,
+      "mtime_ns": 1775467020896695100
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/STEP/AIMS_Power_LiFePO4_200Ah_LFP12V200B_battery.STEP": {
+      "bytes": 8155103,
+      "mtime_ns": 1775467020950359400
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/STEP/AIMS_Power_LiFePO4_50Ah_LFP12V50B_battery.STEP": {
+      "bytes": 7930034,
+      "mtime_ns": 1775467021002102100
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/STL/AIMS_Power_LiFePO4__LFP12V200B_battery_ASM - AIMS_Power_LiFePO4_BatteryBolt_ASM-1 BatteryBolt-1.STL": {
+      "bytes": 29984,
+      "mtime_ns": 1775467021166328000
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/STL/AIMS_Power_LiFePO4__LFP12V200B_battery_ASM - AIMS_Power_LiFePO4_BatteryBolt_ASM-1 Washer-1.STL": {
+      "bytes": 213384,
+      "mtime_ns": 1775467021160276800
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/STL/AIMS_Power_LiFePO4__LFP12V200B_battery_ASM - AIMS_Power_LiFePO4_BatteryBolt_ASM-1 Washer-2.STL": {
+      "bytes": 20884,
+      "mtime_ns": 1775467021152266000
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/STL/AIMS_Power_LiFePO4__LFP12V200B_battery_ASM - AIMS_Power_LiFePO4_BatteryBolt_ASM-2 BatteryBolt-1.STL": {
+      "bytes": 29984,
+      "mtime_ns": 1775467021146230500
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/STL/AIMS_Power_LiFePO4__LFP12V200B_battery_ASM - AIMS_Power_LiFePO4_BatteryBolt_ASM-2 Washer-1.STL": {
+      "bytes": 213384,
+      "mtime_ns": 1775467021140432900
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/STL/AIMS_Power_LiFePO4__LFP12V200B_battery_ASM - AIMS_Power_LiFePO4_BatteryBolt_ASM-2 Washer-2.STL": {
+      "bytes": 20884,
+      "mtime_ns": 1775467021132422900
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/STL/AIMS_Power_LiFePO4__LFP12V200B_battery_ASM - AIMS_Power_LiFePO4_TerminalConnector-2.STL": {
+      "bytes": 68084,
+      "mtime_ns": 1775467021124660100
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/STL/AIMS_Power_LiFePO4__LFP12V200B_battery_ASM - AIMS_Power_LiFePO4_TerminalConnector-3.STL": {
+      "bytes": 68084,
+      "mtime_ns": 1775467021112584100
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/STL/AIMS_Power_LiFePO4__LFP12V200B_battery_ASM - AIMS_Power_LiFePO4__LPF12V200B-1.STL": {
+      "bytes": 1498084,
+      "mtime_ns": 1775467021180231300
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/VRML/aims_power_lifepo4_100ah_lfp12v100b_battery_asm.wrl": {
+      "bytes": 3584238,
+      "mtime_ns": 1775467021096941000
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/VRML/aims_power_lifepo4_200ah_lfp12v200b_battery_asm.wrl": {
+      "bytes": 3683334,
+      "mtime_ns": 1775467021067452400
+    },
+    "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/VRML/aims_power_lifepo4_50ah_lfp12v50b_battery_asm.wrl": {
+      "bytes": 3624586,
+      "mtime_ns": 1775467021033584200
+    },
+    "audits/2026-10-31/audit-verification.json": {
+      "bytes": 617,
+      "mtime_ns": 1793469439129006800
+    },
+    "audits/2026-10-31/bom-evidence.csv": {
+      "bytes": 4662,
+      "mtime_ns": 1793469268566523200
+    },
+    "audits/2026-10-31/calculation-results.json": {
+      "bytes": 6066,
+      "mtime_ns": 1793468825027451600
+    },
+    "audits/2026-10-31/csed-evidence-74.png": {
+      "bytes": 270467,
+      "mtime_ns": 1793468729253673600
+    },
+    "audits/2026-10-31/csed-evidence-75.png": {
+      "bytes": 510750,
+      "mtime_ns": 1793468729723261500
+    },
+    "audits/2026-10-31/csed-evidence-76.png": {
+      "bytes": 233105,
+      "mtime_ns": 1793468730203243900
+    },
+    "audits/2026-10-31/csed-extracted.txt": {
+      "bytes": 195650,
+      "mtime_ns": 1793468635365749600
+    },
+    "audits/2026-10-31/csed-pages.json": {
+      "bytes": 197346,
+      "mtime_ns": 1793468635364203800
+    },
+    "audits/2026-10-31/csed-render-74.png": {
+      "bytes": 230883,
+      "mtime_ns": 1793468733104279800
+    },
+    "audits/2026-10-31/csed-render-75.png": {
+      "bytes": 405831,
+      "mtime_ns": 1793468733538936900
+    },
+    "audits/2026-10-31/csed-render-76.png": {
+      "bytes": 180499,
+      "mtime_ns": 1793468733986501300
+    },
+    "audits/2026-10-31/csed-source-extraction.json": {
+      "bytes": 27448,
+      "mtime_ns": 1793469379021084700
+    },
+    "audits/2026-10-31/decision-register.md": {
+      "bytes": 9367,
+      "mtime_ns": 1793469126082344000
+    },
+    "audits/2026-10-31/design-audit.md": {
+      "bytes": 30317,
+      "mtime_ns": 1793469437509745900
+    },
+    "audits/2026-10-31/extended-read-checks.json": {
+      "bytes": 551,
+      "mtime_ns": 1793468393213073800
+    },
+    "audits/2026-10-31/extended_checks.py": {
+      "bytes": 1020,
+      "mtime_ns": 1793468346237015800
+    },
+    "audits/2026-10-31/extract_reports.py": {
+      "bytes": 925,
+      "mtime_ns": 1793468628003002400
+    },
+    "audits/2026-10-31/final-workspace-inventory.csv": {
+      "bytes": 41627,
+      "mtime_ns": 1793469439048177500
+    },
+    "audits/2026-10-31/graphify-detection.json": {
+      "bytes": 119,
+      "mtime_ns": 1793468297944359800
+    },
+    "audits/2026-10-31/inspect_video.py": {
+      "bytes": 2615,
+      "mtime_ns": 1793468825618418000
+    },
+    "audits/2026-10-31/inspect_workspace.py": {
+      "bytes": 3312,
+      "mtime_ns": 1793468023817863200
+    },
+    "audits/2026-10-31/inventory-summary.json": {
+      "bytes": 597,
+      "mtime_ns": 1793468026370473000
+    },
+    "audits/2026-10-31/mech-detail-31.png": {
+      "bytes": 199718,
+      "mtime_ns": 1793468694087275000
+    },
+    "audits/2026-10-31/mech-detail-32.png": {
+      "bytes": 244720,
+      "mtime_ns": 1793468694443358000
+    },
+    "audits/2026-10-31/mech-detail-33.png": {
+      "bytes": 258219,
+      "mtime_ns": 1793468694789998900
+    },
+    "audits/2026-10-31/mech-detail-34.png": {
+      "bytes": 257459,
+      "mtime_ns": 1793468695143260900
+    },
+    "audits/2026-10-31/mech-geometry-23.png": {
+      "bytes": 187861,
+      "mtime_ns": 1793468741335185100
+    },
+    "audits/2026-10-31/mech-geometry-24.png": {
+      "bytes": 62954,
+      "mtime_ns": 1793468741514471500
+    },
+    "audits/2026-10-31/mech-geometry-25.png": {
+      "bytes": 119721,
+      "mtime_ns": 1793468741795713200
+    },
+    "audits/2026-10-31/mech-geometry-26.png": {
+      "bytes": 52678,
+      "mtime_ns": 1793468741961259900
+    },
+    "audits/2026-10-31/mech-geometry-27.png": {
+      "bytes": 51999,
+      "mtime_ns": 1793468742147676500
+    },
+    "audits/2026-10-31/mech-geometry-28.png": {
+      "bytes": 163117,
+      "mtime_ns": 1793468742397395800
+    },
+    "audits/2026-10-31/mech-render-30.png": {
+      "bytes": 161241,
+      "mtime_ns": 1793468730373536000
+    },
+    "audits/2026-10-31/mech-render-31.png": {
+      "bytes": 182659,
+      "mtime_ns": 1793468730627877800
+    },
+    "audits/2026-10-31/mech-render-32.png": {
+      "bytes": 222672,
+      "mtime_ns": 1793468730991183000
+    },
+    "audits/2026-10-31/mech-render-33.png": {
+      "bytes": 232661,
+      "mtime_ns": 1793468731185525900
+    },
+    "audits/2026-10-31/mech-render-34.png": {
+      "bytes": 233706,
+      "mtime_ns": 1793468731474020100
+    },
+    "audits/2026-10-31/mechanical-extracted.txt": {
+      "bytes": 77694,
+      "mtime_ns": 1793468631786780100
+    },
+    "audits/2026-10-31/mechanical-pages.json": {
+      "bytes": 78806,
+      "mtime_ns": 1793468631785780200
+    },
+    "audits/2026-10-31/mechanical-source-extraction.json": {
+      "bytes": 27604,
+      "mtime_ns": 1793468956912185000
+    },
+    "audits/2026-10-31/open-questions.md": {
+      "bytes": 3940,
+      "mtime_ns": 1793469267791004700
+    },
+    "audits/2026-10-31/prototype-baseline.md": {
+      "bytes": 8356,
+      "mtime_ns": 1793469125543244100
+    },
+    "audits/2026-10-31/README.md": {
+      "bytes": 2658,
+      "mtime_ns": 1793469373788757600
+    },
+    "audits/2026-10-31/read_pages.py": {
+      "bytes": 533,
+      "mtime_ns": 1793468717632688600
+    },
+    "audits/2026-10-31/recalculate.py": {
+      "bytes": 4963,
+      "mtime_ns": 1793468823357774000
+    },
+    "audits/2026-10-31/reports-manifest.json": {
+      "bytes": 592,
+      "mtime_ns": 1793468635390024400
+    },
+    "audits/2026-10-31/roadmap.md": {
+      "bytes": 11781,
+      "mtime_ns": 1793469267231102300
+    },
+    "audits/2026-10-31/save_csed_extraction.py": {
+      "bytes": 21579,
+      "mtime_ns": 1793469377767557400
+    },
+    "audits/2026-10-31/second-video-inspection.json": {
+      "bytes": 161,
+      "mtime_ns": 1793468837430474900
+    },
+    "audits/2026-10-31/second-video-sample-0000.png": {
+      "bytes": 220584,
+      "mtime_ns": 1793468827453838800
+    },
+    "audits/2026-10-31/second-video-sample-0060.png": {
+      "bytes": 204226,
+      "mtime_ns": 1793468831582049600
+    },
+    "audits/2026-10-31/source-read-results.json": {
+      "bytes": 68406,
+      "mtime_ns": 1793468277795622700
+    },
+    "audits/2026-10-31/source-read-summary.json": {
+      "bytes": 47,
+      "mtime_ns": 1793468277796647600
+    },
+    "audits/2026-10-31/verify_audit.py": {
+      "bytes": 3212,
+      "mtime_ns": 1793469405798250000
+    },
+    "audits/2026-10-31/video-inspection.json": {
+      "bytes": 207,
+      "mtime_ns": 1793468445906189500
+    },
+    "audits/2026-10-31/video-sample-0000.png": {
+      "bytes": 153508,
+      "mtime_ns": 1793468430582878500
+    },
+    "audits/2026-10-31/video-sample-0060.png": {
+      "bytes": 118332,
+      "mtime_ns": 1793468431594471500
+    },
+    "audits/2026-10-31/video-sample-0150.png": {
+      "bytes": 107962,
+      "mtime_ns": 1793468433111326800
+    },
+    "audits/2026-10-31/video-sample-0300.png": {
+      "bytes": 101986,
+      "mtime_ns": 1793468435631004000
+    },
+    "audits/2026-10-31/workspace-inventory.csv": {
+      "bytes": 41483,
+      "mtime_ns": 1793468026369481200
+    },
+    "audits/2026-10-31/__pycache__/extract_reports.cpython-313.pyc": {
+      "bytes": 2142,
+      "mtime_ns": 1793469407693029300
+    },
+    "audits/2026-10-31/__pycache__/inspect_video.cpython-313.pyc": {
+      "bytes": 5840,
+      "mtime_ns": 1793469407699689100
+    },
+    "audits/2026-10-31/__pycache__/inspect_workspace.cpython-313.pyc": {
+      "bytes": 6885,
+      "mtime_ns": 1793469407688918300
+    },
+    "audits/2026-10-31/__pycache__/read_pages.cpython-313.pyc": {
+      "bytes": 1584,
+      "mtime_ns": 1793469407696124800
+    },
+    "audits/2026-10-31/__pycache__/recalculate.cpython-313.pyc": {
+      "bytes": 6783,
+      "mtime_ns": 1793469407678339700
+    },
+    "audits/2026-10-31/__pycache__/verify_audit.cpython-313.pyc": {
+      "bytes": 6701,
+      "mtime_ns": 1793469407682901300
+    }
+  },
+  "sha256": {
+    "Copy of Captone Report - Mech.docx.pdf": "9fa2624c9375815794c4c0834d43a10e1193f36cbba9548ad170c2e4f7f69239",
+    "TechnicalReport_CPG77.pdf": "d882326a721e121e7b96027e0ca2c06f4ba573d6456081be2586e116153324a7",
+    "SolarSweeper_Codex_Design_Audit_and_Forward_Plan.md": "0de52edd26ac755a97b231d7f9f4a167c1bf1d81a04f1838657e8a81a1bf7645"
+  },
+  "limitation": "Cloud CAD content not hydrated or hash verified; size/mtime comparison only for those files."
+}

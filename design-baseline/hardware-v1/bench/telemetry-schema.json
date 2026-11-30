@@ -1,0 +1,14 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema","title":"HW-V1-A EC01 local host-merged telemetry sample",
+  "description":"Stored record assembled only from pages with matching sample_id; this object is NOT one128-byte wire payload. Null means unmeasured.",
+  "type":"object","required":["schema_version","device_uid","boot_id","session_id","sample_id","host_received_ns","synthetic","position_source","reference_valid","x_actual_um","faults"],
+  "properties":{
+    "schema_version":{"const":"ss.hw.v1.ec01"},"device_uid":{"type":"string"},"boot_id":{"type":"integer","minimum":0},"session_id":{"type":"integer","minimum":0},
+    "sample_id":{"type":"integer","minimum":0},"host_received_ns":{"type":"integer","minimum":0},"synthetic":{"type":"boolean"},"configuration_hash":{"type":"string"},"firmware_hash":{"type":["string","null"]},
+    "position_source":{"enum":["drive_shaft","independent_linear","unreferenced"]},"reference_valid":{"type":"boolean"},"x_estimated_um":{"type":["integer","null"]},"x_actual_um":{"type":["integer","null"]},
+    "x_left_independent_um":{"type":["integer","null"]},"x_right_independent_um":{"type":["integer","null"]},
+    "state":{"type":"string"},"chain_ok":{"type":["boolean","null"]},"k1_coil_energized":{"type":["boolean","null"]},"watchdog_health":{"type":["boolean","null"]},"home_left":{"type":["boolean","null"]},"home_right":{"type":["boolean","null"]},
+    "battery_protected_mV":{"type":["integer","null"]},"battery_terminal_mV":{"type":["integer","null"]},"raw_mV":{"type":["integer","null"]},"rail5_mV":{"type":["integer","null"]},"rail12ctrl_mV":{"type":["integer","null"]},"rail12act_mV":{"type":["integer","null"]},"battery_mA":{"type":["integer","null"]},
+    "water_ok":{"type":["boolean","null"]},"leak":{"type":["boolean","null"]},"applied_wet_mask":{"const":0},"applied_roller_rpm":{"const":0},"faults":{"type":"array","items":{"type":"string"}}
+  }
+}

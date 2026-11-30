@@ -1,0 +1,110 @@
+#VRML_SIM R2023b utf8
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/backgrounds/protos/TexturedBackground.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
+
+WorldInfo {
+  basicTimeStep 16
+  title "SolarSweeper HW-V1-A Digital Twin"
+}
+Viewpoint {
+  orientation -0.25 0.45 0.85 1.9
+  position 2.1 -1.2 1.2
+}
+TexturedBackground {}
+TexturedBackgroundLight {}
+
+Solid {
+  name "fixed_frame"
+  children [
+    Shape {
+      appearance PBRAppearance { baseColor 0.58 0.62 0.68 roughness 0.4 metalness 0.8 }
+      geometry Mesh { url [ "../../meshes/fixed_frame.obj" ] }
+    }
+  ]
+}
+
+Solid {
+  name "solar_panel"
+  children [
+    Shape {
+      appearance PBRAppearance { baseColor 0.07 0.16 0.30 roughness 0.2 }
+      geometry Mesh { url [ "../../meshes/solar_panel.obj" ] }
+    }
+    Transform {
+      translation 0.750 0.0 0.001
+      children [
+        Shape {
+          appearance PBRAppearance { baseColor 1 1 1 roughness 0.3 }
+          geometry Plane { size 1.200 0.630 }
+        }
+      ]
+    }
+  ]
+}
+
+Robot {
+  name "solarsweeper"
+  supervisor TRUE
+  controller "solarsweeper_supervisor"
+  children [
+    Camera {
+      name "overhead_camera"
+      translation 0.750 0.0 1.100
+      rotation 0 1 0 3.14159
+      width 640
+      height 368
+      fieldOfView 1.15
+    }
+    Display {
+      name "panel_soiling_display"
+      width 240
+      height 126
+    }
+    SliderJoint {
+      jointParameters JointParameters { axis 1 0 0 }
+      device [ LinearMotor { name "gantry_x_motor" maxVelocity 0.05 maxForce 30.0 } PositionSensor { name "gantry_x_sensor" } ]
+      endPoint Solid {
+        name "moving_bridge"
+        translation 0.150 0.0 0.0
+        children [
+          Shape {
+            appearance PBRAppearance { baseColor 0.68 0.72 0.78 roughness 0.35 metalness 0.7 }
+            geometry Mesh { url [ "../../meshes/moving_bridge.obj" ] }
+          }
+          Shape {
+            appearance PBRAppearance { baseColor 0.22 0.74 0.97 roughness 0.4 }
+            geometry Mesh { url [ "../../meshes/applicator_bar.obj" ] }
+          }
+          HingeJoint {
+            jointParameters HingeJointParameters { anchor 0.060000 0.0 0.024000 axis 0 1 0 }
+            device [ RotationalMotor { name "head_lift_motor" } ]
+            endPoint Solid {
+              name "cleaning_head"
+              translation 0.060000 0.0 0.024000
+              children [
+                Shape {
+                  appearance PBRAppearance { baseColor 0.30 0.35 0.42 roughness 0.5 }
+                  geometry Mesh { url [ "../../meshes/cleaning_head.obj" ] }
+                }
+                HingeJoint {
+                  jointParameters HingeJointParameters { anchor -0.060000 0.0 0.0 axis 0 1 0 }
+                  device [ RotationalMotor { name "roller_motor" maxVelocity 10.0 } PositionSensor { name "roller_tach" } ]
+                  endPoint Solid {
+                    name "roller_brush"
+                    translation -0.060000 0.0 0.0
+                    children [
+                      Shape {
+                        appearance PBRAppearance { baseColor 0.96 0.62 0.04 roughness 0.8 }
+                        geometry Mesh { url [ "../../meshes/roller_brush.obj" ] }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

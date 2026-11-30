@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297">
+<rect x="8" y="8" width="404" height="281" fill="none" stroke="#142c42" stroke-width="0.3"/>
+<text x="14" y="17" font-family="Arial, sans-serif" font-size="5" fill="#142c42" font-weight="bold">SOLARSWEEPER  /  D07  /  HARD INTERRUPTION / EDGE RESET</text>
+<text x="14" y="24" font-family="Arial, sans-serif" font-size="2.8" fill="#657586">Logical connections; no safety certification. General-purpose relay contact welding is not covered by coil feedback.</text>
+<line x1="14" y1="28" x2="406" y2="28" stroke="#657586" stroke-width="0.35"/>
+<line x1="8" y1="275" x2="412" y2="275" stroke="#142c42" stroke-width="0.35"/>
+<text x="14" y="281" font-family="Arial, sans-serif" font-size="2.8" fill="#b45a15" font-weight="bold">HW-V1-A / EC01 | 2026-11-01 | mm | ENGINEERING LAYOUT - NOT FOR FABRICATION</text>
+<text x="14" y="286" font-family="Arial, sans-serif" font-size="2.5" fill="#657586">HOLD = supplier or measurement input. Do not scale this drawing. Read linked specification and validation gates.</text>
+<text x="395" y="283" font-family="Arial, sans-serif" font-size="3" fill="#142c42">7/10</text>
+<rect x="18" y="40" width="65" height="24" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<text x="21" y="46" font-family="Arial, sans-serif" font-size="3" fill="#142c42" font-weight="bold">12_CTRL /F5</text>
+<text x="21" y="52.0" font-family="Arial, sans-serif" font-size="2.6" fill="#142c42">0.5 A coil fuse</text>
+<rect x="101" y="40" width="103" height="24" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<text x="104" y="46" font-family="Arial, sans-serif" font-size="3" fill="#142c42" font-weight="bold">SERVICE +E-STOP +4 LIMITS</text>
+<text x="104" y="52.0" font-family="Arial, sans-serif" font-size="2.6" fill="#142c42">NCseries;PROGRAM openscoil</text>
+<line x1="83" y1="52" x2="101" y2="52" stroke="#087c83" stroke-width="0.5"/>
+<line x1="101" y1="52" x2="98.29865869294197" y2="53.30489660233369" stroke="#087c83" stroke-width="0.5"/>
+<line x1="101" y1="52" x2="98.29865869294197" y2="50.69510339766631" stroke="#087c83" stroke-width="0.5"/>
+<rect x="224" y="40" width="82" height="24" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<text x="227" y="46" font-family="Arial, sans-serif" font-size="3" fill="#142c42" font-weight="bold">CHAIN_OUT</text>
+<text x="227" y="52.0" font-family="Arial, sans-serif" font-size="2.6" fill="#142c42">Opto-&gt;GP13;LOWhealthy</text>
+<line x1="204" y1="52" x2="224" y2="52" stroke="#087c83" stroke-width="0.5"/>
+<line x1="224" y1="52" x2="221.29865869294196" y2="53.30489660233369" stroke="#087c83" stroke-width="0.5"/>
+<line x1="224" y1="52" x2="221.29865869294196" y2="50.69510339766631" stroke="#087c83" stroke-width="0.5"/>
+<line x1="306" y1="52" x2="330" y2="52" stroke="#142c42" stroke-width="0.35"/>
+<line x1="330" y1="52" x2="330" y2="82" stroke="#142c42" stroke-width="0.35"/>
+<rect x="260" y="82" width="63" height="25" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<text x="263" y="88" font-family="Arial, sans-serif" font-size="3" fill="#142c42" font-weight="bold">K1 31-34 NO</text>
+<text x="263" y="94.0" font-family="Arial, sans-serif" font-size="2.6" fill="#142c42">Seal-in path</text>
+<rect x="335" y="82" width="65" height="25" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<text x="338" y="88" font-family="Arial, sans-serif" font-size="3" fill="#142c42" font-weight="bold">AQY212EH</text>
+<text x="338" y="94.0" font-family="Arial, sans-serif" font-size="2.6" fill="#142c42">Reset pulse contact</text>
+<line x1="330" y1="82" x2="290" y2="82" stroke="#142c42" stroke-width="0.35"/>
+<line x1="330" y1="82" x2="365" y2="82" stroke="#142c42" stroke-width="0.35"/>
+<line x1="290" y1="107" x2="290" y2="121" stroke="#142c42" stroke-width="0.35"/>
+<line x1="365" y1="107" x2="365" y2="121" stroke="#142c42" stroke-width="0.35"/>
+<line x1="290" y1="121" x2="365" y2="121" stroke="#142c42" stroke-width="0.35"/>
+<rect x="292" y="135" width="90" height="25" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<text x="295" y="141" font-family="Arial, sans-serif" font-size="3" fill="#142c42" font-weight="bold">K1 COIL A1 / A2</text>
+<text x="295" y="147.0" font-family="Arial, sans-serif" font-size="2.6" fill="#142c42">55.33 DC12V1W</text>
+<line x1="336" y1="121" x2="336" y2="135" stroke="#087c83" stroke-width="0.5"/>
+<line x1="336" y1="135" x2="334.6951033976663" y2="132.29865869294196" stroke="#087c83" stroke-width="0.5"/>
+<line x1="336" y1="135" x2="337.3048966023337" y2="132.29865869294196" stroke="#087c83" stroke-width="0.5"/>
+<rect x="292" y="175" width="90" height="24" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<text x="295" y="181" font-family="Arial, sans-serif" font-size="3" fill="#142c42" font-weight="bold">Q_WD inseries Q_ARM</text>
+<text x="295" y="187.0" font-family="Arial, sans-serif" font-size="2.6" fill="#142c42">AO3400A;47k gate pulls</text>
+<line x1="336" y1="160" x2="336" y2="175" stroke="#087c83" stroke-width="0.5"/>
+<line x1="336" y1="175" x2="334.6951033976663" y2="172.29865869294196" stroke="#087c83" stroke-width="0.5"/>
+<line x1="336" y1="175" x2="337.3048966023337" y2="172.29865869294196" stroke="#087c83" stroke-width="0.5"/>
+<line x1="336" y1="199" x2="336" y2="212" stroke="#142c42" stroke-width="0.35"/>
+<text x="338" y="211" font-family="Arial, sans-serif" font-size="2.8" fill="#142c42">STAR0</text>
+<text x="249" y="205" font-family="Arial, sans-serif" font-size="2.5" fill="#087c83">Q_ARM gate:GP17</text>
+<rect x="20" y="83" width="188" height="33" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<text x="23" y="89" font-family="Arial, sans-serif" font-size="3" fill="#142c42" font-weight="bold">WATCHDOG -&gt; K1 AND PICO RUN</text>
+<text x="23" y="95.0" font-family="Arial, sans-serif" font-size="2.6" fill="#142c42">TPS3431 fixed200ms;GP20WDI. WD_HEALTH-&gt;Q_WD andPicoRUN30 viaRUN/PROGRAMpole1;PROGRAM also openscoil.</text>
+<line x1="208" y1="102" x2="238" y2="102" stroke="#087c83" stroke-width="0.5"/>
+<line x1="238" y1="102" x2="235.29865869294196" y2="103.30489660233368" stroke="#087c83" stroke-width="0.5"/>
+<line x1="238" y1="102" x2="235.29865869294196" y2="100.69510339766632" stroke="#087c83" stroke-width="0.5"/>
+<line x1="238" y1="102" x2="238" y2="181" stroke="#142c42" stroke-width="0.35"/>
+<line x1="238" y1="181" x2="292" y2="181" stroke="#087c83" stroke-width="0.5"/>
+<line x1="292" y1="181" x2="289.29865869294196" y2="182.30489660233368" stroke="#087c83" stroke-width="0.5"/>
+<line x1="292" y1="181" x2="289.29865869294196" y2="179.69510339766632" stroke="#087c83" stroke-width="0.5"/>
+<rect x="20" y="130" width="188" height="35" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<text x="23" y="136" font-family="Arial, sans-serif" font-size="3" fill="#142c42" font-weight="bold">EDGE RESET / NO MAINTAINED BYPASS</text>
+<text x="23" y="142.0" font-family="Arial, sans-serif" font-size="2.6" fill="#142c42">NOpress -&gt;74HC123 B (A=GND,nCLR power-on reset).100k/1u timing;30-100ms measured Qpulse -&gt;2N3904 -&gt;270ohm/AQYLED.</text>
+<line x1="208" y1="148" x2="249" y2="148" stroke="#b45a15" stroke-width="0.4" stroke-dasharray="2 1"/>
+<line x1="249" y1="148" x2="249" y2="116" stroke="#b45a15" stroke-width="0.4" stroke-dasharray="2 1"/>
+<line x1="249" y1="116" x2="405" y2="116" stroke="#b45a15" stroke-width="0.4" stroke-dasharray="2 1"/>
+<line x1="405" y1="116" x2="405" y2="95" stroke="#b45a15" stroke-width="0.4" stroke-dasharray="2 1"/>
+<line x1="405" y1="95" x2="400" y2="95" stroke="#b45a15" stroke-width="0.4" stroke-dasharray="2 1"/>
+<text x="385" y="112" font-family="Arial, sans-serif" font-size="2.5" fill="#b45a15">LED</text>
+<text x="20" y="180.0" font-family="Arial, sans-serif" font-size="2.8" fill="#142c42">One-shot remains powered during watchdog fault. Held RESET must not retrigger after WDO auto-recovers. Physical secondNO contact -&gt;GP22. Firmware ARMLOW</text>
+<text x="20" y="184.2" font-family="Arial, sans-serif" font-size="2.8" fill="#142c42">&gt;=500ms atboot and requires fresh release/press.</text>
+<text x="20" y="222" font-family="Arial, sans-serif" font-size="2.9" fill="#087c83" font-weight="bold">K1 pole1 interrupts raw traverse; pole2 interrupts12_ACT. Physical chain cannot be bypassed by seal/reset.</text>
+<text x="20" y="231" font-family="Arial, sans-serif" font-size="2.9" fill="#142c42">Coil diode+12VZener;scopeQdrain&lt;=27V. OptoLED antiparallel1N4148;NC contacts&gt;=30VDCinductive.</text>
+<text x="20" y="240" font-family="Arial, sans-serif" font-size="2.9" fill="#b45a15">230ms watchdog max +20ms release means6.25mm travel BEFORE cut at25mm/s. Subsequent coast is unmeasured.</text>
+<text x="20" y="249" font-family="Arial, sans-serif" font-size="2.8" fill="#142c42">Failure tests: held reset, Pi kill/USB loss, MCU freeze, brownout, eachNC trip, output rail afterstop and no automatic restart.</text>
+<text x="20" y="258" font-family="Arial, sans-serif" font-size="2.8" fill="#b45a15">Bench review HOLD: exact IC/socket pins, pulse tolerance, DC inductive breaking, suppression and feedback wiring.</text>
+</svg>

@@ -1,0 +1,17 @@
+{
+  "architecture": "HW-V1-A",
+  "change": "EC01",
+  "evidence": "Explicit user confirmation: actual module not yet identified or physically measured",
+  "manufacturer": null,
+  "model": null,
+  "overall_L_mm": null,
+  "overall_W_mm": null,
+  "glass_L_mm": null,
+  "glass_W_mm": null,
+  "glass_recess_mm": null,
+  "frame_profile": null,
+  "cleaning_instructions": null,
+  "historical_2000x1000": "UNVERIFIED_HISTORICAL_ASSUMPTION",
+  "cleaning_span_630": "SELECTED_TARGET_NOT_A_MODULE_MEASUREMENT",
+  "release": "Actual-module fit and contact blocked; full-frame raised-head bench can be engineered independently"
+}

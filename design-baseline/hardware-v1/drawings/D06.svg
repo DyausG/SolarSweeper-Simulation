@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297">
+<rect x="8" y="8" width="404" height="281" fill="none" stroke="#142c42" stroke-width="0.3"/>
+<text x="14" y="17" font-family="Arial, sans-serif" font-size="5" fill="#142c42" font-weight="bold">SOLARSWEEPER  /  D06  /  POWER DISTRIBUTION</text>
+<text x="14" y="24" font-family="Arial, sans-serif" font-size="2.8" fill="#657586">Functional circuit with controlled net names; see electrical-netlist.csv and wire-fuse-schedule.csv for full terminations.</text>
+<line x1="14" y1="28" x2="406" y2="28" stroke="#657586" stroke-width="0.35"/>
+<line x1="8" y1="275" x2="412" y2="275" stroke="#142c42" stroke-width="0.35"/>
+<text x="14" y="281" font-family="Arial, sans-serif" font-size="2.8" fill="#b45a15" font-weight="bold">HW-V1-A / EC01 | 2026-11-01 | mm | ENGINEERING LAYOUT - NOT FOR FABRICATION</text>
+<text x="14" y="286" font-family="Arial, sans-serif" font-size="2.5" fill="#657586">HOLD = supplier or measurement input. Do not scale this drawing. Read linked specification and validation gates.</text>
+<text x="395" y="283" font-family="Arial, sans-serif" font-size="3" fill="#142c42">6/10</text>
+<rect x="18" y="40" width="66" height="28" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<text x="21" y="46" font-family="Arial, sans-serif" font-size="3" fill="#142c42" font-weight="bold">BATTERY</text>
+<text x="21" y="52.0" font-family="Arial, sans-serif" font-size="2.6" fill="#142c42">GP1272 AGM12V7.2Ah</text>
+<rect x="104" y="40" width="73" height="28" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<text x="107" y="46" font-family="Arial, sans-serif" font-size="3" fill="#142c42" font-weight="bold">F0 + RUN/OFF/CHG</text>
+<text x="107" y="52.0" font-family="Arial, sans-serif" font-size="2.6" fill="#142c42">7.5A &lt;=100mm;2-pole</text>
+<line x1="84" y1="54" x2="104" y2="54" stroke="#087c83" stroke-width="0.5"/>
+<line x1="104" y1="54" x2="101.29865869294197" y2="55.30489660233369" stroke="#087c83" stroke-width="0.5"/>
+<line x1="104" y1="54" x2="101.29865869294197" y2="52.69510339766631" stroke="#087c83" stroke-width="0.5"/>
+<rect x="197" y="40" width="91" height="28" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<text x="200" y="46" font-family="Arial, sans-serif" font-size="3" fill="#142c42" font-weight="bold">QRP + SHUNT</text>
+<text x="200" y="52.0" font-family="Arial, sans-serif" font-size="2.6" fill="#142c42">IRF4905 Dbat /Sload;0.01ohm</text>
+<line x1="177" y1="54" x2="197" y2="54" stroke="#087c83" stroke-width="0.5"/>
+<line x1="197" y1="54" x2="194.29865869294196" y2="55.30489660233369" stroke="#087c83" stroke-width="0.5"/>
+<line x1="197" y1="54" x2="194.29865869294196" y2="52.69510339766631" stroke="#087c83" stroke-width="0.5"/>
+<rect x="311" y="40" width="89" height="28" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<text x="314" y="46" font-family="Arial, sans-serif" font-size="3" fill="#142c42" font-weight="bold">RAW APPROX11-13 V</text>
+<text x="314" y="52.0" font-family="Arial, sans-serif" font-size="2.6" fill="#142c42">Measured bus / INA226 /star0</text>
+<line x1="288" y1="54" x2="311" y2="54" stroke="#087c83" stroke-width="0.5"/>
+<line x1="311" y1="54" x2="308.29865869294196" y2="55.30489660233369" stroke="#087c83" stroke-width="0.5"/>
+<line x1="311" y1="54" x2="308.29865869294196" y2="52.69510339766631" stroke="#087c83" stroke-width="0.5"/>
+<line x1="355" y1="68" x2="405" y2="68" stroke="#142c42" stroke-width="0.5"/>
+<line x1="405" y1="68" x2="405" y2="172" stroke="#142c42" stroke-width="0.5"/>
+<line x1="405" y1="78" x2="62" y2="78" stroke="#087c83" stroke-width="0.5"/>
+<line x1="62" y1="78" x2="62" y2="85" stroke="#087c83" stroke-width="0.5"/>
+<line x1="62" y1="85" x2="60.69510339766631" y2="82.29865869294197" stroke="#087c83" stroke-width="0.5"/>
+<line x1="62" y1="85" x2="63.30489660233369" y2="82.29865869294197" stroke="#087c83" stroke-width="0.5"/>
+<line x1="405" y1="123" x2="62" y2="123" stroke="#087c83" stroke-width="0.5"/>
+<line x1="62" y1="123" x2="62" y2="130" stroke="#087c83" stroke-width="0.5"/>
+<line x1="62" y1="130" x2="60.69510339766631" y2="127.29865869294197" stroke="#087c83" stroke-width="0.5"/>
+<line x1="62" y1="130" x2="63.30489660233369" y2="127.29865869294197" stroke="#087c83" stroke-width="0.5"/>
+<line x1="405" y1="172" x2="62" y2="172" stroke="#087c83" stroke-width="0.5"/>
+<line x1="62" y1="172" x2="62" y2="179" stroke="#087c83" stroke-width="0.5"/>
+<line x1="62" y1="179" x2="60.69510339766631" y2="176.29865869294196" stroke="#087c83" stroke-width="0.5"/>
+<line x1="62" y1="179" x2="63.30489660233369" y2="176.29865869294196" stroke="#087c83" stroke-width="0.5"/>
+<rect x="22" y="85" width="80" height="32" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<text x="25" y="91" font-family="Arial, sans-serif" font-size="3" fill="#142c42" font-weight="bold">F1 5A -&gt;5VBUCK</text>
+<text x="25" y="97.0" font-family="Arial, sans-serif" font-size="2.6" fill="#142c42">Overhead D24V50F5</text>
+<rect x="121" y="85" width="85" height="32" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<text x="124" y="91" font-family="Arial, sans-serif" font-size="3" fill="#142c42" font-weight="bold">OVP + F1B 5A</text>
+<text x="124" y="97.0" font-family="Arial, sans-serif" font-size="2.6" fill="#142c42">Trip&lt;=5.25V;short18AWG</text>
+<line x1="102" y1="103" x2="121" y2="103" stroke="#087c83" stroke-width="0.5"/>
+<line x1="121" y1="103" x2="118.29865869294197" y2="104.30489660233368" stroke="#087c83" stroke-width="0.5"/>
+<line x1="121" y1="103" x2="118.29865869294197" y2="101.69510339766632" stroke="#087c83" stroke-width="0.5"/>
+<rect x="226" y="85" width="94" height="32" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<text x="229" y="91" font-family="Arial, sans-serif" font-size="3" fill="#142c42" font-weight="bold">PI5 -&gt; USB -&gt; PICO</text>
+<text x="229" y="97.0" font-family="Arial, sans-serif" font-size="2.6" fill="#142c42">ProtectedGPIO5V;noUSB-Cparallel</text>
+<line x1="206" y1="103" x2="226" y2="103" stroke="#087c83" stroke-width="0.5"/>
+<line x1="226" y1="103" x2="223.29865869294196" y2="104.30489660233368" stroke="#087c83" stroke-width="0.5"/>
+<line x1="226" y1="103" x2="223.29865869294196" y2="101.69510339766632" stroke="#087c83" stroke-width="0.5"/>
+<rect x="22" y="130" width="80" height="32" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<text x="25" y="136" font-family="Arial, sans-serif" font-size="3" fill="#142c42" font-weight="bold">F3 2A -&gt; K1pole1</text>
+<text x="25" y="142.0" font-family="Arial, sans-serif" font-size="2.6" fill="#142c42">RAW switched /VM_STEP</text>
+<rect x="121" y="130" width="85" height="32" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<text x="124" y="136" font-family="Arial, sans-serif" font-size="3" fill="#142c42" font-weight="bold">BTT TMC2209V1.3</text>
+<text x="124" y="142.0" font-family="Arial, sans-serif" font-size="2.6" fill="#142c42">R110;P1A5/RX;externalTVS+bleeder</text>
+<line x1="102" y1="149" x2="121" y2="149" stroke="#087c83" stroke-width="0.5"/>
+<line x1="121" y1="149" x2="118.29865869294197" y2="150.30489660233368" stroke="#087c83" stroke-width="0.5"/>
+<line x1="121" y1="149" x2="118.29865869294197" y2="147.69510339766632" stroke="#087c83" stroke-width="0.5"/>
+<rect x="226" y="130" width="94" height="32" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<text x="229" y="136" font-family="Arial, sans-serif" font-size="3" fill="#142c42" font-weight="bold">STEPPER</text>
+<text x="229" y="142.0" font-family="Arial, sans-serif" font-size="2.6" fill="#142c42">17HS19;1 A RMS initial</text>
+<line x1="206" y1="149" x2="226" y2="149" stroke="#087c83" stroke-width="0.5"/>
+<line x1="226" y1="149" x2="223.29865869294196" y2="150.30489660233368" stroke="#087c83" stroke-width="0.5"/>
+<line x1="226" y1="149" x2="223.29865869294196" y2="147.69510339766632" stroke="#087c83" stroke-width="0.5"/>
+<rect x="22" y="179" width="80" height="32" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<text x="25" y="185" font-family="Arial, sans-serif" font-size="3" fill="#142c42" font-weight="bold">F2 3A -&gt;12VBUCKBOOST</text>
+<text x="25" y="191.0" font-family="Arial, sans-serif" font-size="2.6" fill="#142c42">S13V25F12 /12_CTRL</text>
+<rect x="121" y="179" width="85" height="32" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<text x="124" y="185" font-family="Arial, sans-serif" font-size="3" fill="#142c42" font-weight="bold">F4 3A -&gt;K1pole2</text>
+<text x="124" y="191.0" font-family="Arial, sans-serif" font-size="2.6" fill="#142c42">12_ACT;100uF+TVS</text>
+<line x1="102" y1="198" x2="121" y2="198" stroke="#087c83" stroke-width="0.5"/>
+<line x1="121" y1="198" x2="118.29865869294197" y2="199.30489660233368" stroke="#087c83" stroke-width="0.5"/>
+<line x1="121" y1="198" x2="118.29865869294197" y2="196.69510339766632" stroke="#087c83" stroke-width="0.5"/>
+<rect x="226" y="179" width="94" height="32" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<text x="229" y="185" font-family="Arial, sans-serif" font-size="3" fill="#142c42" font-weight="bold">ROLLER +3 PUMPS</text>
+<text x="229" y="191.0" font-family="Arial, sans-serif" font-size="2.6" fill="#142c42">F6..F9 1 A each;DRV+MOSFETs</text>
+<line x1="206" y1="198" x2="226" y2="198" stroke="#087c83" stroke-width="0.5"/>
+<line x1="226" y1="198" x2="223.29865869294196" y2="199.30489660233368" stroke="#087c83" stroke-width="0.5"/>
+<line x1="226" y1="198" x2="223.29865869294196" y2="196.69510339766632" stroke="#087c83" stroke-width="0.5"/>
+<text x="24" y="229" font-family="Arial, sans-serif" font-size="2.9" fill="#087c83" font-weight="bold">12_CTRL -&gt;F5 0.5 A -&gt;physical NC chain /K1 coil (D07). Always-on logic remains powered during E-stop.</text>
+<text x="24" y="238" font-family="Arial, sans-serif" font-size="2.9" fill="#142c42">1k0.5W bleeders bothswitchedrails;totalC&lt;=220uFnominal;measure&lt;1Vwithin1s. Independent returns toSTAR0.</text>
+<text x="24" y="247" font-family="Arial, sans-serif" font-size="2.9" fill="#142c42">Charger selectedAGM1 A;14.4V absorption/13.65V float at25C. RUN/CHARGE physically exclusive;FCHG2 A.</text>
+<text x="24" y="256" font-family="Arial, sans-serif" font-size="2.8" fill="#b45a15">Qualification holds: fuse DC breaking, relay inductive load, OVP circuit, compute transients, converter thermals and reverse polarity.</text>
+</svg>

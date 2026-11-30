@@ -1,0 +1,2750 @@
+{
+  "jam": [
+    {
+      "t_ms": 9000,
+      "state": "MOVING",
+      "faults": [],
+      "arm": true,
+      "stepper_enabled": true,
+      "cmd_v": 25.0,
+      "cmd_rpm": 25,
+      "wet_mask": 7,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.9166666666666666,
+        0.9166666666666666,
+        0.9166666666666666
+      ],
+      "x_mm": 12.600000000000055,
+      "v_mm_s": 25.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.2950000000016
+    },
+    {
+      "t_ms": 9020,
+      "state": "MOVING",
+      "faults": [],
+      "arm": true,
+      "stepper_enabled": true,
+      "cmd_v": 25.0,
+      "cmd_rpm": 25,
+      "wet_mask": 7,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.9166666666666666,
+        0.9166666666666666,
+        0.9166666666666666
+      ],
+      "x_mm": 13.100000000000055,
+      "v_mm_s": 25.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.2400000000016
+    },
+    {
+      "t_ms": 9040,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.9166666666666666,
+        0.9166666666666666,
+        0.9166666666666666
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 25.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9060,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": -1250.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9080,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9100,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9120,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9140,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9160,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9180,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9200,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9220,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9240,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9260,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9280,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9300,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9320,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9340,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9360,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9380,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9400,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9420,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9440,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9460,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9480,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9500,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9520,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9540,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9560,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9580,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9600,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9620,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9640,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9660,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9680,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9700,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9720,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9740,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9760,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9780,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9800,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9820,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9840,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9860,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9880,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9900,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9920,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9940,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9960,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 9980,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10000,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10020,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10040,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10060,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10080,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10100,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10120,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10140,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10160,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10180,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10200,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10220,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10240,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10260,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10280,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10300,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10320,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10340,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10360,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10380,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10400,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10420,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10440,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10460,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10480,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10500,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10520,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10540,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10560,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10580,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10600,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10620,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10640,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10660,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10680,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10700,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10720,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10740,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10760,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10780,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10800,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10820,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10840,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10860,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10880,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10900,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10920,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10940,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10960,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 10980,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 11000,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 11020,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 11040,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 11060,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 11080,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 11100,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 11120,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 11140,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 11160,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    },
+    {
+      "t_ms": 11180,
+      "state": "FAULT",
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "arm": true,
+      "stepper_enabled": false,
+      "cmd_v": 0.0,
+      "cmd_rpm": 0,
+      "wet_mask": 0,
+      "reference": true,
+      "k1": true,
+      "rail_mV": 12000,
+      "flows": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "x_mm": 13.600000000000055,
+      "v_mm_s": 0.0,
+      "a_mm_s2": 0.0,
+      "roller_rpm": 0.0,
+      "reservoir_mL": 998.1850000000017
+    }
+  ]
+}

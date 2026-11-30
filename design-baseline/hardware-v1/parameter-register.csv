@@ -1,0 +1,178 @@
+parameter,value,unit,status,source
+cleaning_width_mm,630,mm,selected,Approved plan; usable glass must accommodate it
+travel_mm,1200,mm,selected,Approved nominal fixture
+rail_length_mm,1500,mm,selected,Approved nominal fixture
+guide_spacing_mm,780,mm,selected,Guide centre lines Y=+/-390
+belt_spacing_mm,840,mm,selected,Outboard belt centre lines Y=+/-420
+bridge_length_mm,860,mm,selected,Guide spacing +80; belt clamps at +/-420
+carriage_length_mm,200,mm,selected,Envelope along X
+home_absolute_x_mm,150,mm,selected,X logical 0 is 150 from guide start
+hard_limit_offset_mm,15,mm,selected,Hard trip beyond each software bound
+barrier_coast_allowance_mm,35,mm,selected,Hard trip to padded mechanical barrier; measured coast must fit
+fixture_width_envelope_mm,1060,mm,analytical assumption,EC01 motor guardY-560 to outboard camera supportY+500; actual supplier envelope still held
+fixture_length_envelope_mm,1760,mm,analytical assumption,1500 guide region +260 stationary utility shelf
+rail_support_span_mm,750,mm,selected,Support rails at X=0/750/1500
+rail_centre_z_mm,100,mm,selected,Reference glass Z=0; 20x40 rail strong axis vertical
+bridge_centre_z_mm,150,mm,selected,20x40 bridge strong axis vertical; underside Z=130
+extrusion_E_N_mm2,69000,N/mm2,analytical assumption,6063 preliminary elastic model; vendor material pending
+extrusion_I_min_mm4,40000,mm4,selected,Minimum required strong-axis I; vendor must document actual profile
+bridge_check_load_N,50,N,analytical assumption,Conservative central bridge load for nominal calculation
+moving_mass_limit_kg,3,kg,selected,Design mass ceiling; weigh finished carriage
+head_mass_assumed_kg,1.3,kg,analytical assumption,Core0.309+shaft0.292+motor0.210+plates0.146+other head hardware allowance; weigh complete wet head
+head_cg_x_assumed_mm,20,mm toward+X pivot,analytical assumption,Measure complete head; +X pivot is not called rear
+head_pivot_arm_mm,60,mm,selected,Pivot X=+60; roller X=0; nominal axes both Z=24
+roller_core_OD_mm,40,mm,selected,6063 tube
+roller_core_wall_mm,1.5,mm,selected,37mm ID; measure stock
+roller_core_length_mm,630,mm,selected,Active sleeve over core; end hubs beyond active region
+roller_shaft_diameter_mm,8,mm,selected,304 shaft; clamped hubs and 608 bearings
+roller_shaft_length_mm,740,mm,selected,Y=-370..370; bearing centres +/-335; driven pulley Y=-355
+roller_bearing_span_mm,670,mm,selected,Centres Y=+/-335
+roller_finished_OD_mm,50,mm,analytical assumption,40mm core + approximately5mm radial pile; actual sleeve required
+roller_axis_z_mm,24,mm,selected,Nominal 1mm pile compression for 50mm OD
+roller_downstop_z_mm,23,mm,selected,At least3mm nominal rigid-core clearance above reference glass
+roller_upstroke_mm,5,mm,selected,Working upward compliance from nominal
+roller_manual_lift_mm,10,mm,selected,Pinned raised position; clearance rechecked with actual sleeve
+contact_target_N,3,N,selected,Static coupon calibration target; reduced for pivot friction-moment variation; not module-safe force
+contact_min_N,2,N,selected,Coupon test lower bound
+contact_max_N,6,N,selected,Coupon test upper bound; PV use blocked pending evidence
+spring_rate_each_N_mm,0.15,N/mm,selected,Two matched extension springs with adjustable upper anchors
+spring_initial_tension_each_N,0,N,analytical assumption,Must measure actual initial tension; equation includes it
+speed_mm_s,25,mm/s,selected,Initial traverse limit
+future_speed_mm_s,50,mm/s,analytical assumption,Sensitivity only; not authorized operating speed
+acceleration_mm_s2,100,mm/s2,selected,Commanded acceleration and controlled deceleration; power-cut coast unknown
+design_drawbar_N,20,N,selected,Bench acceptance requirement at25mm/s
+rolling_drag_assumed_N,3,N,analytical assumption,Measure guide drag before head contact
+hose_drag_assumed_N,3,N,analytical assumption,Measure complete cable/tube carrier
+head_drag_assumed_N,3,N,analytical assumption,Contact/shear estimate; measure wet/dry
+belt_pitch_mm,3,mm,selected,HTD3M open-ended9mm-wide loops
+belt_width_mm,9,mm,selected,Vendor working tension required
+drive_pulley_teeth,20,teeth,selected,"Two matched pulleys,8mm bores"
+belt_pretension_N,15,N per span,selected,Set with measured force/deflection; vendor maximum governs
+belt_working_tension_min_N,200,N,selected,"EC01 abnormal100N planning load; vendor tooth/cord/clamp capacity required, not a proven rating"
+pulley_centres_x_mm,"[30, 1470]",mm,selected,End pulleys outside glass region and outboard of guides
+belt_tail_grip_mm,36,mm per end,selected,12 teeth minimum each clamped tail
+transmission_eta,0.85,ratio,analytical assumption,Drive budget; validate drawbar pull
+sync_shaft_diameter_mm,8,mm,selected,304 straight shaft with four self-aligning support bearings
+sync_shaft_length_mm,940,mm,selected,Nominal Y=-480..460; motor/end cover accommodation
+sync_inner_support_spacing_mm,760,mm,selected,Support centres Y=-440/-380/+380/+440
+steel_E_N_mm2,193000,N/mm2,analytical assumption,304 preliminary modulus
+steel_G_N_mm2,74000,N/mm2,analytical assumption,304 preliminary shear modulus
+stepper_steps_rev,200,steps/rev,manufacturer specified,S01 17HS19-2004S1
+microsteps,16,microsteps/fullstep,selected,TMC2209 external resolution; interpolation does not improve absolute accuracy
+stepper_run_A_rms,1,A RMS/phase,selected,Initial setting; winding peak1.414A; bench validation required
+stepper_bus_test_min_V,11,V atdriverVM,selected,11.5V battery cutoff minus0.5V maximum allocated wiring/FET/shunt/contact drop; measure actual
+stepper_phase_R_ohm,1.6,ohm at25C,manufacturer specified,S22 current manufacturer page; old S01 drawing reported1.4; delivered revision and measured winding R required
+roller_rpm,60,rev/min,selected,"Coupon target, feedback controlled; initial20rpm"
+roller_drive_ratio,1.5,motor/roller speed,selected,"20T motor,30T roller,HTD3M9mm belt"
+roller_belt_length_mm,198,mm,selected,66-tooth closed belt; slotted motor centre approximately61.3mm
+roller_current_limit_A,0.8,A,selected,Pololu4036 plusVREF divider; actual tolerance must be measured
+pump_count,3,channels,selected,"KamoerNKP12V,Lmount,siliconeS08 configuration"
+pump_nominal_mL_min,55,mL/min per channel,manufacturer specified,S05 DC/S08 reference at zero pressure; installed flow unknown
+pump_design_W_each,5,W,manufacturer specified,S05 family power allowance
+pump_current_typ_A,0.3,A,manufacturer specified,S05 DC reference; not startup current
+pump_line_ID_mm,3,mm,selected,3x5mm silicone extension; adapt to2.5x4.5mm pump tube
+pump_line_OD_mm,5,mm,selected,Barbed fittings; no6mm pushfit substitution
+pump_line_length_mm,1500,mm each,analytical assumption,Nominal maximum moving run; measure routed length
+outlet_lift_mm,300,mm,analytical assumption,From reservoir liquid to emitter; actual geometry required
+emitter_count_per_zone,6,outlets,selected,210mm band;35mm pitch
+emitter_hole_mm,0.5,mm,selected,Low-pressure drip applicator; hole consistency and footprint to qualify
+emitter_Cd,0.6,ratio,analytical assumption,Orifice estimate; not calibrated dosing
+reservoir_nominal_L,2,L,selected,Purchased vented HDPE container
+reservoir_working_fill_mL,1000,mL,selected,"Mark by measured fill, not exterior volume"
+low_water_reserve_mL,200,mL,selected,Calibrated float position; stop wet operation below this
+battery_nominal_V,12,V,manufacturer specified,S06 CSB GP1272 AGM
+battery_nominal_Ah,7.2,Ah at20h rate,manufacturer specified,S06; not constant at prototype discharge rate
+battery_run_min_V,11.5,V protectedloadedrail,selected,Operational shutdown atGP26afterreversepolarityFET before shunt; terminalvoltage is higher underdischarge; measure actual endurance
+battery_run_max_V,13.0,V,selected,No operation while charging; allow surface charge settling
+battery_energy_fraction,0.5,ratio,analytical assumption,Illustrative reserve/rate allowance only
+overall_conversion_eta,0.85,ratio,analytical assumption,Illustrative combined conversion allowance
+main_fuse_A,7.5,A,selected,DC-rated fuse within100mm battery positive; curve/short-circuit coordination pending
+compute_peak_W,25,W at5V rail,selected,"Converter sizing allowance, not measured Pi draw"
+compute_typ_W,12,W,analytical assumption,Pi+camera+cooler planning average; benchmark actual
+logic_typ_W,1,W,analytical assumption,MCU/sensors/logic
+relay_coil_W,1,W,manufacturer specified,S11 Finder55.33 DC coil nominal
+stepper_input_budget_W,10,W,analytical assumption,"Driver input budget, not phase current times bus voltage"
+relay_release_budget_ms,20,ms,selected,Acceptance ceiling with selected clamp and mounted relay; unmeasured
+external_watchdog_max_ms,230,ms,manufacturer specified,"S10 TPS3431,CWD10ktoVDD,SET1high"
+command_lease_ms,250,ms,selected,MCU local timer; no replay extension
+camera_height_mm,1100,mm above glass,selected,"Fixed overhead, optical axis normal; actual calibrated height recorded"
+camera_HFOV_deg,66,degree,manufacturer specified,S08 CameraModule3 standard; horizontal image axis along X
+camera_VFOV_deg,41,degree,manufacturer specified,S08 CameraModule3 standard
+budget_ceiling_INR,30000,INR incl tax freight contingency,selected,User constraint; budget release blocked until landed BOM is complete
+coupon_friction_coefficient,0.6,ratio,analytical assumption,Shear/contact sensitivity only; measure wet and dry
+minimum_rigid_clearance_mm,2,mm,selected,Measured assembled hard-part gap over operating coupon envelope; not panel-safe proof
+rail_parallelism_mm,0.5,mm over1500,selected,Initial assembly criterion; revise with measured binding/drag
+relative_guide_height_mm,0.3,mm,selected,Initial assembly criterion
+roller_TIR_mm,0.5,mm,selected,Initial sleeve assembly criterion; force mapping required
+bridge_deflection_limit_mm,0.3,mm at50N,selected,Initial stiffness screen; excludes joint compliance
+rail_deflection_limit_mm,0.2,mm at25N,selected,Initial stiffness screen at750mm supportspan
+head_plate_blank_mm,"[100, 90, 3]","X,Z,thickness mm",selected,"D08; lower-leftheadX=-20,Z=10; bearing mount holes held"
+carriage_plate_blank_mm,"[200, 90, 4]","X,Z,thickness mm",selected,D03; vendor wheel holes held
+drop_plate_blank_mm,"[45, 170, 3]","X,Z,thickness mm",selected,D04; bracket/template review required
+spring_anchor_adjustment_mm,30,mm,selected,Set from measured unbalanced head reaction and actual spring
+applicator_x_offset_mm,35,mm in+X fromroller,selected,Leading edge during+X clean pass; D01/D05
+applicator_outlet_z_mm,10,mm abovecoupon,selected,Measured drip footprint qualification required
+home_speed_mm_s,5,mm/s,selected,First homing seek; two home targets atlogical0
+hard_stop_reserved_margin_mm,10,mm,selected,Worst measured coast plus uncertainty plus10 must fit35
+reset_pulse_ms,"[30, 100]",ms acceptable range,selected,Measured at3.3V; hardware pulse not retriggered byheldbutton
+compute_rail_min_V,4.85,V atPiboard,selected,Initial loaded acceptance plus no undervoltage flags
+compute_OVP_max_V,5.25,V,selected,Independent overvoltage disconnect requirement; exactpart qualification hold
+measured_head_mass_kg,null,kg wetanddry,measurement required,Complete head including tubes/motor/hubs
+measured_moving_mass_kg,null,kg,measurement required,Compare to3kg ceiling and revise load/cost ifneeded
+measured_unbalanced_head_reaction_N,null,N,measurement required,Force scale withsprings removed; actual pivot geometry
+panel_glass_length_mm,null,mm,measurement required,Identify actual module and cleaning ROI
+panel_glass_width_mm,null,mm,measurement required,630mm sleeve plus lateral keepout must fit
+panel_glass_recess_mm,null,mm,measurement required,Actual glass/frame Z envelope
+panel_permitted_contact_N,null,N,measurement required,Manufacturer guidance and coupon/module validation; no universal threshold
+measured_coast_mm,null,mm,measurement required,"Power-cut E-stop coast, full assembly"
+installed_zone_flow_mL_min,null,mL/min,measurement required,Each routed pump/outlet under actual lift
+stepper_operating_torque_minbus_Nm,null,Nm,measurement required,"ActualdriverVM11.0Vminimum,1Arms,25rpm;24V2Acurve is not proof"
+guide_wheel_station_span_mm,130,mm,selected,D03 X+/-65; verify actual vendor arrangement
+abnormal_axial_load_N,100,N,analytical assumption,"Abnormal structural planning case, NOT a motor force bound; measure maximum pull/jam before release"
+belt_clamp_proof_N,125,N perclamp,selected,1.25 times100N abnormal planning load; no slip/permanent set
+barrier_static_proof_N,125,N,selected,Separate from impact/stop qualification; actual drive force may require larger value
+guide_lateral_operating_proof_N,100,N percarriage,selected,One-sided20N creates8.4Nm yaw; one carriage may take64.6N side couple; old50N lateral screen insufficient
+guide_lateral_abnormal_proof_N,410,N percarriage,selected,1.25*100N*420/130=403.85N rounded up; conditional on actual bounded fault load<=100N
+belt_elastic_skew_budget_mm,0.5,mm,selected,Conservative fixed-loop compliance allocation; excludes clamp slip and tooth jump
+initial_square_budget_mm,0.25,mm,selected,Manual squaring before homing; common shaft cannot independently square rails
+joint_skew_budget_mm,0.1,mm,analytical assumption,Guide/coupling play allocation; physical measurement required
+skew_measurement_uncertainty_mm,0.05,mm,selected,Required independent instrument uncertainty for skew budget closure
+maximum_skew_mm,1,mm,selected,"Measured differential position target, with uncertainty included"
+home_agreement_mm,0.5,mm,selected,EC01 tighter dual-home edge agreement; not automatic axis squaring
+home_backoff_mm,5,mm,selected,BothNC homes must clear; then reapproach1mm/s; no hard-chain bypass
+stepper_sense_R_ohm,0.11,ohm,manufacturer specified,S23 BTT V1.3 R3/R5=0R11 schematic; delivered carrier must match
+stepper_current_scale,17,registervalue,selected,UART vsense0 I_scale_analog0; nominal0.994A RMS at0.11ohm
+stepper_hold_scale,4,registervalue,selected,Nominal0.276A RMS; no incline-hold claim
+stepper_L_mH,3,mH,manufacturer specified,S22 +/-20%; not a back-EMF/torque model
+copper_alpha_per_K,0.00393,1/K,analytical assumption,Copper resistance temperature sensitivity; actual winding temperature is not case temperature
+stepper_R_delivered_ohm,null,ohm atknownT,measurement required,Distinguish1.4/1.6 revision and lead resistance
+driver_fallback_VREF_V,1.2,V +/-0.05,selected,Safe analog fallback setting; not the UART current formula
+post_switch_cap_max_uF,220,uF nominal,selected,"Per switched rail aggregate, including carrier capacitors; actual tolerance<=+20%"
+bleeder_R_ohm,1000,ohm +/-5%,selected,"Each VM_STEP and12_ACT toGND;0.5W resistor, no unconditional physical-rest claim"
+rail_decay_limit_ms,1000,ms to<1V,selected,After K1 opens; verify actual capacitance and scope waveforms
+camera_post_spacing_mm,960,mm,selected,PostsY+/-480 clear moving bridge ends+/-430; earlier implicit inboard posts would obstruct travel
+camera_support_crossmember_mm,1000,mm,selected,Fixed X750 station; other supports920; moving bridge remains860
+camera_post_length_mm,1260,mm,selected,"BottomZ-60/top1200; upper member bottom1200, lens1100 on100mm drop mount"
+camera_post_bottom_z_mm,-60,mm,selected,Fixed transverse support top BELOW reference workplane; module rear clearance remains open
+camera_upper_crossmember_mm,1000,mm,selected,EC01 camera member only; original860 was too short for outboard posts
+base_centre_z_mm,-300,mm,selected,Base top-280;180standoffs top-100;crossmember top-60;side posts/brackets carry guide atZ100
+utility_tray_floor_z_mm,-200,mm,selected,Underslung within retained260mm utility shelf; hanger detail and actual container held
+reservoir_working_level_max_z_mm,-40,mm,selected,Measured1L fill level must stay below outletZ10; do not place reservoir on upper dry deck
+fixed_pivot_plate_y_mm,350,mm absoluteY,selected,Separate from moving head plateY+/-335; nominal12mm face gap
+pivot_stub_length_mm,40,mm,selected,Replaces30mm stub; supports15mm plane offset plus bearing/collar engagement
+roller_motor_body_max_mm,"[40, 100]","diameter,length mm",selected,"Purchase envelope, NOT measured FIT0492-B dimensions; motor body inboard +Y"
+roller_motor_face_y_mm,-345,mm,selected,"Motor shaft faces-Y, motor/pulley plane atY-355; usable shaft projection>=15mm supplier requirement"
+roller_motor_axis_z_mm,85.3,mm,selected,24+61.3 nominal belt-centre separation
+frame_anchor_count,4,anchors,selected,"Positive bench clamps/anchors, each lateral rating>=500N; actual bench attachment reviewed"
+measured_maximum_drive_pull_N,null,N,measurement required,Cold13V and selected current; holding torque is neither running proof nor a certified upper force bound
+module_identity,null,manufacturer/model,measurement required,User explicitly confirmed unidentified/unmeasured during EC01; no historical dimensions adopted
+support_crossmember_mm,920,mm,selected,Supports atX0/1500/1760;side risersY+/-450 clear beltY+/-420
+support_crossmember_centre_z_mm,-80,mm,selected,Top-60 below entire cleaning workplane; direct under-rail supports rejected
+rail_side_riser_y_mm,450,mm absoluteY,selected,RiserY440..460;belt envelope<=424.5;outboard mounting arm to railfaceY400
+rail_side_bracket_t_mm,6,mm,selected,6061-T6 bracket ideal cantilever thickness;actual gussets/bolt template held
+rail_side_bracket_b_mm,40,mm alongX,selected,50mm nominal lateral cantilever;no obstruction below rail
+rail_side_bracket_L_mm,50,mm,selected,Outboard riserY450 to railouterfaceY400
+carriage_plate_y_mm,375,mm absoluteY,selected,Inboard ofrailCL390;outboard web support remains clear
+rail_side_riser_length_mm,160,mm,selected,Six20x40 posts fromZ-60to100 outside moving belt and carriage envelopes
+capture_station_mm,90,mm absoluteX fromcarriage,selected,16mm-long lips at+/-90 clear24mm wheel envelopes at+/-65
+opto_input_design_A,0.006,A each,analytical assumption,Three12V optos with1.8kohm;actualLED/current/tolerance measured

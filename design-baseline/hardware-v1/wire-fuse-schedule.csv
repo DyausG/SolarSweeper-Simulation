@@ -1,0 +1,17 @@
+circuit,fuse_A,copper_AWG,max_nominal_loop_m,termination,qualification
+Battery/main F0,7.5,16,1,coveredcrimplugs,DCfaultbreakingcapacityandfusecurvehold
+Charger FCHG,2,18,2,keyeddedicated2pole,RUNOFFCHARGEisolationtest
+Compute raw F1,5,18,3,keyed2pole>=10A,scopeinputstartupatlowbattery
+Pi5V F1B,5,18,0.3,protectedpowercarrier2equalpairs,>=4.85VatthePinoUSBparallel
+Regulator input F2,3,18,0.6,ferruledterminal>=10A,thermal2.14Aoutputtest
+Traverse F3,2,20,0.6,keyedVMconnector,phasecurrentisnotbuscurrent
+12ACT F4,3,18,0.6,ferruledterminal>=10A,transientsatallstartcombinations
+Coil F5,0.5,24,5,keyedNCchain,limitsinterruptcoilonly
+Roller F6,1,22,4,locking2pole>=3A,0.8Acurrentlimitverification
+Pump A F7,1,24,1,locking2pole>=2A,startupfusecurvetest
+Pump B F8,1,24,1,locking2pole>=2A,startupfusecurvetest
+Pump C F9,1,24,1,locking2pole>=2A,startupfusecurvetest
+Stepper phase wiring,,22,1,locking4pole>=3Apercontact,matchactualphasepairsnopowerhotplug
+Sensor inputs,,24,3,keyedlowvoltage,3.3VmaxandNCwirebreakfault
+I2Cbus,,24,2,stationarytwistedpairs,100kHzrise<=1uscap<=200pF
+Framebond,,18,1,ringlugsstarwasher,labelledsinglepointDC0bond

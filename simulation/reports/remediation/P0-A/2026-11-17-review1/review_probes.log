@@ -1,0 +1,12 @@
+{
+  "interrupted_disarm_1": true,
+  "interrupted_disarm_-1": true,
+  "confirmed_then_link_lost": true,
+  "invalid_kind": true,
+  "invalid_opcode": true,
+  "invalid_sequence": true,
+  "invalid_boot": true,
+  "invalid_pg": true,
+  "invalid_en_missing": true,
+  "supplied_trace_review": true
+}

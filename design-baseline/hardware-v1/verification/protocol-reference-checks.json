@@ -1,0 +1,8 @@
+{
+  "crc_check": "29B1",
+  "header_bytes": 28,
+  "max_frame_bytes": 160,
+  "example_move_hex": "02010211020101010101010102020101010101010201010102fa022f327b22615f756d5f7332223a3130303030302c22765f756d5f73223a32353030302c22785f756d223a3130303030307ddcb100",
+  "checks": "CRC known answer; COBS zeros/254 boundary; maxpayload roundtrip; CRC/delimiter/size/version/duplicate-key/nonfinite rejection",
+  "scope": "HOST_CODEC_ONLY; sequence/state/lease authority and HIL NOT IMPLEMENTED"
+}

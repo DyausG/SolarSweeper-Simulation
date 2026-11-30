@@ -1,0 +1,7 @@
+WARN `--no-project` was provided, but no project was found
+Downloading scipy (39.1MiB)
+Downloading mujoco (5.1MiB)
+ Downloaded mujoco
+ Downloaded scipy
+Installed 16 packages in 1.12s
+ENGINE_AUDIT_READY 3.3.7 5.2.1

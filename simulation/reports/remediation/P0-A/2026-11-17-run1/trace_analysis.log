@@ -1,0 +1,537 @@
+{
+  "source": "independent raw JSON trace analysis; no production settling predicate reused",
+  "trace_checks": {
+    "background_completed": {
+      "checks": {
+        "at_least_2_seconds_observed": true,
+        "at_least_2_seconds_after_applied_terminal": true,
+        "final_outputs_inhibited": true,
+        "no_reactivation_after_inhibit": true,
+        "reference_invalid": true,
+        "quiet_for_at_least_100ms": true,
+        "rail_below_1V_within_1s_of_inhibit": true,
+        "rail_monotonic_after_inhibit": true
+      },
+      "passed": true,
+      "samples": 220,
+      "observation_ms": 4380,
+      "first_fault_ms": null,
+      "outputs_inhibited_ms": 8780,
+      "rail_decay_to_1V_ms": 420,
+      "final_v_mm_s": 0.0,
+      "final_roller_rpm": 0.0,
+      "final_rail_mV": 4
+    },
+    "background_lost_stop": {
+      "checks": {
+        "at_least_2_seconds_observed": true,
+        "at_least_2_seconds_after_applied_terminal": true,
+        "final_outputs_inhibited": true,
+        "no_reactivation_after_inhibit": true,
+        "reference_invalid": true,
+        "quiet_for_at_least_100ms": true,
+        "rail_below_1V_within_1s_of_inhibit": true,
+        "rail_monotonic_after_inhibit": true
+      },
+      "passed": true,
+      "samples": 130,
+      "observation_ms": 2580,
+      "first_fault_ms": 9440,
+      "outputs_inhibited_ms": 9700,
+      "rail_decay_to_1V_ms": 460,
+      "final_v_mm_s": 0.0,
+      "final_roller_rpm": 0.0,
+      "final_rail_mV": 4
+    },
+    "disarm_1": {
+      "checks": {
+        "at_least_2_seconds_observed": true,
+        "at_least_2_seconds_after_applied_terminal": true,
+        "final_outputs_inhibited": true,
+        "no_reactivation_after_inhibit": true,
+        "reference_invalid": true,
+        "quiet_for_at_least_100ms": true,
+        "rail_below_1V_within_1s_of_inhibit": true,
+        "rail_monotonic_after_inhibit": true
+      },
+      "passed": true,
+      "samples": 131,
+      "observation_ms": 2600,
+      "first_fault_ms": null,
+      "outputs_inhibited_ms": 9560,
+      "rail_decay_to_1V_ms": 460,
+      "final_v_mm_s": 0.0,
+      "final_roller_rpm": 0.0,
+      "final_rail_mV": 4,
+      "stopping_distance_mm": 3.1299999999999972
+    },
+    "disarm_-1": {
+      "checks": {
+        "at_least_2_seconds_observed": true,
+        "at_least_2_seconds_after_applied_terminal": true,
+        "final_outputs_inhibited": true,
+        "no_reactivation_after_inhibit": true,
+        "reference_invalid": true,
+        "quiet_for_at_least_100ms": true,
+        "rail_below_1V_within_1s_of_inhibit": true,
+        "rail_monotonic_after_inhibit": true
+      },
+      "passed": true,
+      "samples": 131,
+      "observation_ms": 2600,
+      "first_fault_ms": null,
+      "outputs_inhibited_ms": 9560,
+      "rail_decay_to_1V_ms": 460,
+      "final_v_mm_s": 0.0,
+      "final_roller_rpm": 0.0,
+      "final_rail_mV": 4,
+      "stopping_distance_mm": 3.1299999999999955
+    },
+    "foreign_status": {
+      "checks": {
+        "at_least_2_seconds_observed": true,
+        "at_least_2_seconds_after_applied_terminal": true,
+        "final_outputs_inhibited": true,
+        "no_reactivation_after_inhibit": true,
+        "reference_invalid": true,
+        "quiet_for_at_least_100ms": true,
+        "rail_below_1V_within_1s_of_inhibit": true,
+        "rail_monotonic_after_inhibit": true
+      },
+      "passed": true,
+      "samples": 131,
+      "observation_ms": 2600,
+      "first_fault_ms": null,
+      "outputs_inhibited_ms": 9560,
+      "rail_decay_to_1V_ms": 460,
+      "final_v_mm_s": 0.0,
+      "final_roller_rpm": 0.0,
+      "final_rail_mV": 4
+    },
+    "estop_pressed": {
+      "checks": {
+        "at_least_2_seconds_observed": true,
+        "at_least_2_seconds_after_applied_terminal": true,
+        "final_outputs_inhibited": true,
+        "no_reactivation_after_inhibit": true,
+        "reference_invalid": true,
+        "quiet_for_at_least_100ms": true,
+        "rail_below_1V_within_1s_of_inhibit": true,
+        "rail_monotonic_after_inhibit": true
+      },
+      "passed": true,
+      "samples": 131,
+      "observation_ms": 2600,
+      "first_fault_ms": 9320,
+      "outputs_inhibited_ms": 9320,
+      "rail_decay_to_1V_ms": 440,
+      "final_v_mm_s": 0.0,
+      "final_roller_rpm": 0.0,
+      "final_rail_mV": 4
+    },
+    "hard_chain_open": {
+      "checks": {
+        "at_least_2_seconds_observed": true,
+        "at_least_2_seconds_after_applied_terminal": true,
+        "final_outputs_inhibited": true,
+        "no_reactivation_after_inhibit": true,
+        "reference_invalid": true,
+        "quiet_for_at_least_100ms": true,
+        "rail_below_1V_within_1s_of_inhibit": true,
+        "rail_monotonic_after_inhibit": true
+      },
+      "passed": true,
+      "samples": 131,
+      "observation_ms": 2600,
+      "first_fault_ms": 9320,
+      "outputs_inhibited_ms": 9320,
+      "rail_decay_to_1V_ms": 440,
+      "final_v_mm_s": 0.0,
+      "final_roller_rpm": 0.0,
+      "final_rail_mV": 4
+    },
+    "hard_overtravel": {
+      "checks": {
+        "at_least_2_seconds_observed": true,
+        "at_least_2_seconds_after_applied_terminal": true,
+        "final_outputs_inhibited": true,
+        "no_reactivation_after_inhibit": true,
+        "reference_invalid": true,
+        "quiet_for_at_least_100ms": true,
+        "rail_below_1V_within_1s_of_inhibit": true,
+        "rail_monotonic_after_inhibit": true
+      },
+      "passed": true,
+      "samples": 131,
+      "observation_ms": 2600,
+      "first_fault_ms": 9320,
+      "outputs_inhibited_ms": 9320,
+      "rail_decay_to_1V_ms": 440,
+      "final_v_mm_s": 0.0,
+      "final_roller_rpm": 0.0,
+      "final_rail_mV": 4
+    },
+    "mutation_control": {
+      "checks": {
+        "at_least_2_seconds_observed": true,
+        "at_least_2_seconds_after_applied_terminal": true,
+        "final_outputs_inhibited": true,
+        "no_reactivation_after_inhibit": true,
+        "reference_invalid": true,
+        "quiet_for_at_least_100ms": true,
+        "rail_below_1V_within_1s_of_inhibit": true,
+        "rail_monotonic_after_inhibit": true
+      },
+      "passed": true,
+      "samples": 131,
+      "observation_ms": 2600,
+      "first_fault_ms": null,
+      "outputs_inhibited_ms": 9560,
+      "rail_decay_to_1V_ms": 460,
+      "final_v_mm_s": 0.0,
+      "final_roller_rpm": 0.0,
+      "final_rail_mV": 4
+    },
+    "leak": {
+      "checks": {
+        "at_least_2_seconds_observed": true,
+        "at_least_2_seconds_after_applied_terminal": true,
+        "final_outputs_inhibited": true,
+        "no_reactivation_after_inhibit": true,
+        "reference_invalid": true,
+        "quiet_for_at_least_100ms": true,
+        "rail_below_1V_within_1s_of_inhibit": true,
+        "rail_monotonic_after_inhibit": true
+      },
+      "passed": true,
+      "samples": 131,
+      "observation_ms": 2600,
+      "first_fault_ms": 9320,
+      "outputs_inhibited_ms": 9320,
+      "rail_decay_to_1V_ms": 460,
+      "final_v_mm_s": 0.0,
+      "final_roller_rpm": 0.0,
+      "final_rail_mV": 4
+    },
+    "lease": {
+      "checks": {
+        "at_least_2_seconds_observed": true,
+        "at_least_2_seconds_after_applied_terminal": true,
+        "final_outputs_inhibited": true,
+        "no_reactivation_after_inhibit": true,
+        "reference_invalid": true,
+        "quiet_for_at_least_100ms": true,
+        "rail_below_1V_within_1s_of_inhibit": true,
+        "rail_monotonic_after_inhibit": true
+      },
+      "passed": true,
+      "samples": 131,
+      "observation_ms": 2600,
+      "first_fault_ms": 9440,
+      "outputs_inhibited_ms": 9700,
+      "rail_decay_to_1V_ms": 460,
+      "final_v_mm_s": 0.0,
+      "final_roller_rpm": 0.0,
+      "final_rail_mV": 4
+    },
+    "invalid_stop_up": {
+      "checks": {
+        "at_least_2_seconds_observed": true,
+        "at_least_2_seconds_after_applied_terminal": true,
+        "final_outputs_inhibited": true,
+        "no_reactivation_after_inhibit": true,
+        "reference_invalid": true,
+        "quiet_for_at_least_100ms": true,
+        "rail_below_1V_within_1s_of_inhibit": true,
+        "rail_monotonic_after_inhibit": true
+      },
+      "passed": true,
+      "samples": 131,
+      "observation_ms": 2600,
+      "first_fault_ms": null,
+      "outputs_inhibited_ms": 9560,
+      "rail_decay_to_1V_ms": 460,
+      "final_v_mm_s": 0.0,
+      "final_roller_rpm": 0.0,
+      "final_rail_mV": 4
+    },
+    "invalid_stop_en": {
+      "checks": {
+        "at_least_2_seconds_observed": true,
+        "at_least_2_seconds_after_applied_terminal": true,
+        "final_outputs_inhibited": true,
+        "no_reactivation_after_inhibit": true,
+        "reference_invalid": true,
+        "quiet_for_at_least_100ms": true,
+        "rail_below_1V_within_1s_of_inhibit": true,
+        "rail_monotonic_after_inhibit": true
+      },
+      "passed": true,
+      "samples": 131,
+      "observation_ms": 2600,
+      "first_fault_ms": null,
+      "outputs_inhibited_ms": 9560,
+      "rail_decay_to_1V_ms": 460,
+      "final_v_mm_s": 0.0,
+      "final_roller_rpm": 0.0,
+      "final_rail_mV": 4
+    },
+    "invalid_stop_rc": {
+      "checks": {
+        "at_least_2_seconds_observed": true,
+        "at_least_2_seconds_after_applied_terminal": true,
+        "final_outputs_inhibited": true,
+        "no_reactivation_after_inhibit": true,
+        "reference_invalid": true,
+        "quiet_for_at_least_100ms": true,
+        "rail_below_1V_within_1s_of_inhibit": true,
+        "rail_monotonic_after_inhibit": true
+      },
+      "passed": true,
+      "samples": 131,
+      "observation_ms": 2600,
+      "first_fault_ms": null,
+      "outputs_inhibited_ms": 9560,
+      "rail_decay_to_1V_ms": 460,
+      "final_v_mm_s": 0.0,
+      "final_roller_rpm": 0.0,
+      "final_rail_mV": 4
+    },
+    "old_status": {
+      "checks": {
+        "at_least_2_seconds_observed": true,
+        "at_least_2_seconds_after_applied_terminal": true,
+        "final_outputs_inhibited": true,
+        "no_reactivation_after_inhibit": true,
+        "reference_invalid": true,
+        "quiet_for_at_least_100ms": true,
+        "rail_below_1V_within_1s_of_inhibit": true,
+        "rail_monotonic_after_inhibit": true
+      },
+      "passed": true,
+      "samples": 131,
+      "observation_ms": 2600,
+      "first_fault_ms": null,
+      "outputs_inhibited_ms": 9560,
+      "rail_decay_to_1V_ms": 460,
+      "final_v_mm_s": 0.0,
+      "final_roller_rpm": 0.0,
+      "final_rail_mV": 4
+    },
+    "pending_background": {
+      "checks": {
+        "at_least_2_seconds_observed": true,
+        "at_least_2_seconds_after_applied_terminal": true,
+        "final_outputs_inhibited": true,
+        "no_reactivation_after_inhibit": true,
+        "reference_invalid": true,
+        "quiet_for_at_least_100ms": true,
+        "rail_below_1V_within_1s_of_inhibit": true,
+        "rail_monotonic_after_inhibit": true
+      },
+      "passed": true,
+      "samples": 232,
+      "observation_ms": 4620,
+      "first_fault_ms": 9440,
+      "outputs_inhibited_ms": 9700,
+      "rail_decay_to_1V_ms": 460,
+      "final_v_mm_s": 0.0,
+      "final_roller_rpm": 0.0,
+      "final_rail_mV": 4
+    },
+    "remote_False": {
+      "checks": {
+        "at_least_2_seconds_observed": true,
+        "at_least_2_seconds_after_applied_terminal": true,
+        "final_outputs_inhibited": true,
+        "no_reactivation_after_inhibit": true,
+        "reference_invalid": true,
+        "quiet_for_at_least_100ms": true,
+        "rail_below_1V_within_1s_of_inhibit": true,
+        "rail_monotonic_after_inhibit": true
+      },
+      "passed": true,
+      "samples": 131,
+      "observation_ms": 2600,
+      "first_fault_ms": null,
+      "outputs_inhibited_ms": 9560,
+      "rail_decay_to_1V_ms": 460,
+      "final_v_mm_s": 0.0,
+      "final_roller_rpm": 0.0,
+      "final_rail_mV": 4
+    },
+    "remote_True": {
+      "checks": {
+        "at_least_2_seconds_observed": true,
+        "at_least_2_seconds_after_applied_terminal": true,
+        "final_outputs_inhibited": true,
+        "no_reactivation_after_inhibit": true,
+        "reference_invalid": true,
+        "quiet_for_at_least_100ms": true,
+        "rail_below_1V_within_1s_of_inhibit": true,
+        "rail_monotonic_after_inhibit": true
+      },
+      "passed": true,
+      "samples": 131,
+      "observation_ms": 2600,
+      "first_fault_ms": 9440,
+      "outputs_inhibited_ms": 9700,
+      "rail_decay_to_1V_ms": 460,
+      "final_v_mm_s": 0.0,
+      "final_roller_rpm": 0.0,
+      "final_rail_mV": 4
+    },
+    "reconnected": {
+      "checks": {
+        "at_least_2_seconds_observed": true,
+        "at_least_2_seconds_after_applied_terminal": true,
+        "final_outputs_inhibited": true,
+        "no_reactivation_after_inhibit": true,
+        "reference_invalid": true,
+        "quiet_for_at_least_100ms": true,
+        "rail_below_1V_within_1s_of_inhibit": true,
+        "rail_monotonic_after_inhibit": true
+      },
+      "passed": true,
+      "samples": 111,
+      "observation_ms": 2200,
+      "first_fault_ms": 11900,
+      "outputs_inhibited_ms": 11900,
+      "rail_decay_to_1V_ms": 0,
+      "final_v_mm_s": 0.0,
+      "final_roller_rpm": 0.0,
+      "final_rail_mV": 4
+    },
+    "stop_after_disarm": {
+      "checks": {
+        "at_least_2_seconds_observed": true,
+        "at_least_2_seconds_after_applied_terminal": true,
+        "final_outputs_inhibited": true,
+        "no_reactivation_after_inhibit": true,
+        "reference_invalid": true,
+        "quiet_for_at_least_100ms": true,
+        "rail_below_1V_within_1s_of_inhibit": true,
+        "rail_monotonic_after_inhibit": true
+      },
+      "passed": true,
+      "samples": 131,
+      "observation_ms": 2600,
+      "first_fault_ms": null,
+      "outputs_inhibited_ms": 9560,
+      "rail_decay_to_1V_ms": 460,
+      "final_v_mm_s": 0.0,
+      "final_roller_rpm": 0.0,
+      "final_rail_mV": 4
+    },
+    "stop_after_fault": {
+      "checks": {
+        "at_least_2_seconds_observed": true,
+        "at_least_2_seconds_after_applied_terminal": true,
+        "final_outputs_inhibited": true,
+        "no_reactivation_after_inhibit": true,
+        "reference_invalid": true,
+        "quiet_for_at_least_100ms": true,
+        "rail_below_1V_within_1s_of_inhibit": true,
+        "rail_monotonic_after_inhibit": true
+      },
+      "passed": true,
+      "samples": 131,
+      "observation_ms": 2600,
+      "first_fault_ms": 9320,
+      "outputs_inhibited_ms": 9320,
+      "rail_decay_to_1V_ms": 460,
+      "final_v_mm_s": 0.0,
+      "final_roller_rpm": 0.0,
+      "final_rail_mV": 4
+    },
+    "jam": {
+      "checks": {
+        "at_least_2_seconds_observed": true,
+        "at_least_2_seconds_after_applied_terminal": true,
+        "final_outputs_inhibited": true,
+        "no_reactivation_after_inhibit": true,
+        "reference_invalid": true,
+        "quiet_for_at_least_100ms": true,
+        "rail_below_1V_within_1s_of_inhibit": true,
+        "rail_monotonic_after_inhibit": true
+      },
+      "passed": true,
+      "samples": 130,
+      "observation_ms": 2580,
+      "first_fault_ms": 9360,
+      "outputs_inhibited_ms": 9360,
+      "rail_decay_to_1V_ms": 460,
+      "final_v_mm_s": 0.0,
+      "final_roller_rpm": 0.0,
+      "final_rail_mV": 4
+    },
+    "partial_stop_delivery": {
+      "checks": {
+        "at_least_2_seconds_observed": true,
+        "at_least_2_seconds_after_applied_terminal": true,
+        "final_outputs_inhibited": true,
+        "no_reactivation_after_inhibit": true,
+        "reference_invalid": true,
+        "quiet_for_at_least_100ms": true,
+        "rail_below_1V_within_1s_of_inhibit": true,
+        "rail_monotonic_after_inhibit": true
+      },
+      "passed": true,
+      "samples": 131,
+      "observation_ms": 2600,
+      "first_fault_ms": 9580,
+      "outputs_inhibited_ms": 9580,
+      "rail_decay_to_1V_ms": 460,
+      "final_v_mm_s": 0.0,
+      "final_roller_rpm": 0.0,
+      "final_rail_mV": 4
+    },
+    "stop_then_lost_disarm": {
+      "checks": {
+        "at_least_2_seconds_observed": true,
+        "at_least_2_seconds_after_applied_terminal": true,
+        "final_outputs_inhibited": true,
+        "no_reactivation_after_inhibit": true,
+        "reference_invalid": true,
+        "quiet_for_at_least_100ms": true,
+        "rail_below_1V_within_1s_of_inhibit": true,
+        "rail_monotonic_after_inhibit": true
+      },
+      "passed": true,
+      "samples": 131,
+      "observation_ms": 2600,
+      "first_fault_ms": 9580,
+      "outputs_inhibited_ms": 9580,
+      "rail_decay_to_1V_ms": 460,
+      "final_v_mm_s": 0.0,
+      "final_roller_rpm": 0.0,
+      "final_rail_mV": 4
+    }
+  },
+  "healthy_motion_checks": {
+    "maximum_measured_powered_acceleration_mm_s2": 100.0,
+    "reported_derivative_max_error": 0.0
+  },
+  "preservation": {
+    "protected_files_checked": 393,
+    "modified_protected_files": [],
+    "missing_protected_files": [],
+    "baseline_manifest_entries": 100,
+    "baseline_manifest_mismatches": [],
+    "changed_existing_simulation_files": [
+      "simulation/cloud/broker_backend.py",
+      "simulation/edge/daemon.py",
+      "simulation/sim/physics_3d.py",
+      "simulation/sim/pico_sil.py",
+      "simulation/sim/scenarios.py",
+      "simulation/sim/sensors_actuators.py",
+      "simulation/tests/test_full_pipeline.py",
+      "simulation/cloud/dashboard/app.js",
+      "simulation/cloud/dashboard/index.html",
+      "simulation/plans/independent-audit-remediation/PLAIN_ENGLISH_FIX_ROADMAP.md",
+      "simulation/plans/independent-audit-remediation/TECHNICAL_REMEDIATION_PLAN.md"
+    ]
+  },
+  "physical_hardware_validated": false,
+  "all_trace_checks_passed": true
+}

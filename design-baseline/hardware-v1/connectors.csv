@@ -1,0 +1,24 @@
+id,location,pins_and_assignment,controlled_connector_spec,wire
+J01,battery,1BAT+ 2BAT-,keyedcovered2pole>=15A24VDC;actualF1F2batteryterminalmatched,16AWG
+J02,charger,1CHG+ 2CHG-,distinctkeyfromJ01>=3A24VDC,18AWG
+J03,Estop,1coilfeed 2chainreturn,locking2pole>=1A24VDCNCpositiveopening,24AWG
+J04,leftnearhard,1chainin 2chainout,locking2poleNC,24AWG
+J05,leftfarhard,1chainin 2chainout,locking2poleNC,24AWG
+J06,rightnearhard,1chainin 2chainout,locking2poleNC,24AWG
+J07,rightfarhard,1chainin 2chainout,locking2poleNC,24AWG
+J08,leftandrightHOME,1GND 2HOME_L 3GND 4HOME_R,keyed4pole3.3VinputsNC,24AWG
+J09,steppermotor,1A+ 2A- 3B+ 4B-,locking4pole>=3Apercontact;nohotplug,22AWG
+J10,rollermotor,1OUT1 2OUT2,locking2pole>=3A,22AWGtwisted
+J11,rollerHall,1 3V3 2GND 3TACH,keyed3pole;open-drainoutput,24AWG
+J12,pumpA,1F7+ 2QPA_D,locking2pole>=2A,24AWG
+J13,pumpB,1F8+ 2QPB_D,locking2pole>=2A,24AWG
+J14,pumpC,1F9+ 2QPC_D,locking2pole>=2A,24AWG
+J15,waterfloat,1GND 2WATER_OK,keyed2poleNChealthy,24AWG
+J16,leakpad,1excitation 2sense 3GND,keyed3pole3.3Vbounded;disconnectresistor,24AWG
+J17,resetbutton,1 3V3 2EDGE 3GND 4GP22,keyed4pole2NO;physicalbutton,24AWG
+J18,stationaryI2C,1 3V3 2GND 3SDA 4SCL,keyed4pole3.3Vonly,24AWG
+J19,overheadcompute,1F1RAW 2GND,keyed2pole>=10A;differentkeyfrombattery,18AWG
+J20,remote5Vsense,1Pi5V 2GND,keyed2poleinputdivideratADC;notpower,24AWG
+J21,PiPicoUSB,standardUSB-A to microB data+5V,shieldedcommercialcable;singlePico5Vsource,commercial
+J22,cameraCSI,Pi5 22pin to camera15pin200mm,officialcompatibleCSIcable;orientationverified,FFC
+J23,externalwatchdogreset,1WD_HEALTH 2PicoRUNpin30,viaRUNPROGRAMpole1;PROGRAMalsoopenscoilchain,24AWGlocal

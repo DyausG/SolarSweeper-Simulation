@@ -1,0 +1,124 @@
+<?xml version="1.0"?>
+<robot name="solarsweeper_hw_v1_a">
+  <link name="fixed_frame_link">
+    <visual>
+      <geometry><mesh filename="meshes/fixed_frame.stl"/></geometry>
+      <material name="alu_frame"><color rgba="0.55 0.60 0.67 1.0"/></material>
+    </visual>
+    <collision>
+      <geometry><mesh filename="meshes/fixed_frame.stl"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.85 0.0 0.05" rpy="0 0 0"/>
+      <mass value="18.0"/>
+      <inertia ixx="2.5" ixy="0" ixz="0" iyy="4.2" iyz="0" izz="5.0"/>
+    </inertial>
+  </link>
+
+  <link name="solar_panel_link">
+    <visual>
+      <geometry><mesh filename="meshes/solar_panel.stl"/></geometry>
+      <material name="pv_glass"><color rgba="0.06 0.16 0.29 1.0"/></material>
+    </visual>
+    <collision>
+      <geometry><mesh filename="meshes/solar_panel.stl"/></geometry>
+    </collision>
+  </link>
+  <joint name="panel_mount_joint" type="fixed">
+    <parent link="fixed_frame_link"/>
+    <child link="solar_panel_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <link name="sync_shaft_link">
+    <visual>
+      <geometry><mesh filename="meshes/sync_shaft.stl"/></geometry>
+      <material name="steel_304"><color rgba="0.80 0.84 0.88 1.0"/></material>
+    </visual>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.45"/>
+      <inertia ixx="0.03" ixy="0" ixz="0" iyy="0.0002" iyz="0" izz="0.03"/>
+    </inertial>
+  </link>
+  <joint name="sync_shaft_joint" type="continuous">
+    <parent link="fixed_frame_link"/>
+    <child link="sync_shaft_link"/>
+    <origin xyz="0.030 0.0 0.069549" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <link name="moving_bridge_link">
+    <visual>
+      <geometry><mesh filename="meshes/moving_bridge.stl"/></geometry>
+      <material name="carriage_alu"><color rgba="0.65 0.70 0.76 1.0"/></material>
+    </visual>
+    <collision>
+      <geometry><mesh filename="meshes/moving_bridge.stl"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0.11" rpy="0 0 0"/>
+      <mass value="1.7"/>
+      <inertia ixx="0.12" ixy="0" ixz="0" iyy="0.02" iyz="0" izz="0.12"/>
+    </inertial>
+  </link>
+  <joint name="gantry_x_joint" type="prismatic">
+    <parent link="fixed_frame_link"/>
+    <child link="moving_bridge_link"/>
+    <origin xyz="0.150 0.0 0.0" rpy="0 0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-0.015" upper="1.215" effort="25.0" velocity="0.050"/>
+  </joint>
+
+  <link name="applicator_bar_link">
+    <visual>
+      <geometry><mesh filename="meshes/applicator_bar.stl"/></geometry>
+      <material name="applicator_cyan"><color rgba="0.22 0.74 0.97 1.0"/></material>
+    </visual>
+  </link>
+  <joint name="applicator_mount_joint" type="fixed">
+    <parent link="moving_bridge_link"/>
+    <child link="applicator_bar_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <link name="cleaning_head_link">
+    <visual>
+      <geometry><mesh filename="meshes/cleaning_head.stl"/></geometry>
+      <material name="head_slate"><color rgba="0.28 0.33 0.41 1.0"/></material>
+    </visual>
+    <inertial>
+      <origin xyz="-0.04 0 0" rpy="0 0 0"/>
+      <mass value="0.99"/>
+      <inertia ixx="0.04" ixy="0" ixz="0" iyy="0.005" iyz="0" izz="0.04"/>
+    </inertial>
+  </link>
+  <joint name="head_pivot_joint" type="revolute">
+    <parent link="moving_bridge_link"/>
+    <child link="cleaning_head_link"/>
+    <origin xyz="0.060000 0.0 0.024000" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-0.20" upper="0.05" effort="5.0" velocity="1.0"/>
+  </joint>
+
+  <link name="roller_brush_link">
+    <visual>
+      <geometry><mesh filename="meshes/roller_brush.stl"/></geometry>
+      <material name="microfiber_amber"><color rgba="0.96 0.62 0.04 1.0"/></material>
+    </visual>
+    <collision>
+      <geometry><mesh filename="meshes/roller_brush.stl"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.31"/>
+      <inertia ixx="0.011" ixy="0" ixz="0" iyy="0.0002" iyz="0" izz="0.011"/>
+    </inertial>
+  </link>
+  <joint name="roller_spin_joint" type="continuous">
+    <parent link="cleaning_head_link"/>
+    <child link="roller_brush_link"/>
+    <origin xyz="-0.060000 0.0 0.0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+</robot>

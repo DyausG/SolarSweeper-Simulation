@@ -1,0 +1,57 @@
+{
+  "passed": true,
+  "scope": "Actual loopback TCP in disposable copy; wall-scheduled background loop",
+  "assets": {
+    "/": {
+      "status": 200,
+      "bytes": 8788
+    },
+    "/static/app.js": {
+      "status": 200,
+      "bytes": 25289
+    },
+    "/static/styles.css": {
+      "status": 200,
+      "bytes": 6263
+    }
+  },
+  "normal_completion": {
+    "completed_at": 8.8,
+    "later_at": 9.2,
+    "stop_status": {
+      "requested": true,
+      "request_acknowledged": true,
+      "outputs_confirmed": true,
+      "confirmation": "OUTPUTS_OFF_CONFIRMED",
+      "source": "validated_serial_status",
+      "observed_at_ms": 9120,
+      "observation_age_ms": 80,
+      "physical_rest_confirmed": false
+    }
+  },
+  "stop_response": {
+    "ok": true,
+    "accepted": true,
+    "state": "EMERGENCY_STOP_PENDING",
+    "stop_status": {
+      "requested": true,
+      "request_acknowledged": true,
+      "outputs_confirmed": false,
+      "confirmation": "REQUESTED",
+      "source": "unconfirmed",
+      "observed_at_ms": 220,
+      "observation_age_ms": 0,
+      "physical_rest_confirmed": false
+    }
+  },
+  "eventual_stop": {
+    "requested": true,
+    "request_acknowledged": true,
+    "outputs_confirmed": true,
+    "confirmation": "OUTPUTS_OFF_CONFIRMED",
+    "source": "validated_serial_status",
+    "observed_at_ms": 320,
+    "observation_age_ms": 60,
+    "physical_rest_confirmed": false
+  }
+}

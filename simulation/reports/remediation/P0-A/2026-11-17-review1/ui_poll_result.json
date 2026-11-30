@@ -1,0 +1,9 @@
+{
+  "scope": "Unmodified pollState source executed in Node VM with minimal DOM; not a browser test",
+  "healthy_badge": "Stop: outputs off confirmed by serial · Model settling: quiet for 100 ms (synthetic)",
+  "after_more_than_500ms_http_outage": "Stop: outputs off confirmed by serial · Model settling: quiet for 100 ms (synthetic)",
+  "after_fresh_pending_state_but_failed_fleet_request": "Stop: outputs off confirmed by serial · Model settling: quiet for 100 ms (synthetic)",
+  "confirmed_badge_remains_after_outage": true,
+  "fleet_failure_masks_new_pending_stop": true,
+  "required_acceptance_passed": false
+}

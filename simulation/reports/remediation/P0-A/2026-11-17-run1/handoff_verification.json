@@ -1,0 +1,77 @@
+{
+  "technical_matrix_ids": 34,
+  "plain_english_ids": 34,
+  "matching_milestones": {
+    "P0-A \u2014 Stop authority and continued settling": "Implemented; awaiting review",
+    "P0-B \u2014 Time, lease, watchdog and reset authority": "Not started",
+    "P0-C \u2014 Sensor-only control": "Not started",
+    "P0-D \u2014 Battery, dosing and cleaning invariants": "Not started",
+    "P1-A \u2014 Complete wire and telemetry contracts": "Not started",
+    "P1-B \u2014 Independent acceptance and truthful UI/API": "Not started",
+    "P1-C \u2014 Export parity and native adapter foundation": "Not started",
+    "P1-D \u2014 Durable local integration": "Not started",
+    "P2-A \u2014 Reduced-model calibration and sensing study": "Not started",
+    "P2-B \u2014 Progressive full MuJoCo integration": "Not started",
+    "P2-C \u2014 Real concurrent fleet": "Not started",
+    "P2-D \u2014 Target-Pi timing and physical correlation": "Not started"
+  },
+  "local_links_checked": 53,
+  "broken_links": [],
+  "changed_existing_files": [
+    "simulation/cloud/broker_backend.py",
+    "simulation/cloud/dashboard/app.js",
+    "simulation/cloud/dashboard/index.html",
+    "simulation/edge/daemon.py",
+    "simulation/plans/independent-audit-remediation/PLAIN_ENGLISH_FIX_ROADMAP.md",
+    "simulation/plans/independent-audit-remediation/TECHNICAL_REMEDIATION_PLAN.md",
+    "simulation/sim/physics_3d.py",
+    "simulation/sim/pico_sil.py",
+    "simulation/sim/scenarios.py",
+    "simulation/sim/sensors_actuators.py",
+    "simulation/tests/test_full_pipeline.py"
+  ],
+  "new_files": [
+    "simulation/tests/analyze_p0_a_evidence.py",
+    "simulation/tests/run_p0_a_verification.py",
+    "simulation/tests/test_remediation_p0_a.py"
+  ],
+  "changed_python_syntax_checked": [
+    "simulation/cloud/broker_backend.py",
+    "simulation/edge/daemon.py",
+    "simulation/sim/physics_3d.py",
+    "simulation/sim/pico_sil.py",
+    "simulation/sim/scenarios.py",
+    "simulation/sim/sensors_actuators.py",
+    "simulation/tests/test_full_pipeline.py",
+    "simulation/tests/analyze_p0_a_evidence.py",
+    "simulation/tests/run_p0_a_verification.py",
+    "simulation/tests/test_remediation_p0_a.py"
+  ],
+  "baseline_preservation": {
+    "protected_files_checked": 393,
+    "modified_protected_files": [],
+    "missing_protected_files": [],
+    "baseline_manifest_entries": 100,
+    "baseline_manifest_mismatches": [],
+    "changed_existing_simulation_files": [
+      "simulation/cloud/broker_backend.py",
+      "simulation/edge/daemon.py",
+      "simulation/sim/physics_3d.py",
+      "simulation/sim/pico_sil.py",
+      "simulation/sim/scenarios.py",
+      "simulation/sim/sensors_actuators.py",
+      "simulation/tests/test_full_pipeline.py",
+      "simulation/cloud/dashboard/app.js",
+      "simulation/cloud/dashboard/index.html",
+      "simulation/plans/independent-audit-remediation/PLAIN_ENGLISH_FIX_ROADMAP.md",
+      "simulation/plans/independent-audit-remediation/TECHNICAL_REMEDIATION_PLAN.md"
+    ]
+  },
+  "focused_test_methods": 20,
+  "full_test_methods": 25,
+  "full_suite_seconds": 37.423,
+  "original_scenarios_in_full_suite": 21,
+  "independent_stop_traces": 24,
+  "trace_checks_passed": true,
+  "physical_hardware_validated": false
+}

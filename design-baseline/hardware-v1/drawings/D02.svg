@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297">
+<rect x="8" y="8" width="404" height="281" fill="none" stroke="#142c42" stroke-width="0.3"/>
+<text x="14" y="17" font-family="Arial, sans-serif" font-size="5" fill="#142c42" font-weight="bold">SOLARSWEEPER  /  D02  /  SYNCHRONIZED DRIVE / TRAVEL</text>
+<text x="14" y="24" font-family="Arial, sans-serif" font-size="2.8" fill="#657586">Nominal drive plan; schematic transverse spacing. Positive belts supply drawbar force, guide wheels are passive.</text>
+<line x1="14" y1="28" x2="406" y2="28" stroke="#657586" stroke-width="0.35"/>
+<line x1="8" y1="275" x2="412" y2="275" stroke="#142c42" stroke-width="0.35"/>
+<text x="14" y="281" font-family="Arial, sans-serif" font-size="2.8" fill="#b45a15" font-weight="bold">HW-V1-A / EC01 | 2026-11-01 | mm | ENGINEERING LAYOUT - NOT FOR FABRICATION</text>
+<text x="14" y="286" font-family="Arial, sans-serif" font-size="2.5" fill="#657586">HOLD = supplier or measurement input. Do not scale this drawing. Read linked specification and validation gates.</text>
+<text x="395" y="283" font-family="Arial, sans-serif" font-size="3" fill="#142c42">2/10</text>
+<circle cx="32.8" cy="75" r="4.8" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<circle cx="263.20000000000005" cy="75" r="4.8" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<line x1="32.8" y1="70.2" x2="263.20000000000005" y2="70.2" stroke="#087c83" stroke-width="0.7"/>
+<line x1="32.8" y1="79.8" x2="263.20000000000005" y2="79.8" stroke="#087c83" stroke-width="0.7"/>
+<rect x="136.0" y="68" width="24" height="14" fill="#cfebe2" stroke="#142c42" stroke-width="0.3"/>
+<text x="139.0" y="76" font-family="Arial, sans-serif" font-size="2.6" fill="#142c42">CLAMP</text>
+<line x1="143.0" y1="70.2" x2="153.0" y2="70.2" stroke="#ffffff" stroke-width="1.4"/>
+<circle cx="32.8" cy="175" r="4.8" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<circle cx="263.20000000000005" cy="175" r="4.8" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<line x1="32.8" y1="170.2" x2="263.20000000000005" y2="170.2" stroke="#087c83" stroke-width="0.7"/>
+<line x1="32.8" y1="179.8" x2="263.20000000000005" y2="179.8" stroke="#087c83" stroke-width="0.7"/>
+<rect x="136.0" y="168" width="24" height="14" fill="#cfebe2" stroke="#142c42" stroke-width="0.3"/>
+<text x="139.0" y="176" font-family="Arial, sans-serif" font-size="2.6" fill="#142c42">CLAMP</text>
+<line x1="143.0" y1="170.2" x2="153.0" y2="170.2" stroke="#ffffff" stroke-width="1.4"/>
+<line x1="32.8" y1="50" x2="32.8" y2="200" stroke="#142c42" stroke-width="1"/>
+<rect x="28.799999999999997" y="67" width="8" height="4" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<rect x="28.799999999999997" y="79" width="8" height="4" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<rect x="28.799999999999997" y="167" width="8" height="4" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<rect x="28.799999999999997" y="179" width="8" height="4" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<rect x="15" y="34" width="34" height="14" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<text x="18" y="40" font-family="Arial, sans-serif" font-size="3" fill="#142c42" font-weight="bold">MOTOR</text>
+<text x="18" y="46.0" font-family="Arial, sans-serif" font-size="2.6" fill="#142c42">5-to-8 coupling</text>
+<line x1="32.8" y1="48" x2="32.8" y2="50" stroke="#142c42" stroke-width="0.35"/>
+<line x1="32.8" y1="209" x2="263.20000000000005" y2="209" stroke="#657586" stroke-width="0.2"/>
+<line x1="31.299999999999997" y1="207.5" x2="34.3" y2="210.5" stroke="#657586" stroke-width="0.2"/>
+<line x1="261.70000000000005" y1="207.5" x2="264.70000000000005" y2="210.5" stroke="#657586" stroke-width="0.2"/>
+<rect x="134.85869140625002" y="204.5" width="26.282617187499998" height="4.3" fill="#ffffff" stroke="#ffffff" stroke-width="0.3"/>
+<text x="135.85869140625002" y="208" font-family="Arial, sans-serif" font-size="2.8" fill="#142c42">1440 pulley centres</text>
+<line x1="28.0" y1="223" x2="268.0" y2="223" stroke="#657586" stroke-width="0.2"/>
+<line x1="26.5" y1="221.5" x2="29.5" y2="224.5" stroke="#657586" stroke-width="0.2"/>
+<line x1="266.5" y1="221.5" x2="269.5" y2="224.5" stroke="#657586" stroke-width="0.2"/>
+<rect x="137.34970703125" y="218.5" width="21.3005859375" height="4.3" fill="#ffffff" stroke="#ffffff" stroke-width="0.3"/>
+<text x="138.34970703125" y="222" font-family="Arial, sans-serif" font-size="2.8" fill="#142c42">1500 rail datum</text>
+<text x="75" y="44" font-family="Arial, sans-serif" font-size="2.9" fill="#142c42">8 mm sync shaft, four supports; drive pulleys between local bearing pairs</text>
+<text x="75" y="53" font-family="Arial, sans-serif" font-size="2.9" fill="#087c83" font-weight="bold">20T x3 mm pitch =60 mm/rev;25 rpm at25 mm/s</text>
+<text x="75" y="62" font-family="Arial, sans-serif" font-size="2.8" fill="#142c42">Each open belt ends at its own carriage.12 teeth /36 mm grip per end.</text>
+<rect x="30" y="238" width="265" height="24" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<text x="33" y="244" font-family="Arial, sans-serif" font-size="3" fill="#142c42" font-weight="bold">ABSOLUTE BRIDGE-CENTRE STATIONS</text>
+<text x="33" y="250.0" font-family="Arial, sans-serif" font-size="2.6" fill="#142c42">Barrier100 | hard135 | home150 | normal150..1350 | hard1365 | barrier1400. Hard-to-barrier35. Both rail home switches at150.</text>
+<text x="312" y="40.0" font-family="Arial, sans-serif" font-size="2.8" fill="#142c42">BELTS:2 loops,9mmHTD3M, nominal3012 incltails. Require</text>
+<text x="312" y="44.2" font-family="Arial, sans-serif" font-size="2.8" fill="#142c42">working&gt;=200N and effectiveEA&gt;=29.4kN; vendor proof pending.</text>
+<text x="312" y="53.4" font-family="Arial, sans-serif" font-size="2.8" fill="#142c42">15N/span is for operating20N, tight/slack25/5.125N clamp proof.100N</text>
+<text x="312" y="57.599999999999994" font-family="Arial, sans-serif" font-size="2.8" fill="#142c42">abnormal planning case can slack a span; it is NOT a motor force cap.</text>
+<text x="312" y="66.8" font-family="Arial, sans-serif" font-size="2.8" fill="#142c42">SHAFT:8x940. Y supports -440,-380,+380,+440; pulleys -420,+420;</text>
+<text x="312" y="71.0" font-family="Arial, sans-serif" font-size="2.8" fill="#142c42">shaft nominalends -480,+460. Local bearing span60.</text>
+<text x="312" y="80.19999999999999" font-family="Arial, sans-serif" font-size="2.8" fill="#142c42">Returns: X1470,8x50 shafts,2 bearings each, +/-10 mm adjustment.</text>
+<text x="312" y="84.39999999999999" font-family="Arial, sans-serif" font-size="2.8" fill="#142c42">Drive axisX30,Z60. Pulley planes outside guide plates.</text>
+<text x="312" y="93.6" font-family="Arial, sans-serif" font-size="2.8" fill="#142c42">20 N design pull -&gt;0.225 Nm at85% assumed transmission efficiency.</text>
+<text x="312" y="97.8" font-family="Arial, sans-serif" font-size="2.8" fill="#142c42">Validate atVM11.0 V minimum /1 A RMS. Holding torque is not running</text>
+<text x="312" y="102.0" font-family="Arial, sans-serif" font-size="2.8" fill="#142c42">torque.</text>
+<text x="312" y="111.19999999999999" font-family="Arial, sans-serif" font-size="2.8" fill="#142c42">4 NC hard trips open coil chain. Mechanical padded barriers retain</text>
+<text x="312" y="115.39999999999999" font-family="Arial, sans-serif" font-size="2.8" fill="#142c42">carriage. Guard all pulleys, shaft and clamp nips. Power-cut coast is</text>
+<text x="312" y="119.6" font-family="Arial, sans-serif" font-size="2.8" fill="#142c42">NOT KNOWN.</text>
+</svg>

@@ -1,0 +1,174 @@
+test_acceleration_and_reversal_integrate_the_reported_bound (test_remediation_p0_a.TestP0A.test_acceleration_and_reversal_integrate_the_reported_bound) ... FAIL
+test_background_clock_continues_after_normal_completion (test_remediation_p0_a.TestP0A.test_background_clock_continues_after_normal_completion) ... FAIL
+test_background_clock_continues_after_undelivered_estop (test_remediation_p0_a.TestP0A.test_background_clock_continues_after_undelivered_estop) ... FAIL
+test_disarm_is_controlled_in_both_directions (test_remediation_p0_a.TestP0A.test_disarm_is_controlled_in_both_directions) ... 
+  test_disarm_is_controlled_in_both_directions (test_remediation_p0_a.TestP0A.test_disarm_is_controlled_in_both_directions) (direction=1) ... FAIL
+  test_disarm_is_controlled_in_both_directions (test_remediation_p0_a.TestP0A.test_disarm_is_controlled_in_both_directions) (direction=-1) ... FAIL
+test_foreign_status_cannot_confirm_remote_stop (test_remediation_p0_a.TestP0A.test_foreign_status_cannot_confirm_remote_stop) ... FAIL
+test_hard_chain_overrides_controlled_stop (test_remediation_p0_a.TestP0A.test_hard_chain_overrides_controlled_stop) ... 
+  test_hard_chain_overrides_controlled_stop (test_remediation_p0_a.TestP0A.test_hard_chain_overrides_controlled_stop) (cause='estop_pressed') ... FAIL
+  test_hard_chain_overrides_controlled_stop (test_remediation_p0_a.TestP0A.test_hard_chain_overrides_controlled_stop) (cause='hard_chain_open') ... FAIL
+test_leak_cuts_permission_and_rails_keep_decaying (test_remediation_p0_a.TestP0A.test_leak_cuts_permission_and_rails_keep_decaying) ... FAIL
+test_lease_stops_under_control_then_disarms (test_remediation_p0_a.TestP0A.test_lease_stops_under_control_then_disarms) ... FAIL
+test_remote_stop_requires_wire_confirmation (test_remediation_p0_a.TestP0A.test_remote_stop_requires_wire_confirmation) ... 
+  test_remote_stop_requires_wire_confirmation (test_remediation_p0_a.TestP0A.test_remote_stop_requires_wire_confirmation) (disconnected=False) ... FAIL
+  test_remote_stop_requires_wire_confirmation (test_remediation_p0_a.TestP0A.test_remote_stop_requires_wire_confirmation) (disconnected=True) ... FAIL
+test_repeated_stop_cannot_downgrade_fault_or_disarm (test_remediation_p0_a.TestP0A.test_repeated_stop_cannot_downgrade_fault_or_disarm) ... FAIL
+test_roller_jam_cuts_all_output_permission (test_remediation_p0_a.TestP0A.test_roller_jam_cuts_all_output_permission) ... FAIL
+test_stop_event_waits_for_disable_and_does_not_claim_rest (test_remediation_p0_a.TestP0A.test_stop_event_waits_for_disable_and_does_not_claim_rest) ... FAIL
+
+======================================================================
+FAIL: test_acceleration_and_reversal_integrate_the_reported_bound (test_remediation_p0_a.TestP0A.test_acceleration_and_reversal_integrate_the_reported_bound)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "simulation\tests\test_remediation_p0_a.py", line 232, in test_acceleration_and_reversal_integrate_the_reported_bound
+    self.assertLessEqual(abs(measured_a), self.cfg.acceleration_mm_s2+1e-9)
+AssertionError: 1250.0 not less than or equal to 100.000000001
+
+======================================================================
+FAIL: test_background_clock_continues_after_normal_completion (test_remediation_p0_a.TestP0A.test_background_clock_continues_after_normal_completion)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "simulation\tests\test_remediation_p0_a.py", line 289, in test_background_clock_continues_after_normal_completion
+    self.assertGreaterEqual(orch.pico.uptime_ms-before, 2000)
+AssertionError: 0 not greater than or equal to 2000
+
+======================================================================
+FAIL: test_background_clock_continues_after_undelivered_estop (test_remediation_p0_a.TestP0A.test_background_clock_continues_after_undelivered_estop)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "simulation\tests\test_remediation_p0_a.py", line 303, in test_background_clock_continues_after_undelivered_estop
+    self.assertEqual(orch.daemon.fsm_state, 'EMERGENCY_STOP_PENDING')
+AssertionError: 'EMERGENCY_STOP' != 'EMERGENCY_STOP_PENDING'
+- EMERGENCY_STOP
++ EMERGENCY_STOP_PENDING
+?               ++++++++
+
+
+======================================================================
+FAIL: test_disarm_is_controlled_in_both_directions (test_remediation_p0_a.TestP0A.test_disarm_is_controlled_in_both_directions) (direction=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "simulation\tests\test_remediation_p0_a.py", line 169, in test_disarm_is_controlled_in_both_directions
+    self.assertEqual(reply['payload']['st'], 'STOPPING')
+AssertionError: 'DISARMED' != 'STOPPING'
+- DISARMED
++ STOPPING
+
+
+======================================================================
+FAIL: test_disarm_is_controlled_in_both_directions (test_remediation_p0_a.TestP0A.test_disarm_is_controlled_in_both_directions) (direction=-1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "simulation\tests\test_remediation_p0_a.py", line 169, in test_disarm_is_controlled_in_both_directions
+    self.assertEqual(reply['payload']['st'], 'STOPPING')
+AssertionError: 'DISARMED' != 'STOPPING'
+- DISARMED
++ STOPPING
+
+
+======================================================================
+FAIL: test_foreign_status_cannot_confirm_remote_stop (test_remediation_p0_a.TestP0A.test_foreign_status_cannot_confirm_remote_stop)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "simulation\tests\test_remediation_p0_a.py", line 263, in test_foreign_status_cannot_confirm_remote_stop
+    self.assertEqual(d.fsm_state, 'EMERGENCY_STOP_PENDING')
+AssertionError: 'EMERGENCY_STOP' != 'EMERGENCY_STOP_PENDING'
+- EMERGENCY_STOP
++ EMERGENCY_STOP_PENDING
+?               ++++++++
+
+
+======================================================================
+FAIL: test_hard_chain_overrides_controlled_stop (test_remediation_p0_a.TestP0A.test_hard_chain_overrides_controlled_stop) (cause='estop_pressed')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "simulation\tests\test_remediation_p0_a.py", line 220, in test_hard_chain_overrides_controlled_stop
+    self.assertEqual(rows[0]['state'], 'FAULT')
+AssertionError: 'DISARMED' != 'FAULT'
+- DISARMED
++ FAULT
+
+
+======================================================================
+FAIL: test_hard_chain_overrides_controlled_stop (test_remediation_p0_a.TestP0A.test_hard_chain_overrides_controlled_stop) (cause='hard_chain_open')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "simulation\tests\test_remediation_p0_a.py", line 220, in test_hard_chain_overrides_controlled_stop
+    self.assertEqual(rows[0]['state'], 'FAULT')
+AssertionError: 'DISARMED' != 'FAULT'
+- DISARMED
++ FAULT
+
+
+======================================================================
+FAIL: test_leak_cuts_permission_and_rails_keep_decaying (test_remediation_p0_a.TestP0A.test_leak_cuts_permission_and_rails_keep_decaying)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "simulation\tests\test_remediation_p0_a.py", line 132, in test_leak_cuts_permission_and_rails_keep_decaying
+    self.assertFalse(rows[0]['k1'], 'Leak must drop K1 when detected, not just zero commands')
+AssertionError: True is not false : Leak must drop K1 when detected, not just zero commands
+
+======================================================================
+FAIL: test_lease_stops_under_control_then_disarms (test_remediation_p0_a.TestP0A.test_lease_stops_under_control_then_disarms)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "simulation\tests\test_remediation_p0_a.py", line 158, in test_lease_stops_under_control_then_disarms
+    self.assertTrue(fault['arm'] and fault['stepper_enabled'], 'Healthy lease stop must decelerate before disabling')
+AssertionError: False is not true : Healthy lease stop must decelerate before disabling
+
+======================================================================
+FAIL: test_remote_stop_requires_wire_confirmation (test_remediation_p0_a.TestP0A.test_remote_stop_requires_wire_confirmation) (disconnected=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "simulation\tests\test_remediation_p0_a.py", line 242, in test_remote_stop_requires_wire_confirmation
+    self.assertEqual(d.fsm_state, 'EMERGENCY_STOP_PENDING')
+AssertionError: 'EMERGENCY_STOP' != 'EMERGENCY_STOP_PENDING'
+- EMERGENCY_STOP
++ EMERGENCY_STOP_PENDING
+?               ++++++++
+
+
+======================================================================
+FAIL: test_remote_stop_requires_wire_confirmation (test_remediation_p0_a.TestP0A.test_remote_stop_requires_wire_confirmation) (disconnected=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "simulation\tests\test_remediation_p0_a.py", line 242, in test_remote_stop_requires_wire_confirmation
+    self.assertEqual(d.fsm_state, 'EMERGENCY_STOP_PENDING')
+AssertionError: 'EMERGENCY_STOP' != 'EMERGENCY_STOP_PENDING'
+- EMERGENCY_STOP
++ EMERGENCY_STOP_PENDING
+?               ++++++++
+
+
+======================================================================
+FAIL: test_repeated_stop_cannot_downgrade_fault_or_disarm (test_remediation_p0_a.TestP0A.test_repeated_stop_cannot_downgrade_fault_or_disarm)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "simulation\tests\test_remediation_p0_a.py", line 208, in test_repeated_stop_cannot_downgrade_fault_or_disarm
+    self.assertEqual(p.state, 'FAULT')
+AssertionError: 'DISARMED' != 'FAULT'
+- DISARMED
++ FAULT
+
+
+======================================================================
+FAIL: test_roller_jam_cuts_all_output_permission (test_remediation_p0_a.TestP0A.test_roller_jam_cuts_all_output_permission)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "simulation\tests\test_remediation_p0_a.py", line 149, in test_roller_jam_cuts_all_output_permission
+    self.assertFalse(first['k1'])
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_stop_event_waits_for_disable_and_does_not_claim_rest (test_remediation_p0_a.TestP0A.test_stop_event_waits_for_disable_and_does_not_claim_rest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "simulation\tests\test_remediation_p0_a.py", line 183, in test_stop_event_waits_for_disable_and_does_not_claim_rest
+    self.assertFalse(any(protocol.decode(f)['payload']['ev']=='OUTPUTS_OFF' for f in p.event_queue))
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 12 tests in 9.542s
+
+FAILED (failures=15)

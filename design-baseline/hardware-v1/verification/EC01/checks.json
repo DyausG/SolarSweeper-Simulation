@@ -1,0 +1,96 @@
+{
+  "architecture": "HW-V1-A",
+  "engineering_change": "EC01",
+  "scope": "DESIGN_AND_HOST_REFERENCE_VERIFICATION_ONLY",
+  "checks_passed": 41,
+  "checks_total": 41,
+  "errors": [
+    "pypdf missing - use bundled Python"
+  ],
+  "envelope_checks": [
+    {
+      "name": "post_to_bridge_lateral_mm",
+      "value": 30.0,
+      "minimum": 20,
+      "pass": true
+    },
+    {
+      "name": "belt_to_side_riser_mm",
+      "value": 15.5,
+      "minimum": 10,
+      "pass": true
+    },
+    {
+      "name": "moving_guide_to_crossmember_vertical_mm",
+      "value": 115,
+      "minimum": 10,
+      "pass": true
+    },
+    {
+      "name": "cleaning_plane_to_crossmember_mm",
+      "value": 60,
+      "minimum": 50,
+      "pass": true
+    },
+    {
+      "name": "moving_to_fixed_head_plate_face_gap_mm",
+      "value": 12,
+      "minimum": 5,
+      "pass": true
+    },
+    {
+      "name": "motor_body_to_rail_inboard_mm",
+      "value": 35,
+      "minimum": 10,
+      "pass": true
+    },
+    {
+      "name": "motor_to_bridge_at10mm_lift_mm",
+      "value": 15.557384882665588,
+      "minimum": 5,
+      "pass": true
+    },
+    {
+      "name": "motor_to_notch_floor_mm",
+      "value": 2.299999999999997,
+      "minimum": 2,
+      "pass": true
+    },
+    {
+      "name": "carriage_notch_side_mm",
+      "value": 2,
+      "minimum": 2,
+      "pass": true
+    },
+    {
+      "name": "carriage_notch_bottom_mm",
+      "value": 2,
+      "minimum": 2,
+      "pass": true
+    },
+    {
+      "name": "reservoir_water_below_outlet_min_mm",
+      "value": 50,
+      "minimum": 50,
+      "pass": true
+    },
+    {
+      "name": "capture_to_wheel_longitudinal_mm",
+      "value": 5,
+      "minimum": 5,
+      "pass": true
+    }
+  ],
+  "uniform_beam_solver_relative_error": 1.8421708603000297e-11,
+  "stock_bars": 7,
+  "stop_oracle": {
+    "scope": "SYNTHETIC_ORACLE_BOUNDARY_TESTS_ONLY",
+    "physical_runs": 0,
+    "checks": "valid synthetic + strict margin/voltage/timing/restart/nonfinite/negative-decay/fault-case/identity/traceability/empty rejection"
+  },
+  "physical_runs": 0,
+  "firmware_build": "NOT IMPLEMENTED_OR_BUILT",
+  "supplier_native_solids": "OPEN",
+  "module_geometry": "USER_CONFIRMED_UNKNOWN",
+  "release": "NOT_FOR_PROCUREMENT_FABRICATION_OR_POWERED_TRAVEL"
+}

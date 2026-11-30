@@ -1,0 +1,180 @@
+{
+  "revision": "HW-V1-A",
+  "scope": "DOCUMENTATION_AND_HOST_REFERENCE_ONLY",
+  "checks": [
+    {
+      "check": "Generated calculations current",
+      "pass": true
+    },
+    {
+      "check": "Every parameter evidence-classified",
+      "pass": true
+    },
+    {
+      "check": "Measured inputs remain unknown",
+      "pass": true
+    },
+    {
+      "check": "Independent work-per-revolution torque equals drive result",
+      "pass": true
+    },
+    {
+      "check": "Bridge lead and envelope reconcile",
+      "pass": true
+    },
+    {
+      "check": "Hard trip fits barrier allowance",
+      "pass": true
+    },
+    {
+      "check": "Operating travel speed only25",
+      "pass": true
+    },
+    {
+      "check": "12V rail capacity is conditional small reserve",
+      "pass": true
+    },
+    {
+      "check": "Nominal clearance exceeds selected minimum before tolerances",
+      "pass": true
+    },
+    {
+      "check": "Friction/stroke estimate fits coupon test range, not a safety proof",
+      "pass": true
+    },
+    {
+      "check": "Leading applicator sign matches+X traversal",
+      "pass": true
+    },
+    {
+      "check": "Zone outlet pitch covers18 named outlets",
+      "pass": true
+    },
+    {
+      "check": "Tank correction remains sub1L",
+      "pass": true
+    },
+    {
+      "check": "Unpowered stopping is not replaced by deceleration estimate",
+      "pass": true
+    },
+    {
+      "check": "Physical reset pulse expires before minimum external watchdog timeout",
+      "pass": true
+    },
+    {
+      "check": "GPIO and physical pins unique",
+      "pass": true
+    },
+    {
+      "check": "All26 exposed PicoGPIO allocated once",
+      "pass": true
+    },
+    {
+      "check": "BOM76 unique lines",
+      "pass": true
+    },
+    {
+      "check": "BOM extensions and source/substitution evidence",
+      "pass": true
+    },
+    {
+      "check": "Cost rollup equals BOM",
+      "pass": true
+    },
+    {
+      "check": "Tax freight contingency included",
+      "pass": true
+    },
+    {
+      "check": "Budget blocked and landed price explicitly unknown",
+      "pass": true
+    },
+    {
+      "check": "Drive and fluids quantities match architecture",
+      "pass": true
+    },
+    {
+      "check": "Extrusion cut list fits costed stock with kerf allowance",
+      "pass": true
+    },
+    {
+      "check": "12 selected-envelope clearances pass; no module invented",
+      "pass": true
+    },
+    {
+      "check": "Envelope stock sections match20x40 cut-list material",
+      "pass": true
+    },
+    {
+      "check": "Variable-EI solver checked against independent closed form",
+      "pass": true
+    },
+    {
+      "check": "Seven-bar nesting includes trim/kerf and agrees with BOM",
+      "pass": true
+    },
+    {
+      "check": "Lateral proof target exceeds derived yaw requirement",
+      "pass": true
+    },
+    {
+      "check": "Belt compliance/current/decay design criteria reconcile",
+      "pass": true
+    },
+    {
+      "check": "User-confirmed module inputs remain null",
+      "pass": true
+    },
+    {
+      "check": "Bench retains full frame/shelf and disables wet/roller actions",
+      "pass": true
+    },
+    {
+      "check": "Synthetic stop oracle rejects boundary/empty data",
+      "pass": true
+    },
+    {
+      "check": "All local Markdown links resolve",
+      "pass": true
+    },
+    {
+      "check": "JSON parses / CSV field counts agree",
+      "pass": true
+    },
+    {
+      "check": "Framing known-answer / rejection checks",
+      "pass": true
+    },
+    {
+      "check": "10 editableSVGs and10 current renderedPNGs",
+      "pass": true
+    },
+    {
+      "check": "README.md cost mentions current",
+      "pass": true
+    },
+    {
+      "check": "budget.md cost mentions current",
+      "pass": true
+    },
+    {
+      "check": "decisions.md cost mentions current",
+      "pass": true
+    },
+    {
+      "check": "validation.md cost mentions current",
+      "pass": true
+    }
+  ],
+  "errors": [
+    "pypdf missing - use bundled Python"
+  ],
+  "local_link_errors": [],
+  "json_errors": [],
+  "csv_errors": [],
+  "pdf": {},
+  "physical_engineering_tests": "NOT RUN",
+  "visual_review": "See drawing-review.md; human/agent visual inspection separate from structural checks",
+  "release": "NOT_FOR_PROCUREMENT_OR_FABRICATION"
+}

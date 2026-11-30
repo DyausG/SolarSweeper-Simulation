@@ -1,0 +1,33 @@
+{
+  "evidence_files_checked": 445,
+  "evidence_changed": [],
+  "source_files_checked": 27,
+  "source_changed_during_review": [],
+  "original_p0a_protected_files_checked": 393,
+  "original_p0a_protected_changes": [],
+  "locked_manifest_entries": 100,
+  "locked_manifest_errors": [],
+  "implementation_diff_reproduces_current_source": true,
+  "diff_files": [
+    "simulation/cloud/broker_backend.py",
+    "simulation/cloud/dashboard/app.js",
+    "simulation/cloud/dashboard/index.html",
+    "simulation/edge/daemon.py",
+    "simulation/plans/independent-audit-remediation/PLAIN_ENGLISH_FIX_ROADMAP.md",
+    "simulation/plans/independent-audit-remediation/TECHNICAL_REMEDIATION_PLAN.md",
+    "simulation/sim/physics_3d.py",
+    "simulation/sim/pico_sil.py",
+    "simulation/sim/scenarios.py",
+    "simulation/sim/sensors_actuators.py",
+    "simulation/tests/analyze_p0_a_evidence.py",
+    "simulation/tests/run_p0_a_verification.py",
+    "simulation/tests/test_full_pipeline.py",
+    "simulation/tests/test_remediation_p0_a.py"
+  ],
+  "technical_matrix_unique_ids": 34,
+  "plain_english_unique_ids": 34,
+  "matching_id_coverage": true,
+  "matching_milestone_statuses": true,
+  "browser_acceptance": "Not completed: computer use stopped because URL policy enforcement is unsupported for the Windows browser; no bypass attempted",
+  "network_notes": "Initial separate-process local TCP attempt denied in sandbox (WinError 10013); elevated cross-sandbox client timed out. Same-process isolated server/client with approved loopback access succeeded."
+}

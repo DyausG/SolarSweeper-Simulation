@@ -1,0 +1,37 @@
+[
+  {
+    "path": "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/SAFETY ETC/RC RECEIVER v2.step",
+    "status": "READ_TIMEOUT_5S",
+    "detail": "No dimensional authority established."
+  },
+  {
+    "path": "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Solar Panel/Small solar panel.SLDPRT",
+    "status": "READ_TIMEOUT_5S",
+    "detail": "No dimensional authority established."
+  },
+  {
+    "path": "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/SAFETY ETC/dfrobot-beetle-esp32-c6-mini-1.snapshot.5/Beetle ESP32-C6.STEP",
+    "status": "READ_TIMEOUT_5S",
+    "detail": "No dimensional authority established."
+  },
+  {
+    "path": "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Couplings/plum-coupling-14-10mm-1.snapshot.2/Plum coupling 14-10mm/Plum coupling 14-10mm.STEP",
+    "status": "READ_TIMEOUT_5S",
+    "detail": "No dimensional authority established."
+  },
+  {
+    "path": "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/IGES/AIMS_Power_LiFePO4_100Ah_LFP12V100B_battery_ASM.IGS",
+    "status": "READ_TIMEOUT_5S",
+    "detail": "No dimensional authority established."
+  },
+  {
+    "path": "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/IGES/AIMS_Power_LiFePO4_200Ah_LFP12V200B_battery_ASM.IGS",
+    "status": "READ_TIMEOUT_5S",
+    "detail": "No dimensional authority established."
+  },
+  {
+    "path": "automatic-solar-panel-cleaner-1.snapshot.2/Solidworks - 2/Battery/lifepo4-batteries-for-off-grid-solar-1.snapshot.1/IGES/AIMS_Power_LiFePO4_50Ah_LFP12V50B_battery_ASM.IGS",
+    "status": "READ_TIMEOUT_5S",
+    "detail": "No dimensional authority established."
+  }
+]

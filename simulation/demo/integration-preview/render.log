@@ -1,0 +1,12 @@
+Capturing SCN-A03 at 5 Hz
+Sim phases: IDLE, HOMING, WET_CLEANING, DRY_CLEANING, COMPLETED
+Final: 110.8 {'coverage_pct': 100.0, 'dust_removed_pct': 98.52, 'stubborn_removed_pct': 43.81, 'overall_removed_pct': 97.95, 'mean_residual_soiling': 0.0155, 'cleanliness_pct': 98.45, 'performance_ratio': 0.9941, 'water_delivered_mL': 2.29, 'water_by_zone_mL': [0.0, 2.29, 0.0]}
+Rendered 0/88 s
+Rendered 10/88 s
+Rendered 20/88 s
+Rendered 30/88 s
+Rendered 40/88 s
+Rendered 50/88 s
+Rendered 60/88 s
+Rendered 70/88 s
+Rendered 80/88 s

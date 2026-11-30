@@ -1,0 +1,10 @@
+{
+  "architecture":"HW-V1-A","engineering_change":"EC01","active_architecture_unchanged":true,
+  "full_frame_required":true,"utility_shelf_required":true,"miniaturized_PoC_selected":false,"budget_redesign_selected":false,
+  "module":{"identity":null,"dimensions_verified":false,"source":"explicit user confirmation"},
+  "design_verification":{"datum_and_envelope":"analytical checks available","beam_and_load_models":"recalculated with explicit assumptions","TMC_V1_3_reference_interface":"document verified","supplier_native_solids":"open","as_built_hardware":"not supplied"},
+  "gates":{"G0_documentation":"PARTIAL_DESIGN_REVIEW_READY_SUPPLIER_AND_NATIVE_CAD_HOLDS_OPEN","G1_electrical_drive":"NOT_RELEASED_NOT_RUN","G2_full_frame_motion":"NOT_RELEASED_NOT_RUN","G3_contact_fluid":"NOT_RUN_ACTUAL_MODULE_BLOCKED","G4_CSED":"NOT_RUN","G5_untethered":"NOT_RUN"},
+  "procurement":"NO_AUTHORIZATION_EXECUTED","fabrication":"NO_AUTHORIZATION_EXECUTED",
+  "funding":"planning exceeds earlier ceiling; keep active architecture; no affordability claim",
+  "next_executable_engineering_work":"Implement/review/build Pico traverse-only firmware against locked V1.3 interface; complete supplier-matched native CAD/harness and electrical review. Then, only after approval/as-built acceptance, perform full-frame head-raised water-disconnected G1/G2 with physical E-stop and measured stopping/local telemetry."
+}

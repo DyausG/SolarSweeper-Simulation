@@ -1,0 +1,1545 @@
+--- before/simulation/cloud/broker_backend.py
++++ after/simulation/cloud/broker_backend.py
+@@ -199,6 +199,9 @@
+         self.spec = spec
+         self.running = False
+         self._job_logged = False
++        self._world_active = False
++        self._world_paused = False
++        self._settled_since_s: float | None = None
+         self._sim_s = 0.0
+         self._freeze_fired = False
+         self._estop_fired = False
+@@ -228,10 +231,14 @@
+                     max_passes=self.spec.max_passes,
+                 )
+             self.running = True
++            self._world_active = True
++            self._world_paused = False
+ 
+     def pause(self) -> None:
+         with self._lock:
+             self.running = False
++            # Explicit user debug world-pause is distinct from terminal jobs.
++            self._world_paused = True
+ 
+     def reset(self) -> None:
+         with self._lock:
+@@ -243,6 +250,8 @@
+ 
+     def trigger_estop(self) -> None:
+         with self._lock:
++            self._world_active = True
++            self._world_paused = False
+             self.daemon.trigger_remote_estop()
+             self.pico.step(0.02)
+             self.daemon.step()
+@@ -291,12 +300,20 @@
+ 
+         self.pico.step(dt_s)
+         self.daemon.step()
++        physically_quiet = (abs(self.phys.v_mm_s) <= 0.1 and abs(self.phys.roller_rpm) <= 0.2
++                            and all(f == 0 for f in self.hw.pump_flows_mL_s))
++        if not physically_quiet:
++            self._settled_since_s = None
++        elif self._settled_since_s is None:
++            self._settled_since_s = self._sim_s
+ 
+         # Refresh synthetic camera frame at ~5 Hz for live UI inspection
+         if int(round(self._sim_s * 50)) % 10 == 0:
+             rgb = self.daemon.camera.capture(self.env, self.phys)
+             self.daemon.last_camera_b64 = self.daemon.camera.frame_to_base64_png(rgb)
+ 
++        if self.daemon.fsm_state == "EMERGENCY_STOP_PENDING":
++            self.running = False  # Request pending; do not log a completed stop.
+         if self.daemon.fsm_state in ("COMPLETED", "ERROR", "EMERGENCY_STOP") and not self._job_logged:
+             self._job_logged = True
+             m = self.env.metrics()
+@@ -325,13 +342,13 @@
+     def _run_loop(self) -> None:
+         while not self._stop_event.is_set():
+             with self._lock:
+-                is_running = self.running
++                advance_world = self._world_active and not self._world_paused
+                 mult = self.speed_multiplier
+-            if is_running:
++            if advance_world:
+                 steps = max(1, int(round(mult)))
+                 with self._lock:
+                     for _ in range(steps):
+-                        if self.running:
++                        if self._world_active and not self._world_paused:
+                             self._step_locked(0.02)
+             time.sleep(0.02)
+ 
+@@ -345,6 +362,16 @@
+                 "scenario_id": self.current_scenario_id,
+                 "scenario_name": self.spec.name,
+                 "running": self.running,
++                "physics_clock_running": self._world_active and not self._world_paused,
++                "world_paused": self._world_paused,
++                "stop_status": self.daemon.stop_status(),
++                "settling": {
++                    "source": "simulated_plant_truth",
++                    "physical_settled": self._settled_since_s is not None and self._sim_s - self._settled_since_s >= 0.1 - 1e-9,
++                    "quiet_for_ms": round((self._sim_s - self._settled_since_s) * 1000) if self._settled_since_s is not None else 0,
++                    "limits": {"speed_mm_s": 0.1, "roller_rpm": 0.2, "duration_ms": 100},
++                    "physical_hardware_validated": False,
++                },
+                 "speed_multiplier": self.speed_multiplier,
+                 "sim_time_s": round(self._sim_s, 2),
+                 "fsm_state": self.daemon.fsm_state,
+@@ -484,7 +511,9 @@
+                 self._send_json({"ok": True, "multiplier": orchestrator.speed_multiplier})
+             elif path == "/api/control/estop":
+                 orchestrator.trigger_estop()
+-                self._send_json({"ok": True, "state": "EMERGENCY_STOP"})
++                status = orchestrator.get_state_payload(include_camera=False)
++                self._send_json({"ok": True, "accepted": True, "state": status["fsm_state"],
++                                 "stop_status": status["stop_status"]})
+             elif path == "/api/control/inject_fault":
+                 res = orchestrator.inject_fault(str(body.get("fault", "")))
+                 self._send_json(res)
+--- before/simulation/cloud/dashboard/app.js
++++ after/simulation/cloud/dashboard/app.js
+@@ -512,9 +512,14 @@
+       document.getElementById("val-scenario").textContent = st.scenario_id;
+       const fsmEl = document.getElementById("val-fsm");
+       fsmEl.textContent = st.fsm_state;
+-      fsmEl.className = "v tag " + (st.fsm_state === "ERROR" || st.fsm_state === "EMERGENCY_STOP" ? "err" : st.fsm_state === "COMPLETED" ? "ok" : "");
++      fsmEl.className = "v tag " + (st.fsm_state === "ERROR" || st.fsm_state.startsWith("EMERGENCY_STOP") ? "err" : st.fsm_state === "COMPLETED" ? "ok" : "");
+       document.getElementById("val-pico").textContent = st.pico_state;
+-      document.getElementById("val-time").textContent = `${st.sim_time_s.toFixed(1)} s`;
++      document.getElementById("val-time").textContent = `${st.sim_time_s.toFixed(1)} s${st.world_paused ? " (world paused)" : ""}`;
++      const stop = st.stop_status || {};
++      const settling = st.settling || {};
++      document.getElementById("hud-stop").textContent =
++        `Stop: ${stop.requested ? (stop.outputs_confirmed ? "outputs off confirmed by serial" : "requested / UNCONFIRMED") : "not requested"}` +
++        ` · Model settling: ${settling.physical_settled ? "quiet for 100 ms (synthetic)" : "not yet established"}`;
+       document.getElementById("val-x").textContent = `${st.physics.x_mm.toFixed(1)} mm`;
+       document.getElementById("val-clean").textContent = `${st.environment.cleanliness_pct.toFixed(1)}%`;
+       document.getElementById("val-pr").textContent = st.environment.performance_ratio.toFixed(3);
+--- before/simulation/cloud/dashboard/index.html
++++ after/simulation/cloud/dashboard/index.html
+@@ -61,6 +61,7 @@
+         <div class="hud-overlay">
+           <div>Drag: Orbit · Scroll: Zoom · Mesh: <span id="mesh-status">Loading OBJ CAD...</span></div>
+           <div id="hud-zones">Zones: A[OFF] B[OFF] C[OFF]</div>
++          <div id="hud-stop">Stop: not requested · Model settling: awaiting observation</div>
+         </div>
+       </div>
+       <div class="fault-bar">
+--- before/simulation/edge/daemon.py
++++ after/simulation/edge/daemon.py
+@@ -120,6 +120,12 @@
+         self.network_outage: bool = False
+         self.daemon_frozen_until_ms: int = -1
+         self.remote_estop_requested: bool = False
++        self.stop_confirmation: str = "NOT_REQUESTED"
++        self._stop_terminal_fsm: str | None = None
++        self._stop_observed_ms: int | None = None
++        self._stop_requested_ms: int = 0
++        self._stop_acknowledged: bool = False
++        self._last_stop_retry_ms: int = -1000
+ 
+         self.last_vision: VisionReport | None = None
+         self.last_camera_b64: str | None = None
+@@ -183,6 +189,10 @@
+         self._force_dry_only = force_dry_only
+         self._pass_index = 0
+         self.remote_estop_requested = False
++        self.stop_confirmation = "NOT_REQUESTED"
++        self._stop_terminal_fsm = None
++        self._stop_observed_ms = None
++        self._stop_acknowledged = False
+ 
+         # 1. HELLO discovery (boot=0)
+         hello = wire_protocol.encode(OP_HELLO, {}, boot=0, session=0, seq=1, lease=0, kind=0)
+@@ -225,28 +235,71 @@
+         return True
+ 
+     def trigger_remote_estop(self) -> None:
+-        """Supervisory dashboard E-Stop request -> immediately sends STOP + DISARM."""
++        """Request STOP/DISARM. Only matching wire STATUS can confirm outputs off."""
+         self.remote_estop_requested = True
+-        self._send_cmd(OP_STOP, {}, lease_ms=0)
+-        self._send_cmd(OP_DISARM, {}, lease_ms=0)
+-        self.fsm_state = "EMERGENCY_STOP"
++        self._request_disarm("EMERGENCY_STOP", send_stop=True)
+         if self.metrics.fault_detected_at_ms is None:
+             self.metrics.fault_detected_at_ms = self.pico.uptime_ms
++
++    def _matching_reply(self, reply: dict[str, Any] | None, opcode: int) -> bool:
++        return bool(reply and reply.get("kind") == 1 and reply.get("opcode") == opcode
++                    and reply.get("boot") == self.boot_id and reply.get("session") == self.session_id
++                    and reply.get("sequence") == self.seq and reply.get("payload", {}).get("ok") == 1)
++
++    def _request_disarm(self, terminal_fsm: str, *, send_stop: bool = False) -> None:
++        self._stop_terminal_fsm = terminal_fsm
++        self.stop_confirmation = "REQUESTED"
++        self._stop_observed_ms = None
++        self._stop_requested_ms = self.pico.uptime_ms
++        self.fsm_state = "EMERGENCY_STOP_PENDING" if terminal_fsm == "EMERGENCY_STOP" else "COMPLETING"
++        if send_stop:
++            self._send_cmd(OP_STOP, {}, lease_ms=0)
++        reply = self._send_cmd(OP_DISARM, {}, lease_ms=0)
++        self._stop_acknowledged = self._matching_reply(reply, OP_DISARM)
++        self._last_stop_retry_ms = self.pico.uptime_ms
++
++    def stop_status(self) -> dict[str, Any]:
++        age = self.pico.uptime_ms - self._stop_observed_ms if self._stop_observed_ms is not None else None
++        confirmed = self.stop_confirmation == "OUTPUTS_OFF_CONFIRMED" and age is not None and age <= 500
++        return {"requested": self._stop_terminal_fsm is not None,
++                "request_acknowledged": self._stop_acknowledged,
++                "outputs_confirmed": confirmed,
++                "confirmation": "OUTPUTS_OFF_CONFIRMED" if confirmed else (
++                    "REQUESTED" if self._stop_terminal_fsm else "NOT_REQUESTED"),
++                "source": "validated_serial_status" if confirmed else "unconfirmed",
++                "observed_at_ms": self._stop_observed_ms, "observation_age_ms": age,
++                "physical_rest_confirmed": False}
+ 
+     def _poll_paginated_telemetry(self) -> dict[str, Any] | None:
+         """Read STATUS pages 0..3, verify matching sample_id, and build ss.hw.v1.ec01 record."""
+         pages: list[dict[str, Any]] = []
++        stop_evidence_valid = True
+         for pg in range(4):
+             resp = self._send_cmd(OP_STATUS, {"page": pg}, lease_ms=0)
+             if not resp or not resp["payload"].get("ok"):
+                 return None
+             pages.append(resp["payload"])
++            stop_evidence_valid &= self._matching_reply(resp, OP_STATUS) and resp["payload"].get("pg") == pg
+ 
+         sample_ids = {p.get("id") for p in pages}
+         if len(sample_ids) != 1:
+             return None  # Reject partial/mismatched page merge per EC01 contract
+ 
+         p0, p1, p2, p3 = pages
++        up = p0.get("up")
++        stop_evidence_fresh = (isinstance(up, int) and not isinstance(up, bool)
++                               and self._stop_requested_ms <= up <= self.pico.uptime_ms
++                               and self.pico.uptime_ms - up <= 100)
++        if (self._stop_terminal_fsm is not None and stop_evidence_valid and stop_evidence_fresh
++                and len({p.get("up") for p in pages}) == 1
++                and isinstance(p0.get("id"), int) and not isinstance(p0.get("id"), bool)):
++            # Additional page-2 command bits are the minimal P0-A observation
++            # needed here. Full telemetry/schema repair remains P1-A.
++            off = (p0.get("st") in ("DISARMED", "FAULT") and p0.get("ref") == 0
++                   and p1.get("k1") == 0 and p2.get("wm") == 0
++                   and p2.get("en") == 0 and p2.get("rc") == 0)
++            self.stop_confirmation = "OUTPUTS_OFF_CONFIRMED" if off else "REQUESTED"
++            self._stop_observed_ms = self.pico.uptime_ms
+         faults_list = sorted(self.pico.latched_faults.keys())
+         pos_source = "drive_shaft" if p0["ref"] == 1 else "unreferenced"
+ 
+@@ -332,6 +385,18 @@
+             self._last_status_poll_ms = now_ms
+             self._poll_paginated_telemetry()
+ 
++        if self._stop_terminal_fsm is not None:
++            if self.stop_status()["outputs_confirmed"]:
++                self.fsm_state = self._stop_terminal_fsm
++            else:
++                self.fsm_state = ("EMERGENCY_STOP_PENDING" if self._stop_terminal_fsm == "EMERGENCY_STOP"
++                                  else "COMPLETING")
++                if now_ms - self._last_stop_retry_ms >= 100:
++                    reply = self._send_cmd(OP_DISARM, {}, lease_ms=0)
++                    self._stop_acknowledged |= self._matching_reply(reply, OP_DISARM)
++                    self._last_stop_retry_ms = now_ms
++            return  # Never renew a lease or advance a job after a stop request.
++
+         # Check for Pico hardware fault or reset
+         if self.pico.state == "FAULT" and self.fsm_state not in ("ERROR", "EMERGENCY_STOP", "IDLE"):
+             self.fsm_state = "ERROR"
+@@ -404,9 +469,8 @@
+                     lease_ms=180,
+                 )
+             elif self.pico.state == "READY_HOMED" and self.pico.phys.x_mm <= 1.0:
+-                self._send_cmd(OP_DISARM, {}, lease_ms=0)
++                self._request_disarm("COMPLETED")
+                 self._poll_paginated_telemetry()
+-                self.fsm_state = "COMPLETED"
+ 
+     def _step_wet_cleaning(self, now_ms: int) -> None:
+         if self._wet_subphase == "NEXT_STATION":
+--- before/simulation/plans/independent-audit-remediation/PLAIN_ENGLISH_FIX_ROADMAP.md
++++ after/simulation/plans/independent-audit-remediation/PLAIN_ENGLISH_FIX_ROADMAP.md
+@@ -1,8 +1,8 @@
+ # SolarSweeper: plain-English fix roadmap
+ 
+-**Status: planning complete; all implementation phases are Not started.**
++**Status: P0-A implemented and checked in the simulator; awaiting review. All later phases are Not started.**
+ 
+-This is the team-facing companion to the [technical remediation plan](TECHNICAL_REMEDIATION_PLAN.md), prepared 16 November 2026. It describes future corrections. Creating these documents has not fixed the simulator or approved any physical hardware work.
++This is the team-facing companion to the [technical remediation plan](TECHNICAL_REMEDIATION_PLAN.md), prepared 16 November and updated 17 November 2026. The first bounded phase has been implemented; the remaining corrections are future work. No physical hardware work or release gate is approved.
+ 
+ ## What you can see in the simulation today
+ 
+@@ -14,7 +14,7 @@
+ 
+ Python calculates movement, electrical power, sensor values, water delivery and dirt removal. Encoded messages pass between the planner and the virtual controller. A watchdog is intended to remove permission when the controller stops working. Telemetry records carry observations to the display and storage.
+ 
+-Several shortcuts currently blur the distinction between those layers. A controller can read an exact answer from the virtual world even when its real sensor would not know it. A red “stopped” label can appear before power and movement have been checked. Some measurements are assumptions, and some tests check the final label more carefully than the machine's behavior.
++Several shortcuts still blur the distinction between those layers. A controller can read an exact answer from the virtual world even when its real sensor would not know it. P0-A now separates a requested stop from serial confirmation that outputs are off, and separately shows settling calculated by the virtual plant. Some measurements remain assumptions, and broader tests still check final labels more carefully than behavior.
+ 
+ **None of the audit findings proves that an actual physical motor, relay, encoder, pump or camera has failed.** Some findings are software bugs, some are inaccurate virtual representations, and others are physical questions that have not been measured. The work below keeps those categories separate.
+ 
+@@ -22,17 +22,17 @@
+ 
+ **Audit IDs:** H01, H02, H03, H06, H07, L03.
+ 
+-**(a) What is wrong and where?** In the virtual controller, a leak, roller jam or expired command can produce a fault while ARM and K1 remain enabled. ARM is the controller's power-permission signal; K1 is the relay that permits actuator power. The runner can then freeze the virtual world as soon as the job says it has stopped. That can hide continued movement or stored electrical energy. Timing is also wrong at boundaries: a one-millisecond water pulse can currently be treated as a full twenty-millisecond step. The virtual watchdog and reset behavior do not work independently as the hardware is intended to.
++**(a) What is wrong and where?** The audit found that a leak, roller jam or expired command could produce a fault while ARM and K1 stayed enabled, and a terminal job label could freeze the virtual world. ARM is the controller's power-permission signal; K1 permits actuator power. P0-A corrected those stop paths and keeps the world running to expose remaining motion and energy. Timing is still wrong at boundaries: a one-millisecond water pulse can be treated as a full twenty-millisecond step. The watchdog and reset still lack the intended independent behavior.
+ 
+ **(b) What kind of problem is it?** These are software and virtual-hardware representation defects. They are not evidence that a real relay or watchdog has failed.
+ 
+-**(c) What exactly will change?** Separate the job's state from the world's continuing movement and power calculations. Give each fault the required stop behavior, correct the clock and deadlines, and require an independent simulated operator reset rather than allowing the planner to press its own reset button.
++**(c) What changed, and what remains?** P0-A separates job state from continuing movement and power calculations. Leak/jam remove actuator permission; healthy command loss and DISARM turn off water/roller commands, slow down and then disable power. Stop confirmation requires fresh matching serial observations. Correct clocks/deadlines and independent operator reset are still future P0-B work.
+ 
+ **(d) Why does that solve it?** The system will have to show the stages of stopping instead of using a label as proof. A working controller can perform a controlled slowdown where required; hard protection can interrupt power independently. The simulated watchdog will respond to missing heartbeats even when the controller is frozen.
+ 
+-**(e) How will we carry it out?** Start with traces and tests for leaks, jams, command loss and undelivered stop messages. Repair output permission, stopping and continued settling first. Then correct exact timing, heartbeat/reset behavior and the rules for fresh sessions and reset edges. Preserve evidence from before and after each bounded change.
++**(e) How are we carrying it out?** The first slice now has failing-before and passing-after tests for leaks, jams, command loss, partial/lost stop delivery and continued settling. Next, after review, address exact timing, heartbeat/reset behavior and fresh-session/reset-edge rules. Evidence from before and after each bounded change stays separate from the original audit.
+ 
+-**(f) What will prove success?** After a leak or lost command, the display and raw log keep advancing. They show fluid/roller commands off, the appropriate relay transition, falling rail voltage and movement settling. If a serial stop message was lost, the display says the stop is unconfirmed until it has evidence. The one-millisecond pulse contributes one millisecond of modeled flow. No old job restarts after reset.
++**(f) What proves success so far?** P0-A raw logs continue after terminal states and show commands off, relay release, falling voltage and settling. Lost serial delivery remains unconfirmed until valid observations arrive. Tests reject unsafe copied traces. The one-millisecond pulse and old-job/reset guarantees are still future acceptance gates, not results of P0-A.
+ 
+ **(g) What physical checks remain?** Measure the real relay's release, voltage decay, stopping travel, watchdog/reset wiring, startup behavior and a held reset button. Passing the virtual tests does not prove a physical safe stopping distance.
+ 
+@@ -44,7 +44,7 @@
+ 
+ **(b) What kind of problem is it?** These are controller-interface and message-handling defects, together with a real limitation of the selected sensing arrangement. They do not show that a physical encoder has failed.
+ 
+-**(c) What exactly will change?** Give the controller only legitimate sensor observations and checked messages. Require a matching response before advancing an action. Keep exact virtual-world information available to the renderer and independent test evaluator, not to the controller. Separately compare paired linear position sensing with calibrated camera tracking as a possible sensing extension.
++**(c) What exactly will change?** Give the controller only legitimate sensor observations and checked messages. Require a matching response before advancing an action. P0-A checks matching, fresh, consistent stop observations only; broader message handling remains open. Keep exact virtual-world information available to the renderer and independent evaluator, not to the controller. Separately compare paired linear position sensing with calibrated camera tracking as a possible extension.
+ 
+ **(d) Why does that solve it?** The controller will succeed or stop based on the information its modeled hardware can actually supply. A test can still compare its estimate with true virtual motion and expose a mistake. A downstream belt slip cannot be magically detected just because the simulator knows it happened.
+ 
+@@ -66,7 +66,7 @@
+ 
+ **(d) Why does that solve it?** Dirt removal and water use will follow actions that actually occur in the model. A stopped brush cannot keep mechanically cleaning forever. Limits will come from the locked design rather than convenient literals, and stored water or energy will not disappear merely because an output is off.
+ 
+-**(e) How will we carry it out?** First add simple invariants: no-motion/no-flow cleaning, lifted contact, invalid dose, moving dose and low battery. Fix those rules and acceleration. Then check baseline equations and water accounting, introduce realistic observation timing and fit physical parameters only when measurements are available.
++**(e) How are we carrying it out?** P0-A now integrates bounded acceleration and checks movement in both directions and reversal. No-motion/no-flow cleaning, lifted contact, invalid/moving dose and low-battery rules remain future work. Then check baseline equations and water accounting, introduce realistic observation timing and fit physical parameters only when measurements are available. Soil can still change after a stop because the stationary-cleaning bug remains open.
+ 
+ **(f) What will prove success?** The stationary head leaves contamination unchanged in the no-flow test. Translating, spinning and lifted control cases behave differently for documented reasons. An incompatible move cannot keep dosing. Low-voltage operation is inhibited, physical speed changes match the reported acceleration, and water accounting identifies deposition, waste and line inventory separately.
+ 
+@@ -134,7 +134,7 @@
+ 
+ **(b) What kind of problem is it?** These are integration, reliability, testing and presentation defects. They do not demonstrate failure of a real network or fleet.
+ 
+-**(c) What exactly will change?** Use a durable SQLite telemetry queue and duplicate-resistant ingestion; add an optional real local Mosquitto profile, bounded buffers, true concurrent producers and corrected CLI/API/path handling. Display stale, synthetic, pending and untested states clearly. Keep the existing frontend.
++**(c) What exactly will change?** Use a durable SQLite telemetry queue and duplicate-resistant ingestion; add an optional real local Mosquitto profile, bounded buffers, true concurrent producers and corrected CLI/API/path handling. P0-A added requested/confirmed stop and synthetic settling feedback to the existing frontend; general freshness/fallback work remains open. No new browser visual acceptance was performed for this slice.
+ 
+ **(d) Why does that solve it?** Records can survive interruption, slow cloud consumers cannot block safety, and the user can distinguish measured integration from a local demonstration or static example.
+ 
+@@ -146,11 +146,11 @@
+ 
+ ## Sequential roadmap
+ 
+-All phases are **Not started**. Work proceeds one bounded milestone at a time, with evidence and review between them.
++P0-A is **Implemented; awaiting review**. All eleven later phases are **Not started**. Work proceeds one bounded milestone at a time, with evidence and review between them.
+ 
+ | Order | Milestone | Status | What the team should expect |
+ |---|---|---|---|
+-| 1 | P0-A — Stop authority and continued settling | Not started | The virtual world keeps running after faults so power and motion can be checked. |
++| 1 | P0-A — Stop authority and continued settling | Implemented; awaiting review | Stop paths corrected; world continues; serial output confirmation and synthetic settling are separate. Evidence below. |
+ | 2 | P0-B — Time, lease, watchdog and reset authority | Not started | Precise action durations and independent heartbeat/reset protection. |
+ | 3 | P0-C — Sensor-only control | Not started | Decisions depend on available observations; sensing limitations become visible. |
+ | 4 | P0-D — Battery, dosing and cleaning invariants | Not started | Correct operating permission and no fictitious stationary cleaning. |
+@@ -175,14 +175,14 @@
+ 
+ This is a correctness and evidence improvement, not a promise of a more attractive frontend. The final demo still does not approve contact with an unidentified PV module, validate a physical safe stopping distance, release the locked hardware gates or establish compiled RP2040 firmware equivalence.
+ 
+-## First implementation request
++## Implemented first slice and review stop
+ 
+-Start with **P0-A — Stop authority and continued settling**. Its scope is stopping/fault output behavior, continued physical evolution after a job ends, truthful stop confirmation, acceleration integration and the tests/traces proving those changes.
++**P0-A is ready for review.** The [plain-English result](../../reports/remediation/P0-A/2026-11-17-run1/PLAIN_ENGLISH_REPORT.md) and [technical evidence](../../reports/remediation/P0-A/2026-11-17-run1/TECHNICAL_REPORT.md) describe exactly what changed and what remains open.
+ 
+-Keep CAD/native-engine work, sensor selection, calibration, broker installation and fleet work outside that first slice. After its evidence is reviewed, choose the next milestone. Do not mark later work complete because one early demonstration looks better.
++The initial 12 test methods produced 15 assertion failures including subtests. After the correction, all 20 focused methods and all 25 complete-suite methods pass. The latter includes the original 21 scenarios and ran in a disposable copy. An independent checker passes 24 raw stop traces and rejects unsafe mutations; samples continue at least two seconds after the applied terminal state.
+ 
+-Suggested request for that separate task:
++In this configured simulation, a controlled stop from 25 mm/s travels about 3.13 mm in either direction, and switched power falls below 1 V in 460 ms after inhibition. These numbers come from assumed relay, rail and coast models. They are not physical stopping measurements. Serial confirmation means the virtual controller reports outputs off; the separate settling indicator uses virtual-world motion and never claims measured physical rest.
+ 
+-> Implement only P0-A from the technical remediation plan. Preserve EC01 and the original audit. Add tests that reject the unsafe examples, implement the bounded change, capture continued output and settling traces, update both documents with status and evidence, then stop for review. Leave later milestones Not started and do not connect to physical hardware.
++All 393 protected files remained unchanged and all 100 locked baseline manifest entries still match. Original audit evidence and generated CAD assets were preserved. No hardware was connected or actuated, and no dependency was added.
+ 
+-The most important unknowns are actual physical behavior and the result of the sensing comparison. Those must stay visible; no software test or document can supply a measurement that has not been taken.
++Stop here for review. Exact timing, watchdog/reset, sensor-only control, battery/dosing/cleaning rules, CAD/native work, sensing selection, calibration, real broker/storage and fleet work remain outside this slice. No later milestone is complete. Actual physical behavior and the sensing comparison remain unknown; software tests cannot supply measurements that have not been taken.
+--- before/simulation/plans/independent-audit-remediation/TECHNICAL_REMEDIATION_PLAN.md
++++ after/simulation/plans/independent-audit-remediation/TECHNICAL_REMEDIATION_PLAN.md
+@@ -1,8 +1,8 @@
+ # SolarSweeper independent-audit remediation plan
+ 
+-**Status: planning complete; every implementation milestone is Not started.**
+-
+-Prepared 16 November 2026, Asia/Calcutta. This document and its [plain-English companion](PLAIN_ENGLISH_FIX_ROADMAP.md) implement the approved documentation task. They do not implement simulator fixes, approve a hardware change or close an engineering gate.
++**Status: P0-A implemented; scoped verification passed; awaiting review. All later milestones are Not started.**
++
++Prepared 16 November 2026; updated 17 November 2026, Asia/Calcutta. This document and its [plain-English companion](PLAIN_ENGLISH_FIX_ROADMAP.md) record the implemented P0-A slice and the remaining plan. No hardware change or physical engineering gate is approved or closed.
+ 
+ ## 1. Executive assessment and authority
+ 
+@@ -18,6 +18,7 @@
+ - Read-only planning probes reproduced retained ARM/K1/reference after leak, jam and lease faults; 95.36% stationary zero-RPM dust removal in ten seconds; a watchdog that remains healthy without WDI; and an exported lifted roller axis at Z=14 mm instead of 34 mm.
+ - The original native check used MuJoCo 3.3.7 and trimesh 5.2.1. It established MJCF loading, particular mass/coupling discrepancies and mesh defects. It did not establish full native-controller/cleaning parity.
+ - This workspace is not a Git repository. Use protected-file hashes and explicit checkpoints; do not claim a clean Git status or commit provenance.
++- P0-A now has [implementation and verification evidence](../../reports/remediation/P0-A/2026-11-17-run1/TECHNICAL_REPORT.md): 20 focused methods, 25 complete-suite methods and 24 independently analyzed stop traces pass. All 393 protected files and 100 locked manifest entries match the pre-implementation snapshot. Broad tests ran in a disposable copy, preserving original CAD assets and reports.
+ 
+ Do not edit locked files or original evidence to obtain passing tests. Do not connect to or actuate physical hardware. A proposed sensing extension is a separate engineering-change investigation, not an approved EC01 modification.
+ 
+@@ -41,8 +42,10 @@
+ | UI | [WebGL/dashboard: `simulation/cloud/dashboard/app.js`](../../cloud/dashboard/app.js) |
+ | S | [Scenarios/evaluators: `simulation/sim/scenarios.py`](../../sim/scenarios.py) |
+ | T | [Existing suite: `simulation/tests/test_full_pipeline.py`](../../tests/test_full_pipeline.py) |
+-
+-Numbers after source keys are one-based source lines in the audited files. Revalidate locations against source hashes before implementation. “Confirmed” means current source supports the finding, supplemented by the identified archived results; it does not imply every executable case was rerun during planning. No finding is superseded. Physical-performance claims remain Needs evidence wherever stated.
++| PA | [P0-A implementation, tests and limits](../../reports/remediation/P0-A/2026-11-17-run1/TECHNICAL_REPORT.md), including red/green logs and isolated full-suite evidence |
++| PT | [Independent P0-A raw-trace and preservation verification](../../reports/remediation/P0-A/2026-11-17-run1/trace_verification.json) |
++
++Numbers after source keys refer to the original audited files; implementation has moved some locations. Use the P0-A report and current source hashes for changed code. Historical root causes remain in the matrix for traceability. “Confirmed” describes the original defect or evidence gap. P0-A corrections are explicitly identified below; partial corrections do not close an entire coupled finding. Physical-performance claims remain Needs evidence.
+ 
+ ## 2. Complete 34-ID traceability matrix
+ 
+@@ -50,8 +53,8 @@
+ 
+ | Audit ID | Type; confirmation/confidence | Component/source; root cause and impact | Smallest defensible remedy | Closure tests/evidence | Priority/phase |
+ |---|---|---|---|---|---|
+-| H01 | Hardware emulation gap / simulator defect; Confirmed, high; fresh probes and A | F:153,542,566,596; soft fault paths retain ARM/reference/K1 and do not implement the specified stop progression. Fault label does not prove inhibition. | Centralize fault policy. Leak/jam and hard trips inhibit required outputs/power; healthy lease/DISARM paths zero fluid/roller, decelerate, then disable/drop ARM. Invalidate reference as required. | Continued leak/jam/lease/DISARM traces of gates, K1, rails and displacement; fault cannot be acknowledged into resumed work. | P0-A |
+-| H02 | Software/integration defect; Confirmed, high; B | D:227; C:300,325; terminal host labels freeze the physical clock, including when STOP/DISARM were undelivered. | Continue plant/safety evolution after job termination. Distinguish stop requested, outputs acknowledged and independently observed settling. | Disconnected-serial stop remains unconfirmed until evidence exists; lease expires and plant settles; normal completion cannot freeze energized K1. | P0-A |
++| H01 | Original defect confirmed; P0-A correction verified in simulation, PA/PT; physical behavior Needs evidence | F:153,542,566,596; soft fault paths retain ARM/reference/K1 and do not implement the specified stop progression. Fault label does not prove inhibition. | Centralize fault policy. Leak/jam and hard trips inhibit required outputs/power; healthy lease/DISARM paths zero fluid/roller, decelerate, then disable/drop ARM. Invalidate reference as required. | Continued leak/jam/lease/DISARM traces of gates, K1, rails and displacement; fault cannot be acknowledged into resumed work. | P0-A |
++| H02 | Original defect confirmed; P0-A correction verified, PA/PT; independent scheduler remains later | D:227; C:300,325; terminal host labels freeze the physical clock, including when STOP/DISARM were undelivered. | Continue plant/safety evolution after job termination. Distinguish stop requested, outputs acknowledged and independently observed settling. | Disconnected-serial stop remains unconfirmed until evidence exists; lease expires and plant settles; normal completion cannot freeze energized K1. | P0-A |
+ | H03 | Hardware emulation gap; Confirmed, high; A | F:124,380; D:203; missing boot inhibit, reset-edge independence, live-cause checks and persistent-identity failure behavior. | Model boot inhibit, released/fresh operator reset, cause-clear checks and persistent virtual boot identity. Host job start cannot synthesize GP22 permission. | Held reset, uncleared leak, reset timeout, identity-store failure, reboot and stale-session tests. Real flash/circuit behavior remains Needs evidence. | P0-B |
+ | H04 | Hardware emulation / observability gap; Confirmed, high; A | F:579–653; D:335–406; exact position/yaw/stall/injection flags replace sensor observations. A frozen encoder does not prevent completion. | Restrict controllers to observations and checked messages. Keep truth private to renderer/evaluator. Record unsupported downstream-slip protection explicitly. | Frozen/corrupt/missing encoder tests, controller-access checks and independent endpoint evaluation; no oracle BELT_SKEW pass. | P0-C |
+ | H05 | Simulator defect; Confirmed, high; fresh probe and A | E:175–201; positive scrub rate with neither translation nor rotation removes dust while idle. | Separate translating passive wipe, powered scrub and soaking; require relevant physical motion/contact for mechanical removal. | Zero-motion/no-flow mass invariant; translating, spinning, lifted and zero-contact controls. | P0-D |
+@@ -63,27 +66,27 @@
+ | H11 | Visualization/kinematic defect; Confirmed, high; fresh calculation and N | P:91; X:442–468; UI:32; inconsistent rotation convention lowers the roller under a “lifted” state. | Adopt one right-handed transform convention and test world coordinates across implementations. | Axis Z=24 mm nominal and Z=34 mm after a 10 mm lift in Python/WebGL/MuJoCo; no negative contact pose hidden by flags. | P1-C |
+ | H12 | Hardware emulation gap / baseline contradiction; Confirmed, high; B | F:537; loaded 11.5 V protected-battery minimum is ignored in favor of literal 10.4 V. | Enforce the operational cutoff separately from any documented brownout assumption; no new lower operating permission. | Threshold boundary, loaded-sag and recovery tests; operation at 11.254 V is inhibited; physical filtering/hysteresis remains Needs evidence. | P0-D |
+ | M01 | Software/protocol defect; Confirmed, high; A | F:240–315,423; wrong-kind requests, sequence-zero/reused binds, bool-as-int and incomplete payload checks undermine authority. | Enforce kind, session/sequence and per-opcode schemas; add finite-number checking around the unchanged reference codec. | Wrong kind, stale/reused session, bool, unknown field, nonfinite exponent, duplicate key, malformed frame and exhaustion tests; rejected requests preserve outputs/lease. | P0-B; parser expansion P1-A |
+-| M02 | Software/telemetry defect; Confirmed, high; A | D:236–289; F:204; partial identity/age checks, stale latch reuse and private-state/fabricated fields produce misleading records. | Version/check pages and their boot/session/sample/uptime/age; obtain values/faults from messages; invalidate caches across reset/rebind. | Foreign header, mixed page, mismatched uptime, missing page, event gap and rollover tests; unsupported rail readings stay invalid/null. | P1-A; minimum message support P0-C |
+-| M03 | Software/FSM defect; Confirmed, high; A | D:349,382,419,447; failed commands advance phases and reinspection can ignore abstention. | Require matching applied-state evidence, bounded failure transitions and abstention at every inspection; clear job-local state appropriately. | Dropped/NACK/late/foreign ACKs cannot advance cleaning; occluded reinspection cannot wet; repeat-job state is isolated. | P1-B; stop subset P0-A |
++| M02 | Confirmed; narrow stop-page consistency/freshness checks added in P0-A, PA; full gap remains open | D:236–289; F:204; partial identity/age checks, stale latch reuse and private-state/fabricated fields produce misleading records. | Version/check pages and their boot/session/sample/uptime/age; obtain values/faults from messages; invalidate caches across reset/rebind. | Foreign header, mixed page, mismatched uptime, missing page, event gap and rollover tests; unsupported rail readings stay invalid/null. | P1-A; minimum message support P0-C |
++| M03 | Confirmed; stop subset corrected/verified in P0-A, PA/PT; other command/abstention gaps open | D:349,382,419,447; failed commands advance phases and reinspection can ignore abstention. | Require matching applied-state evidence, bounded failure transitions and abstention at every inspection; clear job-local state appropriately. | Dropped/NACK/late/foreign ACKs cannot advance cleaning; occluded reinspection cannot wet; repeat-job state is isolated. | P1-B; stop subset P0-A |
+ | M04 | Hardware emulation / native-integration gap; Confirmed, high; N | X:493–525; inferred moving mass is about 20.686 kg, shaft is uncoupled and servos do not express the modeled drive authority. | Establish explicit assumed mass/inertia/transmission/limit parity, then connect MuJoCo through the common actuator/sensor boundary. | Native import/step, mass, pose, limit and shaft tests followed by controller/contact/cleaning/scenario runs; physical parity remains Needs evidence. | P1-C → P2-B |
+ | M05 | Export/integration gap; Confirmed with qualification, high; N | X:411,531,645; URDF needs importer configuration; Webots is a nonphysical HTTP follower. Invalid URDF syntax was not established. | Make imports reproducible and document capabilities; retain Webots follower scope until separately implemented/tested. | URDF loads with documented path handling; all engine labels distinguish load-only, follower and integrated execution. | P1-C |
+-| M06 | Test/evaluator weakness; Confirmed, high; B | S:292–454; T:225,238; final labels/counts substitute for trajectory requirements; HTTP test bypasses TCP serving. | Add independent trace invariants and evaluator mutation tests; exercise actual HTTP sockets and missing commissioning/negative cases. | Unsafe copied outcomes fail; required second pass/fault identity cannot be omitted; stop-time/output criteria and real TCP requests are checked. | P1-B; focused regressions start P0-A |
++| M06 | Confirmed; P0-A independent traces and unsafe mutations added, PA/PT; broader evaluator/TCP gaps open | S:292–454; T:225,238; final labels/counts substitute for trajectory requirements; HTTP test bypasses TCP serving. | Add independent trace invariants and evaluator mutation tests; exercise actual HTTP sockets and missing commissioning/negative cases. | Unsafe copied outcomes fail; required second pass/fault identity cannot be omitted; stop-time/output criteria and real TCP requests are checked. | P1-B; focused regressions start P0-A |
+ | M07 | Software/persistence defect; Confirmed, high; A | D:297–314; C:208; JSONL is not loaded after restart and the live stack has no durable outbox path. | Add durable SQLite outbox, acknowledged removal and idempotent ingestion; never replay actuator commands. | Kill/restart with pending records, crash before/after acknowledgement, duplicate delivery and reconnect tests. | P1-D |
+ | M08 | Software/integration gap; Confirmed, high | C:24,65,179; S:227; callback dispatch, in-memory storage/static companion rows and sequential child loops are presented as broader integration. | Label current substitutes; add optional real Mosquitto path and genuinely concurrent shared ingestion/storage workload. | Actual broker loss/reconnect; 50 simultaneous 10 Hz producers through shared broker/database; measured delivery/latency/resources. | P1-D → P2-C |
+-| M09 | Simulator defect; Confirmed, high; A | P:204–224; velocity is assigned directly after computing a bounded acceleration, corrupting deceleration evidence. | Integrate signed bounded acceleration, including reversal and stopping; report the same physical derivative. | Derived delta-v/delta-t agrees with reported acceleration; no instant reversal; controlled stopping regression. | P0-A |
++| M09 | Original defect confirmed; bounded integration corrected and verified, PA/PT; physical coast Needs evidence | P:204–224; velocity is assigned directly after computing a bounded acceleration, corrupting deceleration evidence. | Integrate signed bounded acceleration, including reversal and stopping; report the same physical derivative. | Derived delta-v/delta-t agrees with reported acceleration; no instant reversal; controlled stopping regression. | P0-A |
+ | M10 | Unmeasured physical assumption / simulator modeling gap; Confirmed gap, high; physical accuracy Needs evidence | CFG:108; P:151,249; unused belt stiffness and reduced contact/torsion equations are described too strongly. | Declare reduced-model scope, cross-check baseline equations and parameter sensitivity, then calibrate extensions. | Analytical cases, stiffness/force/geometry sensitivity and explicit uncertainty; force/compliance bench comparison remains held. | P2-A |
+ | M11 | Hardware emulation gap / unmeasured assumptions; Confirmed gap, high | HW:167–205; ideal position/tach/current and simplified relay/rails conceal sampling, current-limit and electrical behavior. | Provide legitimate sensor interfaces first; later model quantization, timestamps, pulse observations, limiter and relay response. | Dropout/quantization/unwrap/tach/limiter/release tests; distinguish DRV8876 roller current from INA226 battery/RAW sensing. | P0-C → P2-A |
+ | M12 | Unmeasured physical assumption / fluid modeling gap; Confirmed gap, high | HW:145; E:138–154; prime, delay, pressure, waste and residual flow are absent or inconsistently accounted. | Track tank, lines, deposition, runoff and waste; introduce explicitly uncalibrated pressure/flow/drip terms before fitting measurements. | Conservation, priming, blocked-line, exhausted-tank and post-cutoff flow cases; installed-flow evidence remains held. | P2-A |
+ | M13 | Simulator/perception gap; Confirmed, high; A/B | V:74,107,173,216; known ROI, centroid-only zone choice, renderer palette and unused temporal history limit generality. | Explicit transforms and uncertainty; intersect full detections with zones/ROI; test unfamiliar imagery and temporal claims. | Cross-zone/edge patches, glare/occlusion, transform perturbation and held-out/native-image tests; no ground-truth image labels supplied to inference. | P2-A |
+ | M14 | Visualization/metric claim defect; Confirmed, high | E:229; dashboard metric; a soiling formula is called IEC PR without yield/irradiance inputs. | Rename to synthetic soiling performance index in API/UI/reports; leave true PR unavailable until a justified model/data path exists. | Labels and schema agree; no claim of measured IEC PR; a later PR implementation must use final/reference yield inputs. | P1-B |
+-| M15 | Simulator scheduling gap; Confirmed, high; target-Pi performance Needs evidence | D:45,151,349; V:218; blocking work/retries cost no virtual time and the display invents a latency floor. | Independent host/MCU/hardware scheduling; declared delay injection; separate host wall measurement from simulated latency; remove unsupported Pi claims. | Slow vision/storage/transport can expire leases; 50 ms scheduling checked independently of 20 ms plant calls; later real Pi RSS/latency/thermal traces. | P0-B → P2-D |
++| M15 | Confirmed; terminal clock freeze corrected in P0-A, PA; blocking scheduler/target-Pi timing still open | D:45,151,349; V:218; blocking work/retries cost no virtual time and the display invents a latency floor. | Independent host/MCU/hardware scheduling; declared delay injection; separate host wall measurement from simulated latency; remove unsupported Pi claims. | Slow vision/storage/transport can expire leases; 50 ms scheduling checked independently of 20 ms plant calls; later real Pi RSS/latency/thermal traces. | P0-B → P2-D |
+ | M16 | Software/CLI/API defect; Confirmed, high; B | CLI:185,194; C:197,269,414–490; serve dispatch and invalid inputs can return misleading success or exceptions. | Correct modes, bound/validate requests and return actual outcomes; unknown scenario/fault does not silently succeed. | Serve-with-scenario binds a server; malformed JSON/types/IDs receive intentional errors; failed start/stop is not success. | P1-B |
+ | L01 | Software/resource gap; Confirmed, high | D:127,294; F:151; C:127; unbounded history/events and synchronous consumers can exhaust or block the process. | Bound buffers, consume events, expose overflow and separate durable work from control execution. | Long-run queue/memory checks and slow/failing-consumer tests; loss is counted rather than hidden. | P1-D |
+ | L02 | Software/path-boundary weakness; Confirmed in source, high; actual disclosure Not reproduced | C:421; lexical prefix is not resolved directory containment. | Use resolved ancestry plus an explicit URL-decoding policy. | Sibling-prefix, traversal and encoded-path requests fail; existing valid assets still load. | P1-B |
+ | L03 | Simulator precision defect; Confirmed, high; A | F:479; P:226; independently rounded clocks/steps drift with partition size. | One integer clock and fractional pulse accumulator. | Sub-millisecond/partition-invariance tests; total commanded steps do not accumulate per-tick rounding error. | P0-B |
+ | L04 | Visualization defect / unmeasured geometry assumption; Confirmed, high | X:252,276,284; stationary motor body rotates with shaft; added envelopes look authoritative. | Separate fixed and rotating parts; retain semantic assemblies and label surrogate/module/reservoir dimensions. | Motor stays fixed; shaft rotates; exported metadata and UI identify assumed geometry. | P1-C |
+ | L05 | Software/protocol boundary defect; Confirmed, high; B | F:168,257; valid maximum boot identities overflow response JSON. | Budget worst-case identity/metadata sizes and avoid unnecessary payload duplication; keep required identity information available. | Maximum u64/u32 values serialize without an exception within 128-byte payload/160-byte frame limits. | P1-A |
+-| L06 | Visualization/software defect; Confirmed, high | UI:139,154,239,484,597; stale values persist, selector/mesh claims are hardcoded, fallback fails. | Add age/source/capability labels, server-derived selector/verification state, shader checks and usable no-WebGL fallback. | 500 ms stale display, disconnected polling, no-WebGL/shader failure and non-A03 start tests; labels reflect evidence. | P1-B |
++| L06 | Confirmed; stop and synthetic settling indicator added in P0-A, PA; broader UI gaps open | UI:139,154,239,484,597; stale values persist, selector/mesh claims are hardcoded, fallback fails. | Add age/source/capability labels, server-derived selector/verification state, shader checks and usable no-WebGL fallback. | 500 ms stale display, disconnected polling, no-WebGL/shader failure and non-A03 start tests; labels reflect evidence. | P1-B |
+ 
+ The “high” in the confirmation column is confidence in the stated source defect or evidence gap, not a replacement for the audit severity embedded in each ID. The original severity inventory remains 12 HIGH, 16 MEDIUM and 6 LOW findings.
+ 
+@@ -180,11 +183,11 @@
+ 
+ ## 4. Milestones, dependencies and proof of closure
+ 
+-Every milestone below is **Not started**. Each is a separate reviewable implementation unit. Partial progress in a coupled finding does not close its remaining requirements.
++Only P0-A is **Implemented; awaiting review**. All eleven later milestones are **Not started**. Each is a separate reviewable implementation unit. Partial progress in a coupled finding does not close its remaining requirements.
+ 
+ | Milestone | Status | Bounded work and dependencies | Observable completion gate; regression/rollback concerns |
+ |---|---|---|---|
+-| P0-A — Stop authority and continued settling | Not started | First slice: cause-specific fault/stop policy, continued physical evolution, truthful stop confirmation and acceleration integration; add independent trace regressions. | Leak, jam, lease, normal completion and lost-stop cases keep evolving; required outputs and K1 inhibit in the specified order; rails decay and mechanics settle under stated model assumptions. Reject instantaneous reversal, faulted reactivation and false confirmed stop. |
++| P0-A — Stop authority and continued settling | Implemented; awaiting review | First slice: cause-specific fault/stop policy, continued physical evolution, truthful stop confirmation and acceleration integration; add independent trace regressions. | Leak, jam, lease, normal completion and lost-stop cases keep evolving; required outputs and K1 inhibit in the specified order; rails decay and mechanics settle under stated model assumptions. Reject instantaneous reversal, faulted reactivation and false confirmed stop. |
+ | P0-B — Time, lease, watchdog and reset authority | Not started | After P0-A: integer clock, event-boundary integration, independent scheduling/WDI/reset, boot/session authority and fractional pulse accumulation. | Test one millisecond doses and boundaries immediately before/at/after expiry; missed WDI, frozen MCU, receive backlog, duplicate replay, held reset and identity-store failure. No repeated synthetic boots or new authority after expiry. Recheck P0-A traces under changed scheduling. |
+ | P0-C — Sensor-only control | Not started | After P0-B and minimum legitimate wire-observation support: remove truth/injection reads from controllers; provide timestamped observation interfaces. | Frozen/corrupt/missing observations influence decisions correctly. Independent endpoint truth can disagree and fail acceptance. Undetectable downstream slip remains an open protection gap. Regressions must not be “fixed” by adding oracle readings. |
+ | P0-D — Battery, dosing and cleaning invariants | Not started | After P0-A–C: 11.5 V permission, profile/calibration/ROI checks, stationary dosing and motion-dependent cleaning. | No authorized operation below limit; no incompatible movement during wet pulse; zero motion/rotation/no-flow cannot mechanically clean; lifted/no-contact tests remain invariant; commissioning outputs remain zero. Never tune empirical rates solely to recover old pass percentages. |
+@@ -211,16 +214,15 @@
+ 
+ ### Suggested commands and safe evidence generation
+ 
+-Create future focused test groups during their approved milestones. These commands describe **tests to be implemented**, not currently existing passing groups:
++P0-A's focused suite and isolated broad-test wrapper now exist. Create future test groups only during their approved milestones. Run from the workspace root with a new artifact destination:
+ 
+ ```powershell
+ $env:PYTHONDONTWRITEBYTECODE='1'
+-python -m unittest discover -s simulation/tests -p 'test_remediation_p0*.py' -v
+-python -m unittest discover -s simulation/tests -p 'test_remediation_p1*.py' -v
+-python -m unittest discover -s simulation/tests -p 'test_remediation_p2*.py' -v
++python -m unittest discover -s simulation/tests -p 'test_remediation_p0_a.py' -v
++python simulation/tests/run_p0_a_verification.py --artifacts-dir simulation/reports/remediation/P0-A/<new-run>/broad
+ ```
+ 
+-Before running the existing full suite, change its export/report/cache destinations to temporary or new run-specific locations as part of an approved implementation slice. Add an optional exporter output directory, scenario artifact directory and runner report destination; preserve public behavior where possible. Do not run the original audit reproduction scripts blindly: several write into the original evidence directory. Transfer their counterexamples into new regression fixtures instead.
++Use the wrapper for the existing full suite: it copies simulation and baseline inputs into a temporary directory, runs the asset/report-producing tests there and retains logs only at the new destination. Scenario caches now use temporary directories. Running the original suite directly can still regenerate CAD assets. Do not run original audit reproduction scripts blindly: several write into original evidence. Transfer counterexamples into new regression fixtures instead.
+ 
+ For every milestone:
+ 
+@@ -241,7 +243,7 @@
+ | Contamination texture | Synthetic dust, stubborn material and wetness updates from environment payload | Appearance is a model visualization; it is not measured PV cleanliness or conserved fluid volume. |
+ | Camera/vision panel | Synthetic overhead RGB, detection boxes, zones and inspection output | Heuristic inference, known renderer ROI, partial uncertainty handling and stale image/inspection relationships need labels/tests. |
+ | Hardware/mechanics panel | Numerical position, force, yaw, rail, battery, current, flow and fault values | Some are exact truth or fabricated nominal fields rather than legitimate observations. Display source, validity and age. |
+-| Events/faults | Fault labels and injection controls | The daemon does not consume a proper event timeline. Final labels can hide energized outputs and frozen settling. |
++| Events/faults | Fault injection, requested/confirmed stop and synthetic settling indicators | P0-A keeps the world advancing and checks wire output evidence. Proper event timeline and general freshness remain open; no new browser visual acceptance was performed. |
+ | Fleet/history | One live primary, literal companions and in-process job history | Static companions must be labeled or replaced; durable storage and real concurrent ingestion are not demonstrated. |
+ | Headless runner | Repeatable scenario execution and generated reports | Current evaluators omit key safety/latency/class-specific effectiveness criteria and write artifacts into fixed locations. |
+ 
+@@ -289,16 +291,22 @@
+ - **Concurrency risk:** other work may change this shared workspace. Inspect current hashes/differences before each slice; do not overwrite unrelated edits.
+ - **Compatibility risk:** telemetry names, stop-state labels and runtime destinations will change. Update paired consumers/tests in the same approved slice; preserve the locked wire authority and clearly version simulation-only records.
+ 
+-## 7. Bounded first execution slice and handoff
+-
+-**Recommended first code milestone: P0-A — Stop authority and continued settling. Status: Not started.**
+-
+-Include only cause-specific fault/stop outputs, independent continued plant evolution after terminal jobs, requested-versus-confirmed stop reporting, acceleration integration and focused independent trace tests. The tests must include active traverse plus leak, jam, lease loss, STOP/DISARM, normal completion and disconnected serial, then observe post-terminal outputs/rails/motion.
+-
+-Do not combine the slice with CAD/native-engine repair, sensor procurement, broad perception/fluid calibration, broker installation or fleet work. P0-A cannot claim completion of all P0 timing/reset/observability requirements. Any minimal shared-interface prerequisite must be documented and kept within the slice; a larger dependency requires a revised reviewable boundary.
+-
+-Suggested later execution request:
+-
+-> Implement only P0-A from the approved technical remediation plan. Preserve locked EC01 and all original audit evidence. Add regressions that reject the known unsafe outcomes, implement the bounded correction, capture continued output and settling traces, update both plan documents with status/evidence, then stop for review. Leave every later milestone Not started. Do not connect to physical hardware.
+-
+-Before handing off these documents, check 34 unique matrix IDs, matching companion coverage, explicit baseline contradictions, consistent chosen alternatives, all milestones Not started, valid evidence/source links and no claim that planning fixed the simulator.
++## 7. P0-A implementation record and review handoff
++
++**P0-A — Stop authority and continued settling: Implemented; awaiting review.** See the [technical result](../../reports/remediation/P0-A/2026-11-17-run1/TECHNICAL_REPORT.md) and [plain-English explanation](../../reports/remediation/P0-A/2026-11-17-run1/PLAIN_ENGLISH_REPORT.md).
++
++Cause-specific inhibition, controlled DISARM/lease stopping, integrated bounded acceleration and continued post-terminal evolution are implemented. The daemon distinguishes request acceptance, fresh serial output confirmation and simulated physical settling. Lost or partial delivery remains pending; it retries DISARM without renewing work permission. Repeated STOP cannot downgrade DISARM/fault. The headless runner observes at least two seconds after the applied terminal state. Minimum shared-interface additions are integer STATUS page-2 fields `en` (stepper enabled) and `rc` (requested roller RPM); framing, opcodes and locked files are unchanged. Full message/schema and sensor-only control repairs remain later.
++
++| P0-A acceptance item | Current evidence/status |
++|---|---|
++| Regressions reject original unsafe behavior | Initial 12 methods produced 15 assertion failures including subtests; retained before logs/traces and checkpoint. |
++| Focused regression and independent trace acceptance | 20 focused methods and 24 raw stop traces pass, including both directions, leak/jam/lease, hard chain/overtravel, STOP ordering, loss/reconnect, stale/foreign/mixed observations and ten unsafe mutations. |
++| Continued normal completion and broader compatibility | 25 methods pass in the isolated complete suite, including the original 21-scenario loop. Existing broad evaluator weaknesses remain open. |
++| Numerical model cross-check | Controlled DISARM travel 3.130 mm in either direction versus nominal continuous 3.125 mm; retained 20 ms ramp explains the small difference. Rail falls below 1 V in 460 ms after inhibition in this configured model. |
++| Preservation | 393 protected files unchanged; 100/100 baseline manifest hashes match. Before checkpoint, raw traces, source hashes and review diff retained separately. |
++| Physical stopping, electrical and fluid performance | Needs evidence. Ideal relay, exponential rails and coast assumptions were not physically validated. No hardware was connected or actuated. |
++| Exact timing, watchdog/reset and observation authority | Not implemented by P0-A; P0-B/P0-C remain Not started. Current direct plant reads and shared Python execution remain limitations. |
++
++The known stationary-cleaning, wet/profile and low-battery defects also remain open. Soil can still change during post-stop observation because H05 is not repaired here. CAD/native-engine repair, sensing selection/calibration, broker installation and fleet work were excluded. Model consistency does not release any EC01 physical hold.
++
++Stop here for review. P0-B is the next planned milestone only after a separate execution decision. The handoff checks retain 34 unique matrix IDs, matching companion coverage, consistent milestone statuses, valid links and unchanged protected evidence; no later work is marked complete.
+--- before/simulation/sim/physics_3d.py
++++ after/simulation/sim/physics_3d.py
+@@ -115,6 +115,8 @@
+         cfg = self.cfg
+         pitch_r_mm = cfg.lead_mm_rev / (2.0 * math.pi)
+         pitch_r_m = pitch_r_mm * 0.001
++        v_before = self.v_mm_s
++        dx_mm = 0.0
+ 
+         # Evaluate time-triggered roller jam
+         if self.faults.roller_jam_at_s is not None and self.sim_time_s >= self.faults.roller_jam_at_s:
+@@ -200,10 +202,15 @@
+             self.drag_force_N = base_drag if abs(self.v_mm_s) > 0 else 0.0
+             self.stepper_torque_Nm = 0.0
+             self.stepper_stalled = False
++            if v_before != 0.0:
++                coast_a = base_drag / max(cfg.moving_mass_limit_kg, 0.5) * 1000.0
++                coast_s = min(dt_s, abs(v_before) / coast_a) if coast_a > 0 else dt_s
++                dx_mm = v_before * coast_s - math.copysign(0.5 * coast_a * coast_s ** 2, v_before)
+         else:
+             desired_a = (cmd_v_mm_s - self.v_mm_s) / max(dt_s, 1e-3)
+-            # Clamp commanded acceleration to realistic motor capability
+-            max_a = cfg.acceleration_mm_s2 * 2.5
++            # Integrate the configured bound, including signed reversals. This
++            # remains an assumed drive model, not a measured pull-out curve.
++            max_a = cfg.acceleration_mm_s2
+             desired_a = max(-max_a, min(max_a, desired_a))
+             inertial_N = cfg.moving_mass_limit_kg * abs(desired_a) * 0.001
+             total_pull_N = base_drag + inertial_N
+@@ -218,8 +225,13 @@
+                 self.stepper_torque_Nm = max_pullout_torque_Nm
+             else:
+                 self.stepper_stalled = False
+-                self.a_mm_s2 = desired_a
+-                self.v_mm_s = cmd_v_mm_s
++                self.v_mm_s = v_before + desired_a * dt_s
++                ramp_s = min(dt_s, abs((cmd_v_mm_s - v_before) / desired_a)) if desired_a else 0.0
++                if ramp_s < dt_s:
++                    self.v_mm_s = cmd_v_mm_s
++                dx_mm = (v_before * ramp_s + 0.5 * desired_a * ramp_s ** 2
++                         + self.v_mm_s * (dt_s - ramp_s))
++                self.a_mm_s2 = (self.v_mm_s - v_before) / dt_s
+                 self.drag_force_N = total_pull_N
+                 self.stepper_torque_Nm = req_torque_Nm
+ 
+@@ -228,7 +240,7 @@
+             self.step_count_commanded += int(round((cmd_v_mm_s * dt_s) / microstep_mm))
+ 
+         # 4. Integrate position and physical end barriers (padded stops at logical -50 and +1250 mm)
+-        self.x_mm += self.v_mm_s * dt_s
++        self.x_mm += dx_mm
+         if self.x_mm <= -50.0:
+             self.x_mm = -50.0
+             self.v_mm_s = 0.0
+--- before/simulation/sim/pico_sil.py
++++ after/simulation/sim/pico_sil.py
+@@ -108,6 +108,7 @@
+         self.stall_accum_ms: float = 0.0
+         self.roller_jam_accum_ms: float = 0.0
+         self.reset_pending_deadline_ms: int = 0
++        self._stop_final_state: str | None = None
+ 
+         # STATUS page latch cache (expires after 100 ms)
+         self._sample_counter: int = 0
+@@ -152,18 +153,60 @@
+ 
+     def _raise_fault(self, code: str, hard_disarm: bool = True) -> None:
+         is_new = code not in self.latched_faults
+-        self.latched_faults[code] = FaultRecord(code=code, acknowledged=False)
+-        self.cmd_v_mm_s = 0.0
++        if is_new:
++            self.latched_faults[code] = FaultRecord(code=code, acknowledged=False)
++        self.reference_valid = False
++        if is_new:
++            self.last_fault_time_ms = self.uptime_ms
++        if hard_disarm:
++            self.cmd_v_mm_s = 0.0
++            self.stepper_enabled = False
++            self.arm_cmd = False
++            self._stop_final_state = None
++            self.state = "FAULT"
++        else:
++            self._begin_stop("FAULT")
+         self.cmd_roller_rpm = 0
+         self.cmd_wet_mask = 0
++        self._apply_stop_outputs()
++        if is_new:
++            self._emit_event("FAULT", {"code": code})
++
++    def _apply_stop_outputs(self) -> None:
++        self.hw.apply_output_permissions(self.phys, self.arm_cmd, self.cmd_wet_mask)
++        self._latched_sample = None  # Do not confirm a stop using a pre-stop latch.
++
++    def _begin_stop(self, final_state: str) -> None:
++        """Zero fluid/roller now, retain drive power only for a controlled stop."""
++        self.cmd_wet_mask = 0
++        self.cmd_roller_rpm = 0
++        self.wet_deadline_ms = self.roller_deadline_ms = 0
++        if final_state in ("DISARMED", "FAULT"):
++            self.reference_valid = False
++        # A subsequent STOP cannot downgrade a fault or a requested DISARM.
++        if self.state == "FAULT" or self._stop_final_state == "FAULT":
++            final_state = "FAULT"
++        elif self._stop_final_state == "DISARMED":
++            final_state = "DISARMED"
++        self._stop_final_state = final_state
++        self.state = "STOPPING"
++        self._apply_stop_outputs()
++        if not self.arm_cmd or not self.stepper_enabled:
++            self._finish_stop()
++
++    def _finish_stop(self) -> None:
++        final_state = self._stop_final_state
++        if final_state is None:
++            return
++        self.cmd_v_mm_s = 0.0
+         self.stepper_enabled = False
+-        if hard_disarm:
++        if final_state in ("DISARMED", "FAULT"):
+             self.arm_cmd = False
+-            self.reference_valid = False
+-        self.state = "FAULT"
+-        if is_new:
+-            self.last_fault_time_ms = self.uptime_ms
+-            self._emit_event("FAULT", {"code": code})
++        self.state = final_state
++        self._stop_final_state = None
++        self._apply_stop_outputs()
++        # This event confirms applied command outputs, never physical rest.
++        self._emit_event("OUTPUTS_OFF", {"ref": int(self.reference_valid)})
+ 
+     def _make_ack(self, opcode: int, seq: int, extra: dict[str, Any] | None = None) -> bytes:
+         payload: dict[str, Any] = {
+@@ -224,6 +267,8 @@
+             "wd": 1 if hw_snap["wd_health"] else 0,
+             "rpm": int(round(phys_snap["roller_rpm"])),
+             "wm": self.cmd_wet_mask,
++            "en": int(self.stepper_enabled),
++            "rc": self.cmd_roller_rpm,
+             "ra": int(hw_snap["rail12act_mV"]),
+             "ri": int(hw_snap["roller_current_mA"]),
+             "bv": int(hw_snap["battery_terminal_mV"]),
+@@ -325,7 +370,7 @@
+             elif page == 1:
+                 p_data = {"ok": 1, "pg": 1, "id": snap["id"], "up": snap["up"], "hl": snap["hl"], "hr": snap["hr"], "ch": snap["ch"], "k1": snap["k1"], "wd": snap["wd"]}
+             elif page == 2:
+-                p_data = {"ok": 1, "pg": 2, "id": snap["id"], "up": snap["up"], "rpm": snap["rpm"], "wm": snap["wm"], "ra": snap["ra"], "ri": snap["ri"]}
++                p_data = {"ok": 1, "pg": 2, "id": snap["id"], "up": snap["up"], "rpm": snap["rpm"], "wm": snap["wm"], "en": snap["en"], "rc": snap["rc"], "ra": snap["ra"], "ri": snap["ri"]}
+             else:
+                 p_data = {"ok": 1, "pg": 3, "id": snap["id"], "up": snap["up"], "bv": snap["bv"], "bp": snap["bp"], "r5": snap["r5"], "bi": snap["bi"], "wk": snap["wk"], "lk": snap["lk"]}
+             frame = wire_protocol.encode(
+@@ -356,25 +401,13 @@
+             return self._make_ack(op, seq, {"ack_f": fid})
+ 
+         if op == OP_DISARM:
+-            self.cmd_v_mm_s = 0.0
+-            self.cmd_roller_rpm = 0
+-            self.cmd_wet_mask = 0
+-            self.stepper_enabled = False
+-            self.arm_cmd = False
+-            self.reference_valid = False
+-            self.state = "DISARMED"
++            self._begin_stop("DISARMED")
+             return self._make_ack(op, seq)
+ 
+         if op == OP_STOP:
+-            self.cmd_wet_mask = 0
+-            self.cmd_roller_rpm = 0
+-            self.target_x_mm = self.phys.x_mm
+-            if self.state in ("MOVING", "HOMING"):
+-                self.state = "STOPPING"
+-            elif self.state not in ("DISARMED", "FAULT"):
+-                self.cmd_v_mm_s = 0.0
+-                self.stepper_enabled = False
+-            self._emit_event("OUTPUTS_OFF")
++            final = self.state if self.state in ("DISARMED", "FAULT") else (
++                "READY_HOMED" if self.reference_valid else "READY_UNHOMED")
++            self._begin_stop(final)
+             return self._make_ack(op, seq)
+ 
+         if op == OP_ARM_PREPARE:
+@@ -485,6 +518,9 @@
+             self.hw.pulse_wdi(False)
+ 
+         # Advance physical & electrical/fluid hardware plant
++        self.hw.apply_output_permissions(self.phys, self.arm_cmd, self.cmd_wet_mask)
++        if self.state == "STOPPING":
++            self._step_stopping(dt_s)
+         self.phys.step(
+             cmd_v_mm_s=self.cmd_v_mm_s,
+             cmd_roller_rpm=float(self.cmd_roller_rpm),
+@@ -523,6 +559,8 @@
+             self.cmd_wet_mask = 0
+             self.reference_valid = False
+             self.state = "DISARMED"
++            self._stop_final_state = None
++            self._apply_stop_outputs()
+             self.latched_faults["WATCHDOG_RESET"] = FaultRecord("WATCHDOG_RESET")
+             self.last_fault_time_ms = self.uptime_ms
+             self.hw.pico_reset_triggered = False
+@@ -543,7 +581,7 @@
+         if self.hw.leak_adc_raw > 1000:
+             if self.cmd_wet_mask > 0 or self.arm_cmd:
+                 self.cmd_wet_mask = 0
+-                self._raise_fault("LEAK", hard_disarm=False)
++                self._raise_fault("LEAK")
+                 return
+ 
+         # Low-water check while pumping
+@@ -558,16 +596,10 @@
+             self.cmd_wet_mask = 0
+ 
+         # Active motion/actuator command lease expiration check
+-        active_outputs = (
+-            self.state in ("HOMING", "MOVING")
+-            or self.cmd_roller_rpm > 0
+-            or self.cmd_wet_mask > 0
+-        )
++        # Retain the ready lease after STOP as well: loss of a following DISARM
++        # must not leave K1 permitted indefinitely. Exact expiry timing is P0-B.
++        active_outputs = self.arm_cmd and self.lease_deadline_ms > 0 and self._stop_final_state is None
+         if active_outputs and self.uptime_ms > self.lease_deadline_ms:
+-            self.cmd_wet_mask = 0
+-            self.cmd_roller_rpm = 0
+-            self.cmd_v_mm_s = 0.0
+-            self.stepper_enabled = False
+             self._raise_fault("LEASE", hard_disarm=False)
+             return
+ 
+@@ -597,7 +629,7 @@
+         if self.cmd_roller_rpm > 0 and self.hw.roller_current_mA > 850:
+             self.roller_jam_accum_ms += dt_ms
+             if self.roller_jam_accum_ms >= 60.0:
+-                self._raise_fault("ROLLER_JAM", hard_disarm=False)
++                self._raise_fault("ROLLER_JAM")
+                 return
+         else:
+             self.roller_jam_accum_ms = 0.0
+@@ -608,7 +640,8 @@
+         elif self.state == "MOVING":
+             self._step_move_abs(dt_s)
+         elif self.state == "STOPPING":
+-            self._step_stopping(dt_s)
++            if abs(self.cmd_v_mm_s) < 1e-9 and abs(self.phys.v_mm_s) < 1e-9:
++                self._finish_stop()
+ 
+     def _step_homing(self, dt_s: float) -> None:
+         if (self.uptime_ms - self._home_start_ms) > 270_000:
+@@ -673,7 +706,5 @@
+         dv = self.cfg.acceleration_mm_s2 * dt_s
+         if abs(self.cmd_v_mm_s) <= dv:
+             self.cmd_v_mm_s = 0.0
+-            self.stepper_enabled = False
+-            self.state = "READY_HOMED" if self.reference_valid else "READY_UNHOMED"
+         else:
+             self.cmd_v_mm_s -= math.copysign(dv, self.cmd_v_mm_s)
+--- before/simulation/sim/scenarios.py
++++ after/simulation/sim/scenarios.py
+@@ -5,6 +5,7 @@
+ 
+ import math
+ import time
++import tempfile
+ from dataclasses import dataclass, field
+ from pathlib import Path
+ from typing import Any, Callable
+@@ -165,8 +166,9 @@
+     """Execute a scenario deterministically at 50 Hz (dt=0.02s) in headless mode."""
+     t_wall0 = time.perf_counter()
+     delivered_msgs: list[dict[str, Any]] = []
+-    cache_file = Path(__file__).resolve().parents[1] / "reports" / f"tmp_cache_{spec.scenario_id}.jsonl"
+-    cache_file.parent.mkdir(parents=True, exist_ok=True)
++    # Headless runs must not overwrite original evidence or another run's cache.
++    cache_tmp = tempfile.TemporaryDirectory(prefix="solarsweeper-scenario-")
++    cache_file = Path(cache_tmp.name) / f"tmp_cache_{spec.scenario_id}.jsonl"
+     if cache_file.exists():
+         cache_file.unlink()
+ 
+@@ -190,7 +192,10 @@
+     outage_started = False
+     outage_ended = False
+ 
+-    max_steps = int(spec.max_sim_s / dt_s)
++    terminal_at_s: float | None = None
++    quiet_since_s: float | None = None
++    terminal_settled = False
++    max_steps = int((spec.max_sim_s + 10.0) / dt_s)
+     for _ in range(max_steps):
+         sim_s += dt_s
+ 
+@@ -214,18 +219,42 @@
+         pico.step(dt_s)
+         daemon.step()
+ 
+-        # Early exit when job reaches terminal state after any timed faults have fired
++        # A job label must not terminate the physical settling observation.
+         if daemon.fsm_state in ("COMPLETED", "ERROR", "EMERGENCY_STOP"):
++            if terminal_at_s is None:
++                terminal_at_s = sim_s
++            quiet = (not pico.arm_cmd and not hw.k1_energized and not pico.stepper_enabled
++                     and pico.cmd_wet_mask == 0 and pico.cmd_roller_rpm == 0
++                     and abs(phys.v_mm_s) <= 0.1 and abs(phys.roller_rpm) <= 0.2
++                     and all(f == 0 for f in hw.pump_flows_mL_s))
++            if not quiet:
++                quiet_since_s = None
++            elif quiet_since_s is None:
++                quiet_since_s = sim_s
++            terminal_settled = (quiet_since_s is not None and sim_s - quiet_since_s >= 0.1 - 1e-9
++                                and hw.rail12act_mV < 1000)
+             # Wait if outage still needs to recover for SCN-F01
+             if spec.network_outage_at_s is not None and not outage_ended and sim_s < (spec.network_outage_at_s + spec.network_outage_duration_s + 0.5):
+                 continue
++            if sim_s - terminal_at_s >= 2.0 - 1e-9 and terminal_settled:
++                break
++            if sim_s - terminal_at_s >= 10.0 - 1e-9:
++                break
++        elif terminal_at_s is None and sim_s >= spec.max_sim_s - 1e-9:
+             break
+ 
+     if cache_file.exists():
+         cache_file.unlink()
+ 
+     # Optional multi-robot fleet stress check (SCN-F03)
+-    extra: dict[str, Any] = {"mqtt_delivered_count": len(delivered_msgs)}
++    extra: dict[str, Any] = {
++        "mqtt_delivered_count": len(delivered_msgs),
++        "terminal_at_s": terminal_at_s,
++        "post_terminal_s": round(sim_s - terminal_at_s, 3) if terminal_at_s is not None else 0.0,
++        "terminal_settled": terminal_settled,
++        "settling_source": "simulated_plant_truth",
++        "stop_status": daemon.stop_status(),
++    }
+     if spec.fleet_stress_nodes > 1:
+         fleet_msgs = 0
+         fleet_t0 = time.perf_counter()
+@@ -286,6 +315,10 @@
+         ok, reasons = (res.daemon_metrics["schema_validation_errors"] == 0, [])
+     res.passed = ok
+     res.reasons = reasons
++    if terminal_at_s is not None and not terminal_settled:
++        res.passed = False
++        res.reasons.append("P0-A: terminal outputs/rails/motion did not settle within observation limit")
++    cache_tmp.cleanup()
+     return res
+ 
+ 
+--- before/simulation/sim/sensors_actuators.py
++++ after/simulation/sim/sensors_actuators.py
+@@ -97,6 +97,21 @@
+             self.wd_timer_ms = 0.0
+         self.wd_last_wdi_state = wdi_level
+ 
++    def apply_output_permissions(self, phys: GantryPhysics3D, arm_cmd: bool, wet_mask: int) -> None:
++        """Apply ideal relay/gate permissions without advancing time or dosing.
++
++        P0-A retains the existing instantaneous relay model. Rail capacitance
++        and mechanical coast continue evolving in step(); neither is zeroed here.
++        """
++        self.chain_ok = (not self.faults.estop_pressed and not self.faults.hard_chain_open
++                         and not phys.hard_limit_tripped and self.wd_health)
++        self.arm_requested = arm_cmd
++        self.k1_energized = bool(arm_cmd and self.chain_ok)
++        for z in range(3):
++            if (not self.k1_energized or not self.water_ok or self.faults.leak_detected
++                    or not (wet_mask & (1 << z))):
++                self.pump_flows_mL_s[z] = 0.0
++
+     def step(
+         self,
+         phys: GantryPhysics3D,
+@@ -126,15 +141,7 @@
+             self.pico_reset_triggered = True
+ 
+         # Hard safety chain (NC mushroom E-stop + 4 NC hard overtravel switches + WD)
+-        self.chain_ok = (
+-            not self.faults.estop_pressed
+-            and not self.faults.hard_chain_open
+-            and not phys.hard_limit_tripped
+-            and self.wd_health
+-        )
+-
+-        self.arm_requested = arm_cmd
+-        self.k1_energized = bool(arm_cmd and self.chain_ok)
++        self.apply_output_permissions(phys, arm_cmd, wet_mask)
+ 
+         # Actuator rail 12_ACT rises quickly when K1 closes, bleeds down via 1k bleeders (<1V in 1s) when open
+         if self.k1_energized:
+--- /dev/null
++++ after/simulation/tests/analyze_p0_a_evidence.py
+@@ -0,0 +1,99 @@
++"""Independent stdlib-only checks of retained P0-A raw traces and preservation."""
++from __future__ import annotations
++
++import argparse
++import hashlib
++import json
++from pathlib import Path
++
++
++def analyze(run: Path, root: Path):
++    traces = {}
++    for file in sorted((run / 'after_traces').glob('*.json')):
++        traces.update(json.loads(file.read_text('utf-8')))
++    results = {}
++    # STOP with a renewed ready lease deliberately retains ARM; it is tested
++    # separately from DISARM, fault inhibition and physical settling.
++    for name, rows in traces.items():
++        if not isinstance(rows, list) or not rows or 't_ms' not in rows[0] or name == 'stop':
++            continue
++        def inhibited(r):
++            return (not r['arm'] and not r['k1'] and not r['stepper_enabled']
++                    and r['cmd_rpm'] == 0 and r['wet_mask'] == 0 and all(f == 0 for f in r['flows']))
++        off = next((r for r in rows if inhibited(r)), None)
++        fault = next((r for r in rows if r['faults']), None)
++        low_rail = next((r for r in rows if off and r['t_ms'] >= off['t_ms'] and r['rail_mV'] < 1000), None)
++        after_off = [r for r in rows if off and r['t_ms'] >= off['t_ms']]
++        final = rows[-1]
++        terminal = next((r for r in rows if r['state'] in ('FAULT', 'DISARMED')), None)
++        tail = rows[-6:]
++        checks = {
++            'at_least_2_seconds_observed': final['t_ms']-rows[0]['t_ms'] >= 2000,
++            'at_least_2_seconds_after_applied_terminal': bool(terminal and final['t_ms']-terminal['t_ms'] >= 2000),
++            'final_outputs_inhibited': inhibited(final),
++            'no_reactivation_after_inhibit': bool(after_off) and all(inhibited(r) for r in after_off),
++            'reference_invalid': not final['reference'],
++            'quiet_for_at_least_100ms': (tail[-1]['t_ms']-tail[0]['t_ms'] >= 100
++                and all(abs(r['v_mm_s']) <= 0.1 and abs(r['roller_rpm']) <= 0.2
++                        and all(f == 0 for f in r['flows']) for r in tail)),
++            'rail_below_1V_within_1s_of_inhibit': bool(off and low_rail and low_rail['t_ms']-off['t_ms'] <= 1000),
++            'rail_monotonic_after_inhibit': bool(after_off) and all(b['rail_mV'] <= a['rail_mV'] for a,b in zip(after_off,after_off[1:])),
++        }
++        results[name] = dict(checks=checks, passed=all(checks.values()), samples=len(rows),
++                            observation_ms=final['t_ms']-rows[0]['t_ms'],
++                            first_fault_ms=fault['t_ms'] if fault else None,
++                            outputs_inhibited_ms=off['t_ms'] if off else None,
++                            rail_decay_to_1V_ms=low_rail['t_ms']-off['t_ms'] if off and low_rail else None,
++                            final_v_mm_s=final['v_mm_s'], final_roller_rpm=final['roller_rpm'],
++                            final_rail_mV=final['rail_mV'])
++        if name.startswith('disarm_'):
++            direction = 1 if name == 'disarm_1' else -1
++            results[name]['stopping_distance_mm'] = direction*(final['x_mm']-rows[0]['x_mm'])
++    acceleration = traces['acceleration']
++    limits = {'maximum_measured_powered_acceleration_mm_s2': max(abs(r['measured_a']) for r in acceleration),
++              'reported_derivative_max_error': max(abs(r['measured_a']-r['a_mm_s2']) for r in acceleration)}
++    before = json.loads((run/'preservation_before.json').read_text('utf-8'))
++    modified_protected=[]; missing_protected=[]
++    for rel, digest in before['protected_files'].items():
++        p=root/rel
++        if not p.is_file(): missing_protected.append(rel)
++        elif hashlib.sha256(p.read_bytes()).hexdigest()!=digest: modified_protected.append(rel)
++    base=root/'design-baseline/hardware-v1'
++    manifest=json.loads((base/'verification/package-sha256.json').read_text('utf-8'))
++    mismatches=[rel for rel,digest in manifest.items() if not (base/rel).is_file()
++                or hashlib.sha256((base/rel).read_bytes()).hexdigest()!=digest]
++    changed_simulation=[rel for rel,digest in before['simulation_files'].items()
++                        if not (root/rel).is_file() or hashlib.sha256((root/rel).read_bytes()).hexdigest()!=digest]
++    source_hashes={p.relative_to(root).as_posix():hashlib.sha256(p.read_bytes()).hexdigest()
++                   for p in (root/'simulation').rglob('*') if p.is_file() and p.suffix in ('.py','.js','.html','.md')
++                   and 'reports' not in p.relative_to(root/'simulation').parts and '__pycache__' not in p.parts}
++    summary={'source':'independent raw JSON trace analysis; no production settling predicate reused',
++             'trace_checks':results,'healthy_motion_checks':limits,
++             'preservation':{'protected_files_checked':len(before['protected_files']),
++                             'modified_protected_files':modified_protected,'missing_protected_files':missing_protected,
++                             'baseline_manifest_entries':len(manifest),'baseline_manifest_mismatches':mismatches,
++                             'changed_existing_simulation_files':changed_simulation},
++             'physical_hardware_validated':False,
++             'all_trace_checks_passed':bool(results) and all(r['passed'] for r in results.values())}
++    (run/'trace_verification.json').write_text(json.dumps(summary,indent=2),'utf-8')
++    (run/'verified_source_sha256.json').write_text(json.dumps(source_hashes,indent=2),'utf-8')
++    return summary
++
++
++def main():
++    parser=argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('run',type=Path)
++    args=parser.parse_args()
++    root=Path(__file__).resolve().parents[2]
++    run=args.run.resolve()
++    if not run.is_relative_to(root/'simulation/reports/remediation/P0-A'):
++        parser.error('Use an existing P0-A artifact directory')
++    result=analyze(run,root)
++    print(json.dumps(result,indent=2))
++    return int(not result['all_trace_checks_passed'] or bool(result['preservation']['modified_protected_files'])
++               or bool(result['preservation']['missing_protected_files'])
++               or bool(result['preservation']['baseline_manifest_mismatches']))
++
++
++if __name__=='__main__':
++    raise SystemExit(main())
+--- /dev/null
++++ after/simulation/tests/run_p0_a_verification.py
+@@ -0,0 +1,51 @@
++"""Run the broad suite in a disposable workspace, never regenerate original assets.
++
++Usage: python simulation/tests/run_p0_a_verification.py --artifacts-dir NEW_DIR
++"""
++from __future__ import annotations
++
++import argparse
++import json
++import os
++from pathlib import Path
++import shutil
++import subprocess
++import sys
++import tempfile
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--artifacts-dir', type=Path, required=True)
++    args = parser.parse_args()
++    root = Path(__file__).resolve().parents[2]
++    out = args.artifacts_dir.resolve()
++    if out.exists():
++        parser.error('Use a new artifact directory; existing evidence is never replaced.')
++    if not out.is_relative_to(root / 'simulation' / 'reports' / 'remediation'):
++        parser.error('Artifacts must be under simulation/reports/remediation.')
++    out.mkdir(parents=True)
++    env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1', PYTHONIOENCODING='utf-8')
++    env.pop('P0A_TRACE_DIR', None)
++    with tempfile.TemporaryDirectory(prefix='solarsweeper-p0a-verification-') as tmp:
++        checkout = Path(tmp)
++        shutil.copytree(root / 'simulation', checkout / 'simulation',
++                        ignore=shutil.ignore_patterns('reports', '__pycache__'))
++        shutil.copytree(root / 'design-baseline' / 'hardware-v1',
++                        checkout / 'design-baseline' / 'hardware-v1')
++        command = [sys.executable, '-m', 'unittest', 'discover', '-s', 'simulation/tests', '-v']
++        result = subprocess.run(command, cwd=checkout, env=env, capture_output=True,
++                                encoding='utf-8', errors='replace')
++        (out / 'full_suite.log').write_text(result.stdout + result.stderr, encoding='utf-8')
++        summary = {'command': command, 'python': sys.version, 'exit_code': result.returncode,
++                   'scope': 'Disposable copy: all tests, CAD export and report/cache mutations are isolated',
++                   'original_baseline_or_audit_writers_invoked': False,
++                   'temporary_workspace_retained': False}
++        (out / 'verification_summary.json').write_text(json.dumps(summary, indent=2), encoding='utf-8')
++    print(json.dumps(summary, indent=2))
++    print((out / 'full_suite.log').read_text(encoding='utf-8')[-10000:])
++    return result.returncode
++
++
++if __name__ == '__main__':
++    raise SystemExit(main())
+--- before/simulation/tests/test_full_pipeline.py
++++ after/simulation/tests/test_full_pipeline.py
+@@ -318,10 +318,28 @@
+             latest_rec = telem_json["records"][-1]
+             self.assertEqual(validate_telemetry_record(latest_rec), [])
+ 
+-            # Trigger remote E-Stop and confirm terminal EMERGENCY_STOP state
+-            self.assertTrue(http_post("/api/control/estop", {})["ok"])
+-            state_after_estop = json.loads(http_get("/api/state").decode("utf-8"))
++            # A request/ACK is not a confirmed stop; wait for wire observations.
++            stop_reply = http_post("/api/control/estop", {})
++            self.assertTrue(stop_reply["ok"])
++            self.assertTrue(stop_reply["accepted"])
++            self.assertIn(stop_reply["state"], ("EMERGENCY_STOP_PENDING", "EMERGENCY_STOP"))
++            if not stop_reply["stop_status"]["outputs_confirmed"]:
++                self.assertEqual(stop_reply["state"], "EMERGENCY_STOP_PENDING")
++            deadline = time.monotonic() + 3.0
++            while time.monotonic() < deadline:
++                state_after_estop = json.loads(http_get("/api/state").decode("utf-8"))
++                if (state_after_estop["stop_status"]["outputs_confirmed"]
++                        and state_after_estop["settling"]["physical_settled"]
++                        and state_after_estop["hardware"]["rail12act_mV"] < 1000):
++                    break
++                time.sleep(0.02)
+             self.assertEqual(state_after_estop["fsm_state"], "EMERGENCY_STOP")
++            self.assertTrue(state_after_estop["stop_status"]["outputs_confirmed"])
++            self.assertFalse(state_after_estop["hardware"]["k1_energized"])
++            self.assertLess(state_after_estop["hardware"]["rail12act_mV"], 1000)
++            self.assertLessEqual(abs(state_after_estop["physics"]["v_mm_s"]), 0.1)
++            self.assertLessEqual(abs(state_after_estop["physics"]["roller_rpm"]), 0.2)
++            self.assertTrue(state_after_estop["settling"]["physical_settled"])
+         finally:
+             orch.stop_background_loop()
+             server.server_close()
+--- /dev/null
++++ after/simulation/tests/test_remediation_p0_a.py
+@@ -0,0 +1,436 @@
++"""Independent P0-A output/motion regressions; no CAD or baseline writers.
++
++Set P0A_TRACE_DIR to a NEW evidence directory to retain raw JSON traces.
++Fixture setup uses the virtual wire and operator reset; no physical I/O exists here.
++"""
++from __future__ import annotations
++
++import json
++import os
++from pathlib import Path
++import sys
++import unittest
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT))
++from simulation.cloud.broker_backend import DigitalTwinOrchestrator
++from simulation.sim.config import load_baseline_config
++from simulation.sim.physics_3d import GantryPhysics3D
++from simulation.sim.pico_sil import (
++    KIND_ACK, OP_DISARM, OP_FAULT_ACK, OP_KEEPALIVE, OP_MOVE_ABS,
++    OP_ROLLER, OP_STOP, OP_WET_ZONES,
++)
++from simulation.sim.scenarios import ScenarioSpec, build_simulation_stack
++import protocol
++
++DT = 0.02
++
++
++def observation(p, hw, phys):
++    """Unrounded independent plant truth; never used to control the fixture."""
++    return dict(t_ms=p.uptime_ms, state=p.state, faults=sorted(p.latched_faults),
++                arm=p.arm_cmd, stepper_enabled=p.stepper_enabled,
++                cmd_v=p.cmd_v_mm_s, cmd_rpm=p.cmd_roller_rpm, wet_mask=p.cmd_wet_mask,
++                reference=p.reference_valid, k1=hw.k1_energized,
++                rail_mV=hw.rail12act_mV, flows=list(hw.pump_flows_mL_s),
++                x_mm=phys.x_mm, v_mm_s=phys.v_mm_s, a_mm_s2=phys.a_mm_s2,
++                roller_rpm=phys.roller_rpm, reservoir_mL=hw.reservoir_mL)
++
++
++class TestP0A(unittest.TestCase):
++    def setUp(self):
++        self.cfg = load_baseline_config()
++        self.traces = {}
++
++    def tearDown(self):
++        dest = os.environ.get('P0A_TRACE_DIR')
++        if dest:
++            directory = Path(dest)
++            directory.mkdir(parents=True, exist_ok=True)
++            (directory / (self._testMethodName + '.json')).write_text(
++                json.dumps(self.traces, indent=2), encoding='utf-8')
++
++    def send(self, d, op, payload=None, lease=180):
++        reply = d._send_cmd(op, payload or {}, lease_ms=lease)
++        self.assertIsNotNone(reply)
++        self.assertEqual(reply['kind'], KIND_ACK, reply)
++        return reply
++
++    def moving(self, orch=None, *, direction=1):
++        if orch is None:
++            _, env, phys, hw, p, d = build_simulation_stack(
++                ScenarioSpec('P0A-FIXTURE', 'A', 'P0-A fixture', 'wire/homing fixture'), self.cfg)
++        else:
++            env, phys, hw, p, d = orch.env, orch.phys, orch.hw, orch.pico, orch.daemon
++        hw.faults.sensor_noise_enabled = False
++        self.assertTrue(d.start_job())
++        for i in range(1000):
++            if i % 3 == 0:
++                self.send(d, OP_KEEPALIVE)
++            p.step(DT)
++            if p.state == 'READY_HOMED':
++                break
++        self.assertEqual(p.state, 'READY_HOMED')
++        # A negative-direction stop fixture is explicitly placed away from home.
++        # This fixture placement is evaluator setup, not controller feedback.
++        if direction < 0:
++            phys.x_mm = phys.left_x_mm = phys.right_x_mm = 500.0
++        self.send(d, OP_WET_ZONES, {'mask': 7, 'ms': 5000, 'cal': 'synthetic-fixture'})
++        self.send(d, OP_ROLLER, {'rpm': 25, 'max_ms': 10000})
++        self.send(d, OP_MOVE_ABS, {'x_um': 1100000 if direction > 0 else 0,
++                                 'v_um_s': 25000, 'a_um_s2': 100000})
++        for i in range(30):
++            if i % 3 == 0:
++                self.send(d, OP_KEEPALIVE)
++            p.step(DT)
++        self.assertAlmostEqual(phys.v_mm_s, direction * 25)
++        self.assertTrue(hw.k1_energized)
++        self.assertGreater(phys.roller_rpm, 1)
++        self.assertTrue(all(f > 0 for f in hw.pump_flows_mL_s))
++        return env, phys, hw, p, d
++
++    def record(self, name, p, hw, phys, steps=130, daemon=None):
++        rows = self.traces.setdefault(name, [])
++        rows.append(observation(p, hw, phys))
++        for _ in range(steps):
++            p.step(DT)
++            if daemon:
++                daemon.step()
++            row = observation(p, hw, phys)
++            if daemon:
++                row['host_state'] = daemon.fsm_state
++                row['stop_confirmation'] = getattr(daemon, 'stop_confirmation', 'MISSING')
++            rows.append(row)
++        return rows
++
++    def assert_inhibited_and_settled(self, rows):
++        final = rows[-1]
++        self.assertFalse(final['arm'])
++        self.assertFalse(final['k1'])
++        self.assertFalse(final['stepper_enabled'])
++        self.assertEqual(final['wet_mask'], 0)
++        self.assertEqual(final['cmd_rpm'], 0)
++        self.assertTrue(all(f == 0 for f in final['flows']))
++        self.assertFalse(final['reference'])
++        self.assertLess(final['rail_mV'], 1000)
++        terminal = next(row for row in rows if row['state'] in ('FAULT', 'DISARMED'))
++        self.assertGreaterEqual(final['t_ms'] - terminal['t_ms'], 2000,
++                                'Observe at least two seconds after the applied terminal state')
++        for row in rows[-6:]:
++            self.assertLessEqual(abs(row['v_mm_s']), 0.1)
++            self.assertLessEqual(abs(row['roller_rpm']), 0.2)
++        first_open = next(row for row in rows if not row['k1'])
++        rail_deadline = next(row for row in rows if row['t_ms'] >= first_open['t_ms'] + 1000)
++        self.assertLess(rail_deadline['rail_mV'], 1000)
++        after_open = [row for row in rows if row['t_ms'] >= first_open['t_ms']]
++        self.assertTrue(all(not r['k1'] for r in after_open))
++        self.assertTrue(all(r['cmd_rpm'] == 0 and r['wet_mask'] == 0 for r in after_open))
++
++    def test_leak_cuts_permission_and_rails_keep_decaying(self):
++        _, phys, hw, p, d = self.moving()
++        hw.faults.leak_detected = True
++        p.step(DT)
++        rows = self.record('leak', p, hw, phys)
++        self.assertIn('LEAK', rows[0]['faults'])
++        self.assertFalse(rows[0]['k1'], 'Leak must drop K1 when detected, not just zero commands')
++        self.assertGreater(rows[0]['roller_rpm'], 0.2, 'Outputs off is not physical rest')
++        self.assert_inhibited_and_settled(rows)
++        self.send(d, OP_FAULT_ACK, {'fault_id': 'ALL'}, lease=0)
++        for _ in range(5): p.step(DT)
++        self.assertFalse(p.arm_cmd, 'Acknowledgement must not resume a faulted job')
++
++    def test_roller_jam_cuts_all_output_permission(self):
++        _, phys, hw, p, _ = self.moving()
++        hw_before = hw.sim_time_s
++        phys.faults.roller_jammed = True
++        rows = self.traces.setdefault('jam', [])
++        for _ in range(130):
++            p.step(DT)
++            rows.append(observation(p, hw, phys))
++        first = next(r for r in rows if 'ROLLER_JAM' in r['faults'])
++        self.assertLessEqual(first['t_ms'] - round(hw_before * 1000), 100)
++        self.assertFalse(first['k1'])
++        self.assert_inhibited_and_settled(rows)
++
++    def test_lease_stops_under_control_then_disarms(self):
++        _, phys, hw, p, _ = self.moving()
++        rows = self.record('lease', p, hw, phys)
++        fault = next(r for r in rows if 'LEASE' in r['faults'])
++        self.assertEqual(fault['cmd_rpm'], 0)
++        self.assertEqual(fault['wet_mask'], 0)
++        self.assertTrue(fault['arm'] and fault['stepper_enabled'], 'Healthy lease stop must decelerate before disabling')
++        self.assertFalse(fault['reference'])
++        self.assertAlmostEqual(rows[-1]['x_mm'] - fault['x_mm'], 3.125, delta=0.05)
++        self.assert_inhibited_and_settled(rows)
++
++    def test_disarm_is_controlled_in_both_directions(self):
++        for direction in (1, -1):
++            with self.subTest(direction=direction):
++                _, phys, hw, p, d = self.moving(direction=direction)
++                x0 = phys.x_mm
++                reply = self.send(d, OP_DISARM, lease=0)
++                rows = self.record('disarm_' + str(direction), p, hw, phys)
++                self.assertEqual(reply['payload']['st'], 'STOPPING')
++                self.assertTrue(rows[0]['arm'] and rows[0]['stepper_enabled'])
++                self.assertTrue(all(f == 0 for f in rows[0]['flows']), 'Pump gates must change at request handling')
++                self.assertEqual(rows[-1]['state'], 'DISARMED')
++                self.assertAlmostEqual(direction * (rows[-1]['x_mm'] - x0), 3.125, delta=0.05)
++                for a, b in zip(rows, rows[1:]):
++                    self.assertLessEqual(abs(b['v_mm_s']-a['v_mm_s']), self.cfg.acceleration_mm_s2 * DT + 1e-9)
++                    self.assertGreaterEqual(direction * b['v_mm_s'], -1e-9)
++                self.assert_inhibited_and_settled(rows)
++
++    def test_stop_event_waits_for_disable_and_does_not_claim_rest(self):
++        _, phys, hw, p, d = self.moving()
++        p.event_queue.clear()
++        self.send(d, OP_STOP, lease=0)
++        self.assertFalse(any(protocol.decode(f)['payload']['ev']=='OUTPUTS_OFF' for f in p.event_queue))
++        rows = self.traces.setdefault('stop', [])
++        for i in range(130):
++            self.send(d, OP_KEEPALIVE)
++            p.step(DT)
++            rows.append(observation(p, hw, phys))
++        self.assertTrue(any(protocol.decode(f)['payload']['ev']=='OUTPUTS_OFF' for f in p.event_queue))
++        self.assertFalse(p.stepper_enabled)
++        self.assertTrue(p.reference_valid)
++        self.assertTrue(p.arm_cmd, 'STOP alone may retain ready permission; DISARM is separate')
++        self.assertTrue(any(r['roller_rpm'] > 0.2 for r in rows))
++
++    def test_repeated_stop_cannot_downgrade_fault_or_disarm(self):
++        _, phys, hw, p, d = self.moving()
++        self.send(d, OP_DISARM, lease=0)
++        self.send(d, OP_STOP, lease=0)
++        rows = self.record('stop_after_disarm', p, hw, phys)
++        self.assertEqual(p.state, 'DISARMED')
++        self.assert_inhibited_and_settled(rows)
++        _, phys, hw, p, d = self.moving()
++        hw.faults.leak_detected = True
++        p.step(DT)
++        self.send(d, OP_STOP, lease=0)
++        self.send(d, OP_DISARM, lease=0)
++        rows = self.record('stop_after_fault', p, hw, phys)
++        self.assertEqual(p.state, 'FAULT')
++        self.assert_inhibited_and_settled(rows)
++
++    def test_hard_chain_overrides_controlled_stop(self):
++        for cause in ('estop_pressed', 'hard_chain_open'):
++            with self.subTest(cause=cause):
++                _, phys, hw, p, d = self.moving()
++                self.send(d, OP_DISARM, lease=0)
++                setattr(hw.faults, cause, True)
++                p.step(DT)
++                rows = self.record(cause, p, hw, phys)
++                self.assertFalse(rows[0]['k1'])
++                self.assertEqual(rows[0]['state'], 'FAULT')
++                self.assert_inhibited_and_settled(rows)
++
++    def test_stop_without_following_disarm_cannot_hold_k1_after_lease_loss(self):
++        _, phys, hw, p, d = self.moving()
++        self.send(d, OP_STOP, lease=0)
++        rows = self.record('stop_then_lost_disarm', p, hw, phys)
++        self.assertIn('LEASE', p.latched_faults)
++        self.assert_inhibited_and_settled(rows)
++
++    def test_hard_overtravel_cuts_power_without_controlled_wait(self):
++        _, phys, hw, p, _ = self.moving()
++        phys.x_mm = self.cfg.travel_mm + self.cfg.hard_limit_offset_mm
++        p.step(DT)
++        rows = self.record('hard_overtravel', p, hw, phys)
++        self.assertEqual(rows[0]['state'], 'FAULT')
++        self.assertFalse(rows[0]['k1'])
++        self.assert_inhibited_and_settled(rows)
++
++    def test_acceleration_and_reversal_integrate_the_reported_bound(self):
++        phys = GantryPhysics3D(self.cfg)
++        phys.reset(500)
++        rows = self.traces.setdefault('acceleration', [])
++        for target in [25.0] * 20 + [-25.0] * 35:
++            old_v = phys.v_mm_s
++            phys.step(target, 0, True, True, DT)
++            measured_a = (phys.v_mm_s-old_v)/DT
++            rows.append(dict(target=target, v_mm_s=phys.v_mm_s, a_mm_s2=phys.a_mm_s2, measured_a=measured_a))
++            self.assertLessEqual(abs(measured_a), self.cfg.acceleration_mm_s2+1e-9)
++            self.assertAlmostEqual(phys.a_mm_s2, measured_a)
++        self.assertAlmostEqual(phys.v_mm_s, -25)
++
++    def test_remote_stop_requires_wire_confirmation(self):
++        for disconnected in (False, True):
++            with self.subTest(disconnected=disconnected):
++                _, phys, hw, p, d = self.moving()
++                d.serial.disconnected = disconnected
++                d.trigger_remote_estop()
++                self.assertEqual(d.fsm_state, 'EMERGENCY_STOP_PENDING')
++                rows = self.record('remote_' + str(disconnected), p, hw, phys, daemon=d)
++                self.assert_inhibited_and_settled(rows)
++                self.assertEqual(d.fsm_state, 'EMERGENCY_STOP_PENDING' if disconnected else 'EMERGENCY_STOP')
++                if disconnected:
++                    # Independent truth says safe; host must not infer that from its private Pico object.
++                    d.serial.disconnected = False
++                    self.record('reconnected', p, hw, phys, steps=110, daemon=d)
++                    self.assertEqual(d.fsm_state, 'EMERGENCY_STOP')
++
++    def test_foreign_status_cannot_confirm_remote_stop(self):
++        _, phys, hw, p, d = self.moving()
++        exchange = d.serial.exchange
++        def foreign(frame):
++            reply = exchange(frame)
++            if reply is not None:
++                reply['session'] ^= 1
++            return reply
++        d.serial.exchange = foreign
++        d.trigger_remote_estop()
++        rows = self.record('foreign_status', p, hw, phys, daemon=d)
++        self.assertEqual(d.fsm_state, 'EMERGENCY_STOP_PENDING')
++        self.assert_inhibited_and_settled(rows)
++
++    def test_stop_only_delivery_then_serial_loss_still_expires_ready_lease(self):
++        _, phys, hw, p, d = self.moving()
++        exchange = d.serial.exchange
++        def stop_only(frame):
++            if protocol.decode(frame)['opcode'] == OP_DISARM:
++                d.serial.disconnected = True
++                return None
++            return exchange(frame)
++        d.serial.exchange = stop_only
++        d.trigger_remote_estop()
++        rows = self.record('partial_stop_delivery', p, hw, phys, daemon=d)
++        self.assertEqual(d.fsm_state, 'EMERGENCY_STOP_PENDING')
++        self.assertIn('LEASE', p.latched_faults)
++        self.assert_inhibited_and_settled(rows)
++
++    def test_mixed_status_uptimes_and_nonzero_enable_cannot_confirm_stop(self):
++        for field in ('up', 'en', 'rc'):
++            with self.subTest(field=field):
++                _, phys, hw, p, d = self.moving()
++                exchange = d.serial.exchange
++                def inconsistent(frame):
++                    reply = exchange(frame)
++                    request = protocol.decode(frame)
++                    if reply and request['opcode'] == 0x20 and request['payload']['page'] == 2:
++                        reply['payload'][field] = reply['payload'].get(field, 0) + 1
++                    return reply
++                d.serial.exchange = inconsistent
++                d.trigger_remote_estop()
++                rows = self.record('invalid_stop_' + field, p, hw, phys, daemon=d)
++                self.assertEqual(d.fsm_state, 'EMERGENCY_STOP_PENDING')
++                self.assert_inhibited_and_settled(rows)
++
++    def test_old_consistent_status_cannot_confirm_a_new_stop(self):
++        _, phys, hw, p, d = self.moving()
++        exchange = d.serial.exchange
++        def old_status(frame):
++            reply = exchange(frame)
++            if reply and protocol.decode(frame)['opcode'] == 0x20:
++                reply['payload']['up'] = 0
++            return reply
++        d.serial.exchange = old_status
++        d.trigger_remote_estop()
++        rows = self.record('old_status', p, hw, phys, daemon=d)
++        self.assertEqual(d.fsm_state, 'EMERGENCY_STOP_PENDING')
++        self.assert_inhibited_and_settled(rows)
++
++    def test_headless_runner_observes_after_terminal_state(self):
++        from simulation.sim.scenarios import SCENARIO_CATALOGUE, run_scenario_headless
++        for sid in ('SCN-A01', 'SCN-C03', 'SCN-D02', 'SCN-E02', 'SCN-F02'):
++            with self.subTest(scenario=sid):
++                result = run_scenario_headless(SCENARIO_CATALOGUE[sid], self.cfg)
++                self.traces[sid] = result.to_dict()
++                self.assertTrue(result.passed, result.reasons)
++                self.assertGreaterEqual(result.extra['post_terminal_s'], 2.0)
++                self.assertTrue(result.extra['terminal_settled'])
++                self.assertFalse(result.hw_snapshot['k1_energized'])
++                self.assertLess(result.hw_snapshot['rail12act_mV'], 1000)
++                self.assertLessEqual(abs(result.phys_snapshot['v_mm_s']), 0.1)
++                self.assertLessEqual(abs(result.phys_snapshot['roller_rpm']), 0.2)
++
++    def test_background_clock_continues_after_normal_completion(self):
++        orch = DigitalTwinOrchestrator('SCN-A01')
++        self.addCleanup(orch.repo.conn.close)
++        orch.start()
++        for _ in range(800):
++            orch.step_once(DT)
++            if orch.daemon.fsm_state == 'COMPLETED': break
++        self.assertEqual(orch.daemon.fsm_state, 'COMPLETED')
++        before = orch.pico.uptime_ms
++        calls = 0
++        def stop_on_one_sleep(_):
++            nonlocal calls
++            calls += 1
++            if calls >= 110: orch._stop_event.set()
++        from unittest.mock import patch
++        rows = self.traces.setdefault('background_completed', [])
++        step = orch._step_locked
++        def traced(dt):
++            step(dt)
++            rows.append(observation(orch.pico, orch.hw, orch.phys))
++        orch._step_locked = traced
++        with patch('simulation.cloud.broker_backend.time.sleep', stop_on_one_sleep):
++            orch._run_loop()
++        self.assertGreaterEqual(orch.pico.uptime_ms-before, 2000)
++        self.assert_inhibited_and_settled(rows)
++
++    def test_background_clock_continues_after_undelivered_estop(self):
++        orch = DigitalTwinOrchestrator('SCN-A02')
++        self.addCleanup(orch.repo.conn.close)
++        self.moving(orch)
++        orch.running = True
++        orch.daemon.serial.disconnected = True
++        orch.trigger_estop()
++        rows = self.traces.setdefault('background_lost_stop', [])
++        for _ in range(130):
++            orch.step_once(DT)
++            rows.append(observation(orch.pico, orch.hw, orch.phys))
++        self.assertEqual(orch.daemon.fsm_state, 'EMERGENCY_STOP_PENDING')
++        self.assert_inhibited_and_settled(rows)
++        payload = orch.get_state_payload(False)
++        self.assertFalse(payload['stop_status']['outputs_confirmed'])
++        self.assertTrue(payload['settling']['physical_settled'])
++        self.assertEqual(payload['settling']['source'], 'simulated_plant_truth')
++
++    def test_pending_stop_is_not_recorded_as_completed_and_background_keeps_running(self):
++        orch = DigitalTwinOrchestrator('SCN-A02')
++        self.addCleanup(orch.repo.conn.close)
++        self.moving(orch)
++        orch.running = True
++        orch.daemon.serial.disconnected = True
++        orch.trigger_estop()
++        rows = self.traces.setdefault('pending_background', [])
++        original = orch._step_locked
++        def traced(dt):
++            original(dt)
++            rows.append(observation(orch.pico, orch.hw, orch.phys))
++        orch._step_locked = traced
++        calls = 0
++        def sleep(_):
++            nonlocal calls
++            calls += 1
++            if calls >= 110: orch._stop_event.set()
++        from unittest.mock import patch
++        with patch('simulation.cloud.broker_backend.time.sleep', sleep):
++            orch._run_loop()
++        self.assert_inhibited_and_settled(rows)
++        self.assertEqual(orch.daemon.fsm_state, 'EMERGENCY_STOP_PENDING')
++        self.assertEqual(orch.repo.list_jobs(), [])
++        orch.daemon.serial.disconnected = False
++        for _ in range(12): orch.step_once(DT)
++        self.assertEqual(orch.daemon.fsm_state, 'EMERGENCY_STOP')
++        self.assertEqual([j['status'] for j in orch.repo.list_jobs()], ['EMERGENCY_STOP'])
++
++    def test_independent_acceptance_rejects_unsafe_trace_mutations(self):
++        import copy
++        _, phys, hw, p, d = self.moving()
++        self.send(d, OP_DISARM, lease=0)
++        rows = self.record('mutation_control', p, hw, phys)
++        self.assert_inhibited_and_settled(rows)
++        for field, value in [('arm', True), ('k1', True), ('stepper_enabled', True),
++                             ('cmd_rpm', 25), ('wet_mask', 7), ('flows', [1, 1, 1]),
++                             ('reference', True), ('v_mm_s', 25), ('roller_rpm', 25), ('rail_mV', 12000)]:
++            with self.subTest(field=field):
++                bad = copy.deepcopy(rows)
++                bad[-1][field] = value
++                with self.assertRaises(AssertionError):
++                    self.assert_inhibited_and_settled(bad)
++
++
++if __name__ == '__main__':
++    unittest.main()

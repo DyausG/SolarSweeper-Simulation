@@ -1,0 +1,1059 @@
+{
+  "architecture": "HW-V1-A",
+  "change": "EC01",
+  "units": "mm",
+  "scope": "DATUM_AND_PURCHASE_ENVELOPES_NOT_PRODUCTION_CAD",
+  "module": null,
+  "dynamic_X_absolute": [
+    150,
+    1350
+  ],
+  "parts": [
+    {
+      "id": "base_-1",
+      "kind": "box",
+      "lo": [
+        0,
+        -420,
+        -320
+      ],
+      "hi": [
+        1500,
+        -400,
+        -280
+      ],
+      "group": "fixed",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "shelf_base_-1",
+      "kind": "box",
+      "lo": [
+        1500,
+        -420,
+        -320
+      ],
+      "hi": [
+        1760,
+        -400,
+        -280
+      ],
+      "group": "fixed",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "leg_-1_0",
+      "kind": "box",
+      "lo": [
+        -10,
+        -430,
+        -280
+      ],
+      "hi": [
+        10,
+        -390,
+        -100
+      ],
+      "group": "fixed",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "leg_-1_750",
+      "kind": "box",
+      "lo": [
+        740,
+        -430,
+        -280
+      ],
+      "hi": [
+        760,
+        -390,
+        -100
+      ],
+      "group": "fixed",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "leg_-1_1500",
+      "kind": "box",
+      "lo": [
+        1490,
+        -430,
+        -280
+      ],
+      "hi": [
+        1510,
+        -390,
+        -100
+      ],
+      "group": "fixed",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "leg_-1_1760",
+      "kind": "box",
+      "lo": [
+        1750,
+        -430,
+        -280
+      ],
+      "hi": [
+        1770,
+        -390,
+        -100
+      ],
+      "group": "fixed",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "base_1",
+      "kind": "box",
+      "lo": [
+        0,
+        400,
+        -320
+      ],
+      "hi": [
+        1500,
+        420,
+        -280
+      ],
+      "group": "fixed",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "shelf_base_1",
+      "kind": "box",
+      "lo": [
+        1500,
+        400,
+        -320
+      ],
+      "hi": [
+        1760,
+        420,
+        -280
+      ],
+      "group": "fixed",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "leg_1_0",
+      "kind": "box",
+      "lo": [
+        -10,
+        390,
+        -280
+      ],
+      "hi": [
+        10,
+        430,
+        -100
+      ],
+      "group": "fixed",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "leg_1_750",
+      "kind": "box",
+      "lo": [
+        740,
+        390,
+        -280
+      ],
+      "hi": [
+        760,
+        430,
+        -100
+      ],
+      "group": "fixed",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "leg_1_1500",
+      "kind": "box",
+      "lo": [
+        1490,
+        390,
+        -280
+      ],
+      "hi": [
+        1510,
+        430,
+        -100
+      ],
+      "group": "fixed",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "leg_1_1760",
+      "kind": "box",
+      "lo": [
+        1750,
+        390,
+        -280
+      ],
+      "hi": [
+        1770,
+        430,
+        -100
+      ],
+      "group": "fixed",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "cross_0",
+      "kind": "box",
+      "lo": [
+        -10,
+        -460.0,
+        -100
+      ],
+      "hi": [
+        10,
+        460.0,
+        -60
+      ],
+      "group": "fixed",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "cross_750",
+      "kind": "box",
+      "lo": [
+        740,
+        -500.0,
+        -100
+      ],
+      "hi": [
+        760,
+        500.0,
+        -60
+      ],
+      "group": "fixed",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "cross_1500",
+      "kind": "box",
+      "lo": [
+        1490,
+        -460.0,
+        -100
+      ],
+      "hi": [
+        1510,
+        460.0,
+        -60
+      ],
+      "group": "fixed",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "cross_1760",
+      "kind": "box",
+      "lo": [
+        1750,
+        -460.0,
+        -100
+      ],
+      "hi": [
+        1770,
+        460.0,
+        -60
+      ],
+      "group": "fixed",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "rail_-1",
+      "kind": "box",
+      "lo": [
+        0,
+        -400,
+        80
+      ],
+      "hi": [
+        1500,
+        -380,
+        120
+      ],
+      "group": "fixed",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "side_riser_-1_0",
+      "kind": "box",
+      "lo": [
+        -20,
+        -460,
+        -60
+      ],
+      "hi": [
+        20,
+        -440,
+        100
+      ],
+      "group": "fixed",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "rail_arm_-1_0",
+      "kind": "box",
+      "lo": [
+        -20,
+        -450,
+        100
+      ],
+      "hi": [
+        20,
+        -400,
+        106
+      ],
+      "group": "fixed",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "rail_face_-1_0",
+      "kind": "box",
+      "lo": [
+        -20,
+        -406,
+        83
+      ],
+      "hi": [
+        20,
+        -400,
+        117
+      ],
+      "group": "fixed",
+      "note": "Two side-web slot mounts; supplier template/fasteners HOLD"
+    },
+    {
+      "id": "side_riser_-1_750",
+      "kind": "box",
+      "lo": [
+        730,
+        -460,
+        -60
+      ],
+      "hi": [
+        770,
+        -440,
+        100
+      ],
+      "group": "fixed",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "rail_arm_-1_750",
+      "kind": "box",
+      "lo": [
+        730,
+        -450,
+        100
+      ],
+      "hi": [
+        770,
+        -400,
+        106
+      ],
+      "group": "fixed",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "rail_face_-1_750",
+      "kind": "box",
+      "lo": [
+        730,
+        -406,
+        83
+      ],
+      "hi": [
+        770,
+        -400,
+        117
+      ],
+      "group": "fixed",
+      "note": "Two side-web slot mounts; supplier template/fasteners HOLD"
+    },
+    {
+      "id": "side_riser_-1_1500",
+      "kind": "box",
+      "lo": [
+        1480,
+        -460,
+        -60
+      ],
+      "hi": [
+        1520,
+        -440,
+        100
+      ],
+      "group": "fixed",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "rail_arm_-1_1500",
+      "kind": "box",
+      "lo": [
+        1480,
+        -450,
+        100
+      ],
+      "hi": [
+        1520,
+        -400,
+        106
+      ],
+      "group": "fixed",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "rail_face_-1_1500",
+      "kind": "box",
+      "lo": [
+        1480,
+        -406,
+        83
+      ],
+      "hi": [
+        1520,
+        -400,
+        117
+      ],
+      "group": "fixed",
+      "note": "Two side-web slot mounts; supplier template/fasteners HOLD"
+    },
+    {
+      "id": "camera_post_-1",
+      "kind": "box",
+      "lo": [
+        740,
+        -500,
+        -60
+      ],
+      "hi": [
+        760,
+        -460,
+        1200
+      ],
+      "group": "fixed",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "rail_1",
+      "kind": "box",
+      "lo": [
+        0,
+        380,
+        80
+      ],
+      "hi": [
+        1500,
+        400,
+        120
+      ],
+      "group": "fixed",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "side_riser_1_0",
+      "kind": "box",
+      "lo": [
+        -20,
+        440,
+        -60
+      ],
+      "hi": [
+        20,
+        460,
+        100
+      ],
+      "group": "fixed",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "rail_arm_1_0",
+      "kind": "box",
+      "lo": [
+        -20,
+        400,
+        100
+      ],
+      "hi": [
+        20,
+        450,
+        106
+      ],
+      "group": "fixed",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "rail_face_1_0",
+      "kind": "box",
+      "lo": [
+        -20,
+        400,
+        83
+      ],
+      "hi": [
+        20,
+        406,
+        117
+      ],
+      "group": "fixed",
+      "note": "Two side-web slot mounts; supplier template/fasteners HOLD"
+    },
+    {
+      "id": "side_riser_1_750",
+      "kind": "box",
+      "lo": [
+        730,
+        440,
+        -60
+      ],
+      "hi": [
+        770,
+        460,
+        100
+      ],
+      "group": "fixed",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "rail_arm_1_750",
+      "kind": "box",
+      "lo": [
+        730,
+        400,
+        100
+      ],
+      "hi": [
+        770,
+        450,
+        106
+      ],
+      "group": "fixed",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "rail_face_1_750",
+      "kind": "box",
+      "lo": [
+        730,
+        400,
+        83
+      ],
+      "hi": [
+        770,
+        406,
+        117
+      ],
+      "group": "fixed",
+      "note": "Two side-web slot mounts; supplier template/fasteners HOLD"
+    },
+    {
+      "id": "side_riser_1_1500",
+      "kind": "box",
+      "lo": [
+        1480,
+        440,
+        -60
+      ],
+      "hi": [
+        1520,
+        460,
+        100
+      ],
+      "group": "fixed",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "rail_arm_1_1500",
+      "kind": "box",
+      "lo": [
+        1480,
+        400,
+        100
+      ],
+      "hi": [
+        1520,
+        450,
+        106
+      ],
+      "group": "fixed",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "rail_face_1_1500",
+      "kind": "box",
+      "lo": [
+        1480,
+        400,
+        83
+      ],
+      "hi": [
+        1520,
+        406,
+        117
+      ],
+      "group": "fixed",
+      "note": "Two side-web slot mounts; supplier template/fasteners HOLD"
+    },
+    {
+      "id": "camera_post_1",
+      "kind": "box",
+      "lo": [
+        740,
+        460,
+        -60
+      ],
+      "hi": [
+        760,
+        500,
+        1200
+      ],
+      "group": "fixed",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "camera_upper",
+      "kind": "box",
+      "lo": [
+        740,
+        -500,
+        1200
+      ],
+      "hi": [
+        760,
+        500,
+        1240
+      ],
+      "group": "fixed",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "dry_enclosure",
+      "kind": "box",
+      "lo": [
+        1505,
+        -420,
+        -40
+      ],
+      "hi": [
+        1755,
+        -120,
+        80
+      ],
+      "group": "fixed",
+      "note": "Nominal purchased enclosure250X x300Y x120Z; exact feet/glands HOLD"
+    },
+    {
+      "id": "battery_envelope",
+      "kind": "box",
+      "lo": [
+        1530,
+        -110,
+        -40
+      ],
+      "hi": [
+        1681,
+        -45,
+        59
+      ],
+      "group": "fixed",
+      "note": "GP1272 nominal envelope; restraint and terminal cover required"
+    },
+    {
+      "id": "utility_tray_envelope",
+      "kind": "box",
+      "lo": [
+        1510,
+        0,
+        -200
+      ],
+      "hi": [
+        1750,
+        360,
+        -165
+      ],
+      "group": "fixed",
+      "note": "Containment envelope only; must measure >=2.2L; reservoir itself NOT modelled"
+    },
+    {
+      "id": "bridge",
+      "kind": "box",
+      "lo": [
+        -10,
+        -430,
+        130
+      ],
+      "hi": [
+        10,
+        430,
+        170
+      ],
+      "group": "moving",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "belt_drop_-1",
+      "kind": "box",
+      "lo": [
+        -3,
+        -430,
+        69.54929658551372
+      ],
+      "hi": [
+        3,
+        -410,
+        124
+      ],
+      "group": "moving",
+      "note": "6mm x20mm drop arm;actual bridge/flange fastening HOLD"
+    },
+    {
+      "id": "belt_drop_flange_-1",
+      "kind": "box",
+      "lo": [
+        -10,
+        -430,
+        124
+      ],
+      "hi": [
+        10,
+        -390,
+        130
+      ],
+      "group": "moving",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "cart_left_-1",
+      "kind": "box",
+      "lo": [
+        -100,
+        -377,
+        55
+      ],
+      "hi": [
+        -12,
+        -373,
+        145
+      ],
+      "group": "moving",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "cart_right_-1",
+      "kind": "box",
+      "lo": [
+        12,
+        -377,
+        55
+      ],
+      "hi": [
+        100,
+        -373,
+        145
+      ],
+      "group": "moving",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "cart_lower_-1",
+      "kind": "box",
+      "lo": [
+        -12,
+        -377,
+        55
+      ],
+      "hi": [
+        12,
+        -373,
+        128
+      ],
+      "group": "moving",
+      "note": "24mm central bridge-clearance notch; no axle drill template"
+    },
+    {
+      "id": "wheel_envelope_-1_-65_68",
+      "kind": "cylinder_Y",
+      "x": -65,
+      "z": 68,
+      "r": 12,
+      "y0": -396,
+      "y1": -384,
+      "group": "moving",
+      "note": "Maximum24OD/12wide planning wheel envelope; actual engagement/vendor offsets HOLD"
+    },
+    {
+      "id": "wheel_envelope_-1_-65_132",
+      "kind": "cylinder_Y",
+      "x": -65,
+      "z": 132,
+      "r": 12,
+      "y0": -396,
+      "y1": -384,
+      "group": "moving",
+      "note": "Maximum24OD/12wide planning wheel envelope; actual engagement/vendor offsets HOLD"
+    },
+    {
+      "id": "wheel_envelope_-1_65_68",
+      "kind": "cylinder_Y",
+      "x": 65,
+      "z": 68,
+      "r": 12,
+      "y0": -396,
+      "y1": -384,
+      "group": "moving",
+      "note": "Maximum24OD/12wide planning wheel envelope; actual engagement/vendor offsets HOLD"
+    },
+    {
+      "id": "wheel_envelope_-1_65_132",
+      "kind": "cylinder_Y",
+      "x": 65,
+      "z": 132,
+      "r": 12,
+      "y0": -396,
+      "y1": -384,
+      "group": "moving",
+      "note": "Maximum24OD/12wide planning wheel envelope; actual engagement/vendor offsets HOLD"
+    },
+    {
+      "id": "fixed_drop_-1",
+      "kind": "box",
+      "lo": [
+        40,
+        -351.5,
+        10
+      ],
+      "hi": [
+        85,
+        -348.5,
+        180
+      ],
+      "group": "moving",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "head_left_lower",
+      "kind": "box",
+      "lo": [
+        -20,
+        -336.5,
+        10
+      ],
+      "hi": [
+        22,
+        -333.5,
+        63
+      ],
+      "group": "head",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "head_left_right",
+      "kind": "box",
+      "lo": [
+        22,
+        -336.5,
+        10
+      ],
+      "hi": [
+        80,
+        -333.5,
+        100
+      ],
+      "group": "head",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "belt_drop_1",
+      "kind": "box",
+      "lo": [
+        -3,
+        410,
+        69.54929658551372
+      ],
+      "hi": [
+        3,
+        430,
+        124
+      ],
+      "group": "moving",
+      "note": "6mm x20mm drop arm;actual bridge/flange fastening HOLD"
+    },
+    {
+      "id": "belt_drop_flange_1",
+      "kind": "box",
+      "lo": [
+        -10,
+        390,
+        124
+      ],
+      "hi": [
+        10,
+        430,
+        130
+      ],
+      "group": "moving",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "cart_left_1",
+      "kind": "box",
+      "lo": [
+        -100,
+        373,
+        55
+      ],
+      "hi": [
+        -12,
+        377,
+        145
+      ],
+      "group": "moving",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "cart_right_1",
+      "kind": "box",
+      "lo": [
+        12,
+        373,
+        55
+      ],
+      "hi": [
+        100,
+        377,
+        145
+      ],
+      "group": "moving",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "cart_lower_1",
+      "kind": "box",
+      "lo": [
+        -12,
+        373,
+        55
+      ],
+      "hi": [
+        12,
+        377,
+        128
+      ],
+      "group": "moving",
+      "note": "24mm central bridge-clearance notch; no axle drill template"
+    },
+    {
+      "id": "wheel_envelope_1_-65_68",
+      "kind": "cylinder_Y",
+      "x": -65,
+      "z": 68,
+      "r": 12,
+      "y0": 384,
+      "y1": 396,
+      "group": "moving",
+      "note": "Maximum24OD/12wide planning wheel envelope; actual engagement/vendor offsets HOLD"
+    },
+    {
+      "id": "wheel_envelope_1_-65_132",
+      "kind": "cylinder_Y",
+      "x": -65,
+      "z": 132,
+      "r": 12,
+      "y0": 384,
+      "y1": 396,
+      "group": "moving",
+      "note": "Maximum24OD/12wide planning wheel envelope; actual engagement/vendor offsets HOLD"
+    },
+    {
+      "id": "wheel_envelope_1_65_68",
+      "kind": "cylinder_Y",
+      "x": 65,
+      "z": 68,
+      "r": 12,
+      "y0": 384,
+      "y1": 396,
+      "group": "moving",
+      "note": "Maximum24OD/12wide planning wheel envelope; actual engagement/vendor offsets HOLD"
+    },
+    {
+      "id": "wheel_envelope_1_65_132",
+      "kind": "cylinder_Y",
+      "x": 65,
+      "z": 132,
+      "r": 12,
+      "y0": 384,
+      "y1": 396,
+      "group": "moving",
+      "note": "Maximum24OD/12wide planning wheel envelope; actual engagement/vendor offsets HOLD"
+    },
+    {
+      "id": "fixed_drop_1",
+      "kind": "box",
+      "lo": [
+        40,
+        348.5,
+        10
+      ],
+      "hi": [
+        85,
+        351.5,
+        180
+      ],
+      "group": "moving",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "head_right",
+      "kind": "box",
+      "lo": [
+        -20,
+        333.5,
+        10
+      ],
+      "hi": [
+        80,
+        336.5,
+        100
+      ],
+      "group": "head",
+      "note": "Selected rectangular envelope, not actual slotted section"
+    },
+    {
+      "id": "roller",
+      "kind": "cylinder_Y",
+      "x": 0,
+      "z": 24,
+      "r": 25,
+      "y0": -315,
+      "y1": 315,
+      "group": "head",
+      "note": "Approximate50OD pile, no claim of actual contact geometry"
+    },
+    {
+      "id": "roller_motor_body",
+      "kind": "cylinder_Y",
+      "x": 0,
+      "z": 85.3,
+      "r": 20,
+      "y0": -345,
+      "y1": -245,
+      "group": "head",
+      "note": "40ODx100 max purchase envelope, body inboard; NOT manufacturer dimensions"
+    }
+  ],
+  "not_modelled": [
+    "Actual V-profile/wheel contact surfaces",
+    "Bolts/gussets/final capture lip contours",
+    "Belt routing/clamps and selected vendor shaft supports",
+    "Bracing end templates",
+    "Actual reservoir and PV module"
+  ],
+  "limitations": "This model closes selected datum/envelope conflicts, not native-solid assembly or manufacturing release."
+}

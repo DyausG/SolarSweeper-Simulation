@@ -1,0 +1,4 @@
+before_watchdog {'publisher': '22c4f55ca02d4fe0bbdfffa635b809cf', 'revision': 12, 'world': 1, 'boot_id': '1', 'session_id': '2826449321153873595'} {'boot_id': '1', 'session_id': '2826449321153873595'} True
+after_watchdog {'publisher': '22c4f55ca02d4fe0bbdfffa635b809cf', 'revision': 13, 'world': 1, 'boot_id': '2', 'session_id': '0'} {'boot_id': '1', 'session_id': '2826449321153873595'} False
+restarted {'publisher': '22c4f55ca02d4fe0bbdfffa635b809cf', 'revision': 62, 'world': 2, 'boot_id': '1', 'session_id': '7611042724832385757'} None False
+recovered {'publisher': '22c4f55ca02d4fe0bbdfffa635b809cf', 'revision': 63, 'world': 2, 'boot_id': '1', 'session_id': '7611042724832385757'} {'boot_id': '1', 'session_id': '7611042724832385757'} True

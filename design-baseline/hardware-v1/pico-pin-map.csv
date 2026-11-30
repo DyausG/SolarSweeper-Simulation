@@ -1,0 +1,27 @@
+gpio,physical_pin,signal,direction,termination
+GP0,1,TMC_UART_TX,out,1k series toPDN_UART; GP1receives samewire
+GP1,2,TMC_UART_RX,in,3.3 V only
+GP2,4,STEP,out,10kdown; hardware timer/PIO
+GP3,5,DIR,out,10kdown
+GP4,6,TMC_ENN,out,10kup3.3 V; HIGHdisabled
+GP5,7,ROLLER_PWM,out,10kdown; ENmode
+GP6,9,ROLLER_PH,out,10kdown
+GP7,10,ROLLER_nFAULT,in,10kup3.3; firmware latch
+GP8,11,I2C_SDA,bidir,4.7kup3.3 V;AS5600/INA226
+GP9,12,I2C_SCL,out,4.7kup3.3 V
+GP10,14,PUMP_A,out,100ohm gate;47kdown
+GP11,15,PUMP_B,out,100ohm gate;47kdown
+GP12,16,PUMP_C,out,100ohm gate;47kdown
+GP13,17,CHAIN_OK,in,opto LOWwhenhealthy; openwireHIGHfault
+GP14,19,HOME_L,in,NCtoGND;10kup; HIGHtrip/wirebreak
+GP15,20,HOME_R,in,NCtoGND;10kup
+GP16,21,WD_HEALTH,in,monitor externalWDO/ENOUT; not controllable
+GP17,22,ARM,out,100ohm gate;47kdown; startupLOW
+GP18,24,K1_ENERGIZED,in,optoLOWwhencoilpowered; not contact-weldproof
+GP19,25,WATER_OK,in,NCwhenabove200 mL toGND;10kup
+GP20,26,WDI,out,mainloopfallingedge every20 ms; not free-running ISR
+GP21,27,ROLLER_TACH,in,10kup;Hallopen drain1pulse/rev
+GP22,29,RESET_BUTTON,in,secondNOtoGND;10kup; newpressedge required
+GP26,31,BATTERY_ADC,analog,100k/22k divider;100nF;1kseries;Schottkyclamp
+GP27,32,ROLLER_CURRENT_ADC,analog,CS2.49V/A;1kseries100nF;3.3clamps
+GP28,34,LEAK_ADC,analog,wetconductance test; bounded3.3 V; startupdisconnectcheck

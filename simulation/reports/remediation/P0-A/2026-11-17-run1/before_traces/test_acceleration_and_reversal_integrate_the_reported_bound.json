@@ -1,0 +1,10 @@
+{
+  "acceleration": [
+    {
+      "target": 25.0,
+      "v_mm_s": 25.0,
+      "a_mm_s2": 250.0,
+      "measured_a": 1250.0
+    }
+  ]
+}

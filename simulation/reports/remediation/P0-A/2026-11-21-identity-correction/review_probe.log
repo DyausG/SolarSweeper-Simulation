@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: original watchdog case invalidates confirmation and settling immediately
+ok 1 - original watchdog case invalidates confirmation and settling immediately
+  ---
+  duration_ms: 5.5954
+  type: 'test'
+  ...
+# Subtest: original superseded-session replay fails and fresh current evidence recovers
+ok 2 - original superseded-session replay fails and fresh current evidence recovers
+  ---
+  duration_ms: 3.1213
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 100.8584

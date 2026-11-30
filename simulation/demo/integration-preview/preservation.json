@@ -1,0 +1,17 @@
+{
+  "historical_p0a_baseline_and_existing_sim_files_checked": 510,
+  "mismatches": [],
+  "locked_manifest_checked": 100,
+  "locked_mismatches": [],
+  "recorded_cad_inputs": {
+    "solar-cleaning-mechanism-2.snapshot.1/assem ppt/assem ppt.SLDASM": "e22ba5ada85c67f5281c0b2d66c901de02695241055563349d346db3f7b4c414",
+    "simulation/cad_assets/cad_scene_manifest.json": "a3a1bc0c8012e4e781e2c408b305b7553fde13e311fc182d68754c7b8736ced4",
+    "simulation/cad_assets/meshes/applicator_bar.obj": "5c16906a7fcbe2acca16ceaedadd2db299e4a59cd706b45450ff87c645183ece",
+    "simulation/cad_assets/meshes/cleaning_head.obj": "8507e4d11dabbfc8ace1278d56a7a7b967ed219c40ea3086bed6db0a7a0f2d6c",
+    "simulation/cad_assets/meshes/fixed_frame.obj": "4b000c8a41a9a05edbd91aeb5c263734c360bb38a70b3f9ba242eb7c00914500",
+    "simulation/cad_assets/meshes/moving_bridge.obj": "ce779e8aa47a36ad35c700b7f550c2b9563501d12409073b77c6c89eeea1a2bc",
+    "simulation/cad_assets/meshes/roller_brush.obj": "6bf3f0137e718e93f8e2be797159615004e8f26c0568560c5779e745bc352671",
+    "simulation/cad_assets/meshes/solar_panel.obj": "f87963e91bcd175dd96e099aea60200c49879cec320d4b546611b19ec54bd7fe",
+    "simulation/cad_assets/meshes/sync_shaft.obj": "50a722a96350dd3161328ebf28fc83d2832f9b241dc4a5e56c8d0bf884764162"
+  }
+}

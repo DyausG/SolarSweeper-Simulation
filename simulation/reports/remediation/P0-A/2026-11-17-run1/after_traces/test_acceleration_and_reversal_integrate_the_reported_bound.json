@@ -1,0 +1,334 @@
+{
+  "acceleration": [
+    {
+      "target": 25.0,
+      "v_mm_s": 2.0,
+      "a_mm_s2": 100.0,
+      "measured_a": 100.0
+    },
+    {
+      "target": 25.0,
+      "v_mm_s": 4.0,
+      "a_mm_s2": 100.0,
+      "measured_a": 100.0
+    },
+    {
+      "target": 25.0,
+      "v_mm_s": 6.0,
+      "a_mm_s2": 100.0,
+      "measured_a": 100.0
+    },
+    {
+      "target": 25.0,
+      "v_mm_s": 8.0,
+      "a_mm_s2": 100.0,
+      "measured_a": 100.0
+    },
+    {
+      "target": 25.0,
+      "v_mm_s": 10.0,
+      "a_mm_s2": 100.0,
+      "measured_a": 100.0
+    },
+    {
+      "target": 25.0,
+      "v_mm_s": 12.0,
+      "a_mm_s2": 100.0,
+      "measured_a": 100.0
+    },
+    {
+      "target": 25.0,
+      "v_mm_s": 14.0,
+      "a_mm_s2": 100.0,
+      "measured_a": 100.0
+    },
+    {
+      "target": 25.0,
+      "v_mm_s": 16.0,
+      "a_mm_s2": 100.0,
+      "measured_a": 100.0
+    },
+    {
+      "target": 25.0,
+      "v_mm_s": 18.0,
+      "a_mm_s2": 100.0,
+      "measured_a": 100.0
+    },
+    {
+      "target": 25.0,
+      "v_mm_s": 20.0,
+      "a_mm_s2": 100.0,
+      "measured_a": 100.0
+    },
+    {
+      "target": 25.0,
+      "v_mm_s": 22.0,
+      "a_mm_s2": 100.0,
+      "measured_a": 100.0
+    },
+    {
+      "target": 25.0,
+      "v_mm_s": 24.0,
+      "a_mm_s2": 100.0,
+      "measured_a": 100.0
+    },
+    {
+      "target": 25.0,
+      "v_mm_s": 25.0,
+      "a_mm_s2": 50.0,
+      "measured_a": 50.0
+    },
+    {
+      "target": 25.0,
+      "v_mm_s": 25.0,
+      "a_mm_s2": 0.0,
+      "measured_a": 0.0
+    },
+    {
+      "target": 25.0,
+      "v_mm_s": 25.0,
+      "a_mm_s2": 0.0,
+      "measured_a": 0.0
+    },
+    {
+      "target": 25.0,
+      "v_mm_s": 25.0,
+      "a_mm_s2": 0.0,
+      "measured_a": 0.0
+    },
+    {
+      "target": 25.0,
+      "v_mm_s": 25.0,
+      "a_mm_s2": 0.0,
+      "measured_a": 0.0
+    },
+    {
+      "target": 25.0,
+      "v_mm_s": 25.0,
+      "a_mm_s2": 0.0,
+      "measured_a": 0.0
+    },
+    {
+      "target": 25.0,
+      "v_mm_s": 25.0,
+      "a_mm_s2": 0.0,
+      "measured_a": 0.0
+    },
+    {
+      "target": 25.0,
+      "v_mm_s": 25.0,
+      "a_mm_s2": 0.0,
+      "measured_a": 0.0
+    },
+    {
+      "target": -25.0,
+      "v_mm_s": 23.0,
+      "a_mm_s2": -100.0,
+      "measured_a": -100.0
+    },
+    {
+      "target": -25.0,
+      "v_mm_s": 21.0,
+      "a_mm_s2": -100.0,
+      "measured_a": -100.0
+    },
+    {
+      "target": -25.0,
+      "v_mm_s": 19.0,
+      "a_mm_s2": -100.0,
+      "measured_a": -100.0
+    },
+    {
+      "target": -25.0,
+      "v_mm_s": 17.0,
+      "a_mm_s2": -100.0,
+      "measured_a": -100.0
+    },
+    {
+      "target": -25.0,
+      "v_mm_s": 15.0,
+      "a_mm_s2": -100.0,
+      "measured_a": -100.0
+    },
+    {
+      "target": -25.0,
+      "v_mm_s": 13.0,
+      "a_mm_s2": -100.0,
+      "measured_a": -100.0
+    },
+    {
+      "target": -25.0,
+      "v_mm_s": 11.0,
+      "a_mm_s2": -100.0,
+      "measured_a": -100.0
+    },
+    {
+      "target": -25.0,
+      "v_mm_s": 9.0,
+      "a_mm_s2": -100.0,
+      "measured_a": -100.0
+    },
+    {
+      "target": -25.0,
+      "v_mm_s": 7.0,
+      "a_mm_s2": -100.0,
+      "measured_a": -100.0
+    },
+    {
+      "target": -25.0,
+      "v_mm_s": 5.0,
+      "a_mm_s2": -100.0,
+      "measured_a": -100.0
+    },
+    {
+      "target": -25.0,
+      "v_mm_s": 3.0,
+      "a_mm_s2": -100.0,
+      "measured_a": -100.0
+    },
+    {
+      "target": -25.0,
+      "v_mm_s": 1.0,
+      "a_mm_s2": -100.0,
+      "measured_a": -100.0
+    },
+    {
+      "target": -25.0,
+      "v_mm_s": -1.0,
+      "a_mm_s2": -100.0,
+      "measured_a": -100.0
+    },
+    {
+      "target": -25.0,
+      "v_mm_s": -3.0,
+      "a_mm_s2": -100.0,
+      "measured_a": -100.0
+    },
+    {
+      "target": -25.0,
+      "v_mm_s": -5.0,
+      "a_mm_s2": -100.0,
+      "measured_a": -100.0
+    },
+    {
+      "target": -25.0,
+      "v_mm_s": -7.0,
+      "a_mm_s2": -100.0,
+      "measured_a": -100.0
+    },
+    {
+      "target": -25.0,
+      "v_mm_s": -9.0,
+      "a_mm_s2": -100.0,
+      "measured_a": -100.0
+    },
+    {
+      "target": -25.0,
+      "v_mm_s": -11.0,
+      "a_mm_s2": -100.0,
+      "measured_a": -100.0
+    },
+    {
+      "target": -25.0,
+      "v_mm_s": -13.0,
+      "a_mm_s2": -100.0,
+      "measured_a": -100.0
+    },
+    {
+      "target": -25.0,
+      "v_mm_s": -15.0,
+      "a_mm_s2": -100.0,
+      "measured_a": -100.0
+    },
+    {
+      "target": -25.0,
+      "v_mm_s": -17.0,
+      "a_mm_s2": -100.0,
+      "measured_a": -100.0
+    },
+    {
+      "target": -25.0,
+      "v_mm_s": -19.0,
+      "a_mm_s2": -100.0,
+      "measured_a": -100.0
+    },
+    {
+      "target": -25.0,
+      "v_mm_s": -21.0,
+      "a_mm_s2": -100.0,
+      "measured_a": -100.0
+    },
+    {
+      "target": -25.0,
+      "v_mm_s": -23.0,
+      "a_mm_s2": -100.0,
+      "measured_a": -100.0
+    },
+    {
+      "target": -25.0,
+      "v_mm_s": -25.0,
+      "a_mm_s2": -100.0,
+      "measured_a": -100.0
+    },
+    {
+      "target": -25.0,
+      "v_mm_s": -25.0,
+      "a_mm_s2": 0.0,
+      "measured_a": 0.0
+    },
+    {
+      "target": -25.0,
+      "v_mm_s": -25.0,
+      "a_mm_s2": 0.0,
+      "measured_a": 0.0
+    },
+    {
+      "target": -25.0,
+      "v_mm_s": -25.0,
+      "a_mm_s2": 0.0,
+      "measured_a": 0.0
+    },
+    {
+      "target": -25.0,
+      "v_mm_s": -25.0,
+      "a_mm_s2": 0.0,
+      "measured_a": 0.0
+    },
+    {
+      "target": -25.0,
+      "v_mm_s": -25.0,
+      "a_mm_s2": 0.0,
+      "measured_a": 0.0
+    },
+    {
+      "target": -25.0,
+      "v_mm_s": -25.0,
+      "a_mm_s2": 0.0,
+      "measured_a": 0.0
+    },
+    {
+      "target": -25.0,
+      "v_mm_s": -25.0,
+      "a_mm_s2": 0.0,
+      "measured_a": 0.0
+    },
+    {
+      "target": -25.0,
+      "v_mm_s": -25.0,
+      "a_mm_s2": 0.0,
+      "measured_a": 0.0
+    },
+    {
+      "target": -25.0,
+      "v_mm_s": -25.0,
+      "a_mm_s2": 0.0,
+      "measured_a": 0.0
+    },
+    {
+      "target": -25.0,
+      "v_mm_s": -25.0,
+      "a_mm_s2": 0.0,
+      "measured_a": 0.0
+    }
+  ]
+}

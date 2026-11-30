@@ -1,0 +1,1 @@
+run_id,fault,synthetic,x_fault_mm,x_rest_mm,u_position_mm,u_time_us,t_coil_interrupt_us,t_K1_open_us,t_last_WDI_us,peak_VM_V,peak_Qdrain_V,opto_reverse_peak_V,rail_decay_to_1V_ms,automatic_restart,reference_invalidated,asbuilt_revision,raw_evidence

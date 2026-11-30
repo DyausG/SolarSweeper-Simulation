@@ -1,0 +1,17 @@
+{
+  "currency": "INR",
+  "as_of": "2026-11-01",
+  "line_items": 76,
+  "planning_subtotal": 70219,
+  "tax_allowance_18percent_NOT_HSN_DETERMINATION": 12639.42,
+  "freight_allowance": 1500,
+  "contingency_15percent": 12653.76,
+  "planning_total": 97012.18,
+  "budget_ceiling": 30000,
+  "planning_excess": 67012.18,
+  "fully_landed_verified_total": null,
+  "observed_price_rows": 1,
+  "quote_complete": false,
+  "status": "BUDGET_RELEASE_BLOCKED",
+  "note": "Tax blanket is conservative bookkeeping pending per-line GST inclusive/exclusive invoice; not a claim of statutory rate. Import duty/FX and interstate freight must be quoted; contingency is not proof of sufficiency."
+}

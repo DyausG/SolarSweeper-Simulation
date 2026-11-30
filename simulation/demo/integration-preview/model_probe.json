@@ -1,0 +1,93 @@
+{
+  "onnxruntime": "1.32.0",
+  "cases": {
+    "dust_and_deposit": {
+      "contamination_probability_index_1": 0.12316344678401947,
+      "opens_gate": false,
+      "classifier_ms_cpu_single_call": 22.270099999900594,
+      "forced_detector_output_shape": [
+        1,
+        6,
+        8400
+      ],
+      "forced_detector_max_score_by_class": [
+        0.0009711086750030518,
+        0.9347837567329407
+      ],
+      "candidates_above_0_20_before_nms": 10
+    },
+    "clean": {
+      "contamination_probability_index_1": 0.04309452697634697,
+      "opens_gate": false,
+      "classifier_ms_cpu_single_call": 21.462900000074114,
+      "forced_detector_output_shape": [
+        1,
+        6,
+        8400
+      ],
+      "forced_detector_max_score_by_class": [
+        0.00012961030006408691,
+        0.010815948247909546
+      ],
+      "candidates_above_0_20_before_nms": 0
+    }
+  },
+  "models": {
+    "classifier": {
+      "file": "mobilenet_binary_int8.onnx",
+      "sha256": "cea3e9dd26983d82c15279bec5a4331a112f9a227fb2e88c196be0d43c752c6e",
+      "input": [
+        [
+          "input",
+          [
+            1,
+            3,
+            224,
+            224
+          ],
+          "tensor(float)"
+        ]
+      ],
+      "output": [
+        [
+          "logits",
+          [
+            1,
+            2
+          ],
+          "tensor(float)"
+        ]
+      ],
+      "names_metadata": null
+    },
+    "detector": {
+      "file": "best_nano_int8.onnx",
+      "sha256": "6b4af5304b7e9c2709468a6f331e0ca85d185652cfe270ff242636ccf423adf0",
+      "input": [
+        [
+          "images",
+          [
+            1,
+            3,
+            640,
+            640
+          ],
+          "tensor(float)"
+        ]
+      ],
+      "output": [
+        [
+          "output0",
+          [
+            1,
+            6,
+            8400
+          ],
+          "tensor(float)"
+        ]
+      ],
+      "names_metadata": "{0: 'debris', 1: 'dirt'}"
+    }
+  },
+  "limitations": "Two synthetic images, CPU smoke only. Forced detector is diagnostic; no commands."
+}

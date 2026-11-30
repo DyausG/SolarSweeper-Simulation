@@ -1,0 +1,17 @@
+id,part,quantity,finished_length_mm,section_and_notes
+R01,Longitudinal guides,2,1500,20x40;strong40 vertical;I>=40000;sideweb supported
+R02,Base longitudinal,2,1500,20x40;centreZ-300
+R03,Transverse supports,3,920,X0/1500/1760;centreZ-80;top-60
+R03C,Camera station support,1,1000,X750;top-60;postsY+/-480
+R04,Guide/base standoffs,8,180,BottomZ-280 top-100;feet/bench datum held
+R05,Moving bridge,1,860,20x40;strong40 vertical;I>=40000
+R06,Utility shelf longitudinal,2,260,Retained;X1500..1760;baseZ-300;wetbay/drybay above
+R07,Overhead posts,2,1260,BottomZ-60 top1200;Y+/-480
+R08,Overhead camera crossmember,1,1000,BottomZ1200;optical lensZ1100 on100mm dropmount
+R09,Camera braces,2,500,Final diagonal/end templates held;positive anchorage
+R10,Rail side risers,6,160,BottomZ-60 top100;Y+/-450;X0/750/1500
+H10,Head tiebar,1,670,20x20;separately costedH10
+H01,Roller core,1,630,40OD37ID
+H03,Roller shaft,1,740,8mm304
+M10,Sync shaft,1,940,8mm304
+PIV,Pivot stubs,2,40,8mm304;costedH10

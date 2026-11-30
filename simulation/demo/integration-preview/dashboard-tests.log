@@ -1,0 +1,100 @@
+TAP version 13
+# Subtest: loss of state polling expires both badges at 500 ms even while fleet succeeds
+ok 1 - loss of state polling expires both badges at 500 ms even while fleet succeeds
+  ---
+  duration_ms: 18.3813
+  type: 'test'
+  ...
+# Subtest: fresh pending stop appears even when fleet fetch fails, then confirmation recovers
+ok 2 - fresh pending stop appears even when fleet fetch fails, then confirmation recovers
+  ---
+  duration_ms: 3.57
+  type: 'test'
+  ...
+# Subtest: identical and older successful snapshots cannot extend either observation
+ok 3 - identical and older successful snapshots cannot extend either observation
+  ---
+  duration_ms: 4.8271
+  type: 'test'
+  ...
+# Subtest: a running plant does not renew an unchanged serial observation
+ok 4 - a running plant does not renew an unchanged serial observation
+  ---
+  duration_ms: 2.4883
+  type: 'test'
+  ...
+# Subtest: delayed data spends the freshness budget and timed-out data cannot restore it
+ok 5 - delayed data spends the freshness budget and timed-out data cannot restore it
+  ---
+  duration_ms: 2.3937
+  type: 'test'
+  ...
+# Subtest: a state request with a hung body expires and leaves polling able to recover
+ok 6 - a state request with a hung body expires and leaves polling able to recover
+  ---
+  duration_ms: 1.4827
+  type: 'test'
+  ...
+# Subtest: missing or invalid observations are unknown and cannot create affirmative labels
+ok 7 - missing or invalid observations are unknown and cannot create affirmative labels
+  ---
+  duration_ms: 1.3265
+  type: 'test'
+  ...
+# Subtest: HTTP error or a hung fleet body cannot hold back fresh stop data
+ok 8 - HTTP error or a hung fleet body cannot hold back fresh stop data
+  ---
+  duration_ms: 1.2355
+  type: 'test'
+  ...
+# Subtest: server-reported serial age consumes the budget independently of settling
+ok 9 - server-reported serial age consumes the budget independently of settling
+  ---
+  duration_ms: 1.9876
+  type: 'test'
+  ...
+# Subtest: watchdog reboot cannot carry the previous boot confirmation past its deadline
+ok 10 - watchdog reboot cannot carry the previous boot confirmation past its deadline
+  ---
+  duration_ms: 1.6556
+  type: 'test'
+  ...
+# Subtest: a superseded-session replay restores neither affirmative badge
+ok 11 - a superseded-session replay restores neither affirmative badge
+  ---
+  duration_ms: 1.4494
+  type: 'test'
+  ...
+# Subtest: an unseen older identity cannot replace the current snapshot or block ordered recovery
+ok 12 - an unseen older identity cannot replace the current snapshot or block ordered recovery
+  ---
+  duration_ms: 1.2317
+  type: 'test'
+  ...
+# Subtest: a foreign publisher or missing ordering metadata produces unknown and does not replace the pinned publisher
+ok 13 - a foreign publisher or missing ordering metadata produces unknown and does not replace the pinned publisher
+  ---
+  duration_ms: 1.3762
+  type: 'test'
+  ...
+# Subtest: opaque u64 session identity and newer current evidence are checked independently of settling
+ok 14 - opaque u64 session identity and newer current evidence are checked independently of settling
+  ---
+  duration_ms: 1.9957
+  type: 'test'
+  ...
+# Subtest: a higher publication revision cannot renew a repeated plant or serial sample
+ok 15 - a higher publication revision cannot renew a repeated plant or serial sample
+  ---
+  duration_ms: 2.5441
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 227.0818

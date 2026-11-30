@@ -1,0 +1,44 @@
+{
+  "verdict": "FAIL against full-system hardware-faithful verification claims; useful partially closed-loop behavioral prototype",
+  "audit_date_local": "2026-11-16",
+  "timezone": "Asia/Calcutta",
+  "findings": {
+    "CRITICAL": 0,
+    "HIGH": 12,
+    "MEDIUM": 16,
+    "LOW": 6
+  },
+  "locked_manifest": {
+    "manifest_entries": 100,
+    "matched": 100,
+    "missing": [],
+    "mismatched": []
+  },
+  "protected_tree_preservation": {
+    "original_files": 172,
+    "unchanged_original_files": 172,
+    "added": 181,
+    "removed": 0,
+    "modified": 0
+  },
+  "git_status": "Unavailable: root is not a Git repository",
+  "unittest": {
+    "methods": 5,
+    "passed": 5,
+    "wall_s": 26.539
+  },
+  "scenarios": {
+    "total": 21,
+    "passed": 21,
+    "wall_s": 24.24
+  },
+  "adversarial_observations": 24,
+  "native_engines": {
+    "mujoco": "3.3.7 compiled MJCF; URDF compiled after in-memory import path adapter",
+    "pybullet": "Not run: package build requires unavailable Microsoft C++ compiler",
+    "webots_gazebo_isaac": "Not run; source/export inspection only"
+  },
+  "browser": "OBJ rendering and Start/E-stop observed; temporary server stopped",
+  "reference_count": 176,
+  "report_words": 7157
+}

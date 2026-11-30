@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297">
+<rect x="8" y="8" width="404" height="281" fill="none" stroke="#142c42" stroke-width="0.3"/>
+<text x="14" y="17" font-family="Arial, sans-serif" font-size="5" fill="#142c42" font-weight="bold">SOLARSWEEPER  /  D04  /  FLOATING ROLLER / SUSPENSION</text>
+<text x="14" y="24" font-family="Arial, sans-serif" font-size="2.8" fill="#657586">Side view X-Z at nominal coupon plane; forces and fit at actual module remain HOLD. Head assembly moves as one body.</text>
+<line x1="14" y1="28" x2="406" y2="28" stroke="#657586" stroke-width="0.35"/>
+<line x1="8" y1="275" x2="412" y2="275" stroke="#142c42" stroke-width="0.35"/>
+<text x="14" y="281" font-family="Arial, sans-serif" font-size="2.8" fill="#b45a15" font-weight="bold">HW-V1-A / EC01 | 2026-11-01 | mm | ENGINEERING LAYOUT - NOT FOR FABRICATION</text>
+<text x="14" y="286" font-family="Arial, sans-serif" font-size="2.5" fill="#657586">HOLD = supplier or measurement input. Do not scale this drawing. Read linked specification and validation gates.</text>
+<text x="395" y="283" font-family="Arial, sans-serif" font-size="3" fill="#142c42">4/10</text>
+<line x1="20" y1="213" x2="205" y2="213" stroke="#b45a15" stroke-width="0.6"/>
+<text x="20" y="224" font-family="Arial, sans-serif" font-size="2.8" fill="#b45a15">Z0 reference coupon / glass</text>
+<rect x="65" y="43" width="20" height="40" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<rect x="70" y="78" width="90" height="3" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<rect x="115" y="33" width="45" height="170" fill="none" stroke="#657586" stroke-width="0.3"/>
+<rect x="55" y="113" width="100" height="90" fill="none" stroke="#087c83" stroke-width="0.3"/>
+<circle cx="75" cy="189" r="25" fill="#cfebe2" stroke="#087c83" stroke-width="0.3"/>
+<circle cx="75" cy="189" r="20" fill="none" stroke="#657586" stroke-width="0.3"/>
+<circle cx="75" cy="189" r="4" fill="none" stroke="#142c42" stroke-width="0.3"/>
+<circle cx="135" cy="189" r="4" fill="none" stroke="#142c42" stroke-width="0.3"/>
+<circle cx="75" cy="127.7" r="20" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<circle cx="75" cy="127.7" r="9.55" fill="none" stroke="#142c42" stroke-width="0.3"/>
+<line x1="65.45" y1="127.7" x2="60.68" y2="189" stroke="#142c42" stroke-width="0.8"/>
+<line x1="84.55" y1="127.7" x2="89.32" y2="189" stroke="#142c42" stroke-width="0.8"/>
+<text x="22" y="40" font-family="Arial, sans-serif" font-size="2.8" fill="#142c42">Bridge centreZ150</text>
+<text x="100" y="68" font-family="Arial, sans-serif" font-size="2.7" fill="#142c42">90x45x3 shelf</text>
+<text x="132" y="88" font-family="Arial, sans-serif" font-size="2.7" fill="#142c42">170x45x3 drop</text>
+<text x="134" y="96" font-family="Arial, sans-serif" font-size="2.7" fill="#b45a15">Attachment HOLD</text>
+<line x1="75" y1="244" x2="135" y2="244" stroke="#657586" stroke-width="0.2"/>
+<line x1="73.5" y1="242.5" x2="76.5" y2="245.5" stroke="#657586" stroke-width="0.2"/>
+<line x1="133.5" y1="242.5" x2="136.5" y2="245.5" stroke="#657586" stroke-width="0.2"/>
+<rect x="93.88486328125" y="239.5" width="22.2302734375" height="4.3" fill="#ffffff" stroke="#ffffff" stroke-width="0.3"/>
+<text x="94.88486328125" y="243" font-family="Arial, sans-serif" font-size="2.8" fill="#142c42">60 roller-to-pivot</text>
+<line x1="32" y1="158" x2="32" y2="140" stroke="#087c83" stroke-width="0.5"/>
+<line x1="32" y1="140" x2="33.30489660233369" y2="142.70134130705804" stroke="#087c83" stroke-width="0.5"/>
+<line x1="32" y1="140" x2="30.69510339766631" y2="142.70134130705804" stroke="#087c83" stroke-width="0.5"/>
+<text x="17" y="134" font-family="Arial, sans-serif" font-size="2.7" fill="#142c42">Up5 / lift10</text>
+<text x="110" y="201" font-family="Arial, sans-serif" font-size="2.7" fill="#142c42">PivotX60,Z24</text>
+<text x="25" y="257" font-family="Arial, sans-serif" font-size="2.7" fill="#087c83">Nominal axisZ24; downstop&gt;=23; hard clearance&gt;=2 measured.</text>
+<line x1="35" y1="85" x2="35" y2="121" stroke="#087c83" stroke-width="0.5"/>
+<line x1="35" y1="85" x2="75" y2="85" stroke="#087c83" stroke-width="0.4" stroke-dasharray="2 1"/>
+<line x1="35" y1="121" x2="37" y2="125" stroke="#087c83" stroke-width="0.5"/>
+<line x1="37" y1="125" x2="33" y2="129" stroke="#087c83" stroke-width="0.5"/>
+<line x1="33" y1="129" x2="37" y2="133" stroke="#087c83" stroke-width="0.5"/>
+<line x1="37" y1="133" x2="33" y2="137" stroke="#087c83" stroke-width="0.5"/>
+<line x1="33" y1="137" x2="37" y2="141" stroke="#087c83" stroke-width="0.5"/>
+<line x1="37" y1="141" x2="33" y2="145" stroke="#087c83" stroke-width="0.5"/>
+<line x1="33" y1="145" x2="37" y2="149" stroke="#087c83" stroke-width="0.5"/>
+<line x1="37" y1="149" x2="33" y2="153" stroke="#087c83" stroke-width="0.5"/>
+<line x1="33" y1="153" x2="37" y2="157" stroke="#087c83" stroke-width="0.5"/>
+<line x1="37" y1="157" x2="33" y2="161" stroke="#087c83" stroke-width="0.5"/>
+<line x1="33" y1="161" x2="37" y2="165" stroke="#087c83" stroke-width="0.5"/>
+<line x1="37" y1="165" x2="33" y2="169" stroke="#087c83" stroke-width="0.5"/>
+<line x1="33" y1="169" x2="37" y2="173" stroke="#087c83" stroke-width="0.5"/>
+<line x1="37" y1="173" x2="33" y2="177" stroke="#087c83" stroke-width="0.5"/>
+<line x1="33" y1="177" x2="37" y2="181" stroke="#087c83" stroke-width="0.5"/>
+<line x1="37" y1="181" x2="35" y2="189" stroke="#087c83" stroke-width="0.5"/>
+<line x1="35" y1="189" x2="75" y2="189" stroke="#087c83" stroke-width="0.4" stroke-dasharray="2 1"/>
+<text x="40" y="100" font-family="Arial, sans-serif" font-size="2.6" fill="#087c83">Spring projection</text>
+<text x="40" y="107" font-family="Arial, sans-serif" font-size="2.6" fill="#087c83">Y +/-300; hookX0</text>
+<text x="224" y="41" font-family="Arial, sans-serif" font-size="3.2" fill="#142c42" font-weight="bold">HEAD / TRANSVERSE STACK</text>
+<line x1="234" y1="76" x2="391" y2="76" stroke="#142c42" stroke-width="1"/>
+<rect x="247" y="67" width="131" height="18" fill="#cfebe2" stroke="#142c42" stroke-width="0.3"/>
+<rect x="241" y="65" width="4" height="22" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<rect x="380" y="65" width="4" height="22" fill="#eaf1f5" stroke="#142c42" stroke-width="0.3"/>
+<text x="244" y="58" font-family="Arial, sans-serif" font-size="2.8" fill="#142c42">Bearing CL -335 / +335</text>
+<line x1="247" y1="99" x2="378" y2="99" stroke="#657586" stroke-width="0.2"/>
+<line x1="245.5" y1="97.5" x2="248.5" y2="100.5" stroke="#657586" stroke-width="0.2"/>
+<line x1="376.5" y1="97.5" x2="379.5" y2="100.5" stroke="#657586" stroke-width="0.2"/>
+<rect x="296.791796875" y="94.5" width="31.416406249999998" height="4.3" fill="#ffffff" stroke="#ffffff" stroke-width="0.3"/>
+<text x="297.791796875" y="98" font-family="Arial, sans-serif" font-size="2.8" fill="#142c42">630 active core / sleeve</text>
+<line x1="234" y1="113" x2="391" y2="113" stroke="#657586" stroke-width="0.2"/>
+<line x1="232.5" y1="111.5" x2="235.5" y2="114.5" stroke="#657586" stroke-width="0.2"/>
+<line x1="389.5" y1="111.5" x2="392.5" y2="114.5" stroke="#657586" stroke-width="0.2"/>
+<rect x="294.41630859375" y="108.5" width="36.167382812499994" height="4.3" fill="#ffffff" stroke="#ffffff" stroke-width="0.3"/>
+<text x="295.41630859375" y="112" font-family="Arial, sans-serif" font-size="2.8" fill="#142c42">740 shaft; core ends +/-315</text>
+<text x="224" y="130.0" font-family="Arial, sans-serif" font-size="2.7" fill="#142c42">CoreOD40 wall1.5; approximate finishedOD50. Shaft8; bearing span670. Clamped hubs,608-2RS.20T motor /30T roller,HTD3M9 belt198, motor</text>
+<text x="224" y="134.05" font-family="Arial, sans-serif" font-size="2.7" fill="#142c42">centre61.3 +/-3.</text>
+<text x="224" y="141.1" font-family="Arial, sans-serif" font-size="2.7" fill="#142c42">Two retained extension springs0.15 N/mm nearroller,Y +/-300. Adjustable upper anchors30 mm range; measure complete wet head mass AND</text>
+<text x="224" y="145.15" font-family="Arial, sans-serif" font-size="2.7" fill="#142c42">unbalanced moment.</text>
+<text x="224" y="152.2" font-family="Arial, sans-serif" font-size="2.7" fill="#142c42">Analytical head mass1.3 kg, CG20: zero-spring reaction8.502 N. Static coupon start3 N -&gt;18.34 mm spring extension only if initial tension iszero.</text>
+<text x="224" y="159.25" font-family="Arial, sans-serif" font-size="2.7" fill="#142c42">Working force depends on stroke and brush drag.2-6 N is a coupon test range, not a panel-safe limit. Map both rotation directions and wet sleeve</text>
+<text x="224" y="163.3" font-family="Arial, sans-serif" font-size="2.7" fill="#142c42">mass.</text>
+<text x="224" y="170.35" font-family="Arial, sans-serif" font-size="2.7" fill="#142c42">Fixed dropY350/headY335,12facegap,8x40pivotstubs. Motor bodyinboard+Y; leftplate notch. Supplier envelope/fasteners and sweep HOLD.</text>
+</svg>

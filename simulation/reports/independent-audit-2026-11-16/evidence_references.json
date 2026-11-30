@@ -1,0 +1,706 @@
+[
+  {
+    "path": "simulation/reports/independent-audit-2026-11-16/audited_simulation_sha256.json",
+    "line": 1
+  },
+  {
+    "path": "design-baseline/hardware-v1/README.md",
+    "line": 8
+  },
+  {
+    "path": "design-baseline/hardware-v1/validation.md",
+    "line": 20
+  },
+  {
+    "path": "simulation/reports/independent-audit-2026-11-16/integrity_after.json",
+    "line": 1
+  },
+  {
+    "path": "simulation/reports/independent-audit-2026-11-16/unittest.log",
+    "line": 1
+  },
+  {
+    "path": "simulation/reports/independent-audit-2026-11-16/scenarios.log",
+    "line": 1
+  },
+  {
+    "path": "simulation/reports/independent-audit-2026-11-16/adversarial_results.json",
+    "line": 1
+  },
+  {
+    "path": "simulation/reports/independent-audit-2026-11-16/edge_case_results.json",
+    "line": 1
+  },
+  {
+    "path": "simulation/reports/independent-audit-2026-11-16/engine_results.json",
+    "line": 1
+  },
+  {
+    "path": "simulation/reports/independent-audit-2026-11-16/browser_observation.json",
+    "line": 1
+  },
+  {
+    "path": "simulation/reports/independent-audit-2026-11-16/integrity_after.json",
+    "line": 1
+  },
+  {
+    "path": "simulation/reports/independent-audit-2026-11-16/git_status.log",
+    "line": 1
+  },
+  {
+    "path": "simulation/sim/config.py",
+    "line": 77
+  },
+  {
+    "path": "simulation/cad_assets/export_cad.py",
+    "line": 217
+  },
+  {
+    "path": "simulation/cad_assets/export_cad.py",
+    "line": 276
+  },
+  {
+    "path": "simulation/cloud/dashboard/app.js",
+    "line": 327
+  },
+  {
+    "path": "simulation/cad_assets/export_cad.py",
+    "line": 127
+  },
+  {
+    "path": "simulation/cad_assets/export_cad.py",
+    "line": 139
+  },
+  {
+    "path": "simulation/tests/test_full_pipeline.py",
+    "line": 82
+  },
+  {
+    "path": "simulation/sim/physics_3d.py",
+    "line": 91
+  },
+  {
+    "path": "simulation/cad_assets/export_cad.py",
+    "line": 442
+  },
+  {
+    "path": "simulation/cad_assets/export_cad.py",
+    "line": 464
+  },
+  {
+    "path": "simulation/cloud/dashboard/app.js",
+    "line": 32
+  },
+  {
+    "path": "simulation/cad_assets/export_cad.py",
+    "line": 493
+  },
+  {
+    "path": "simulation/cad_assets/export_cad.py",
+    "line": 502
+  },
+  {
+    "path": "simulation/cad_assets/export_cad.py",
+    "line": 518
+  },
+  {
+    "path": "simulation/cad_assets/export_cad.py",
+    "line": 411
+  },
+  {
+    "path": "simulation/cad_assets/export_cad.py",
+    "line": 531
+  },
+  {
+    "path": "simulation/cad_assets/export_cad.py",
+    "line": 645
+  },
+  {
+    "path": "simulation/cad_assets/export_cad.py",
+    "line": 252
+  },
+  {
+    "path": "simulation/cad_assets/export_cad.py",
+    "line": 276
+  },
+  {
+    "path": "simulation/cad_assets/export_cad.py",
+    "line": 284
+  },
+  {
+    "path": "design-baseline/hardware-v1/cad/assembly-envelopes.json",
+    "line": 1
+  },
+  {
+    "path": "simulation/sim/pico_sil.py",
+    "line": 488
+  },
+  {
+    "path": "simulation/sim/environment.py",
+    "line": 119
+  },
+  {
+    "path": "simulation/sim/environment.py",
+    "line": 156
+  },
+  {
+    "path": "simulation/sim/sensors_actuators.py",
+    "line": 145
+  },
+  {
+    "path": "simulation/sim/environment.py",
+    "line": 175
+  },
+  {
+    "path": "simulation/sim/environment.py",
+    "line": 187
+  },
+  {
+    "path": "simulation/sim/config.py",
+    "line": 129
+  },
+  {
+    "path": "simulation/sim/pico_sil.py",
+    "line": 537
+  },
+  {
+    "path": "design-baseline/hardware-v1/electrical.md",
+    "line": 66
+  },
+  {
+    "path": "simulation/sim/physics_3d.py",
+    "line": 204
+  },
+  {
+    "path": "simulation/sim/physics_3d.py",
+    "line": 220
+  },
+  {
+    "path": "simulation/sim/pico_sil.py",
+    "line": 656
+  },
+  {
+    "path": "simulation/sim/config.py",
+    "line": 108
+  },
+  {
+    "path": "simulation/sim/physics_3d.py",
+    "line": 151
+  },
+  {
+    "path": "simulation/sim/physics_3d.py",
+    "line": 249
+  },
+  {
+    "path": "design-baseline/hardware-v1/tools/calculate.py",
+    "line": 46
+  },
+  {
+    "path": "simulation/sim/sensors_actuators.py",
+    "line": 136
+  },
+  {
+    "path": "simulation/sim/sensors_actuators.py",
+    "line": 167
+  },
+  {
+    "path": "simulation/sim/sensors_actuators.py",
+    "line": 197
+  },
+  {
+    "path": "design-baseline/hardware-v1/electrical.md",
+    "line": 54
+  },
+  {
+    "path": "design-baseline/hardware-v1/electrical.md",
+    "line": 62
+  },
+  {
+    "path": "simulation/sim/sensors_actuators.py",
+    "line": 145
+  },
+  {
+    "path": "simulation/sim/environment.py",
+    "line": 138
+  },
+  {
+    "path": "simulation/sim/environment.py",
+    "line": 147
+  },
+  {
+    "path": "design-baseline/hardware-v1/calculations/results.json",
+    "line": 49
+  },
+  {
+    "path": "simulation/sim/environment.py",
+    "line": 229
+  },
+  {
+    "path": "simulation/cloud/dashboard/index.html",
+    "line": 46
+  },
+  {
+    "path": "simulation/README.md",
+    "line": 39
+  },
+  {
+    "path": "simulation/sim/pico_sil.py",
+    "line": 17
+  },
+  {
+    "path": "simulation/sim/pico_sil.py",
+    "line": 295
+  },
+  {
+    "path": "simulation/tests/test_full_pipeline.py",
+    "line": 118
+  },
+  {
+    "path": "design-baseline/hardware-v1/interfaces.md",
+    "line": 59
+  },
+  {
+    "path": "simulation/sim/pico_sil.py",
+    "line": 153
+  },
+  {
+    "path": "simulation/sim/pico_sil.py",
+    "line": 358
+  },
+  {
+    "path": "simulation/sim/pico_sil.py",
+    "line": 542
+  },
+  {
+    "path": "simulation/sim/pico_sil.py",
+    "line": 566
+  },
+  {
+    "path": "simulation/sim/pico_sil.py",
+    "line": 596
+  },
+  {
+    "path": "design-baseline/hardware-v1/electrical.md",
+    "line": 54
+  },
+  {
+    "path": "design-baseline/hardware-v1/electrical.md",
+    "line": 68
+  },
+  {
+    "path": "design-baseline/hardware-v1/electrical.md",
+    "line": 74
+  },
+  {
+    "path": "simulation/sim/pico_sil.py",
+    "line": 67
+  },
+  {
+    "path": "simulation/sim/pico_sil.py",
+    "line": 124
+  },
+  {
+    "path": "simulation/sim/pico_sil.py",
+    "line": 380
+  },
+  {
+    "path": "simulation/edge/daemon.py",
+    "line": 203
+  },
+  {
+    "path": "design-baseline/hardware-v1/bench/commissioning-profile.json",
+    "line": 11
+  },
+  {
+    "path": "design-baseline/hardware-v1/interfaces.md",
+    "line": 21
+  },
+  {
+    "path": "simulation/sim/pico_sil.py",
+    "line": 579
+  },
+  {
+    "path": "simulation/sim/pico_sil.py",
+    "line": 591
+  },
+  {
+    "path": "simulation/sim/pico_sil.py",
+    "line": 613
+  },
+  {
+    "path": "simulation/sim/pico_sil.py",
+    "line": 646
+  },
+  {
+    "path": "simulation/edge/daemon.py",
+    "line": 335
+  },
+  {
+    "path": "design-baseline/hardware-v1/electrical.md",
+    "line": 62
+  },
+  {
+    "path": "simulation/sim/pico_sil.py",
+    "line": 477
+  },
+  {
+    "path": "simulation/sim/pico_sil.py",
+    "line": 502
+  },
+  {
+    "path": "simulation/sim/pico_sil.py",
+    "line": 554
+  },
+  {
+    "path": "simulation/sim/sensors_actuators.py",
+    "line": 94
+  },
+  {
+    "path": "simulation/sim/sensors_actuators.py",
+    "line": 117
+  },
+  {
+    "path": "simulation/sim/pico_sil.py",
+    "line": 482
+  },
+  {
+    "path": "simulation/sim/pico_sil.py",
+    "line": 512
+  },
+  {
+    "path": "design-baseline/hardware-v1/electrical.md",
+    "line": 34
+  },
+  {
+    "path": "simulation/sim/pico_sil.py",
+    "line": 417
+  },
+  {
+    "path": "simulation/sim/pico_sil.py",
+    "line": 435
+  },
+  {
+    "path": "simulation/sim/pico_sil.py",
+    "line": 453
+  },
+  {
+    "path": "design-baseline/hardware-v1/interfaces.md",
+    "line": 25
+  },
+  {
+    "path": "design-baseline/hardware-v1/interfaces.md",
+    "line": 32
+  },
+  {
+    "path": "simulation/sim/pico_sil.py",
+    "line": 168
+  },
+  {
+    "path": "simulation/sim/pico_sil.py",
+    "line": 240
+  },
+  {
+    "path": "simulation/sim/pico_sil.py",
+    "line": 277
+  },
+  {
+    "path": "simulation/sim/pico_sil.py",
+    "line": 423
+  },
+  {
+    "path": "design-baseline/hardware-v1/tools/protocol.py",
+    "line": 44
+  },
+  {
+    "path": "design-baseline/hardware-v1/interfaces.md",
+    "line": 34
+  },
+  {
+    "path": "simulation/sim/pico_sil.py",
+    "line": 168
+  },
+  {
+    "path": "simulation/sim/pico_sil.py",
+    "line": 257
+  },
+  {
+    "path": "simulation/edge/camera_synth.py",
+    "line": 100
+  },
+  {
+    "path": "simulation/edge/vision.py",
+    "line": 80
+  },
+  {
+    "path": "simulation/edge/daemon.py",
+    "line": 317
+  },
+  {
+    "path": "simulation/sim/config.py",
+    "line": 139
+  },
+  {
+    "path": "simulation/sim/config.py",
+    "line": 173
+  },
+  {
+    "path": "simulation/edge/daemon.py",
+    "line": 289
+  },
+  {
+    "path": "design-baseline/hardware-v1/bench/telemetry-schema.json",
+    "line": 12
+  },
+  {
+    "path": "simulation/edge/daemon.py",
+    "line": 236
+  },
+  {
+    "path": "simulation/edge/daemon.py",
+    "line": 250
+  },
+  {
+    "path": "simulation/edge/daemon.py",
+    "line": 277
+  },
+  {
+    "path": "simulation/sim/pico_sil.py",
+    "line": 204
+  },
+  {
+    "path": "design-baseline/hardware-v1/interfaces.md",
+    "line": 51
+  },
+  {
+    "path": "simulation/edge/daemon.py",
+    "line": 349
+  },
+  {
+    "path": "simulation/edge/daemon.py",
+    "line": 382
+  },
+  {
+    "path": "simulation/edge/daemon.py",
+    "line": 419
+  },
+  {
+    "path": "simulation/edge/daemon.py",
+    "line": 447
+  },
+  {
+    "path": "simulation/edge/vision.py",
+    "line": 74
+  },
+  {
+    "path": "simulation/edge/vision.py",
+    "line": 107
+  },
+  {
+    "path": "simulation/edge/vision.py",
+    "line": 173
+  },
+  {
+    "path": "simulation/edge/vision.py",
+    "line": 205
+  },
+  {
+    "path": "simulation/edge/vision.py",
+    "line": 216
+  },
+  {
+    "path": "simulation/edge/daemon.py",
+    "line": 45
+  },
+  {
+    "path": "simulation/edge/daemon.py",
+    "line": 50
+  },
+  {
+    "path": "simulation/edge/daemon.py",
+    "line": 151
+  },
+  {
+    "path": "simulation/edge/daemon.py",
+    "line": 349
+  },
+  {
+    "path": "simulation/edge/vision.py",
+    "line": 218
+  },
+  {
+    "path": "simulation/sim/scenarios.py",
+    "line": 214
+  },
+  {
+    "path": "simulation/sim/pico_sil.py",
+    "line": 479
+  },
+  {
+    "path": "simulation/sim/physics_3d.py",
+    "line": 226
+  },
+  {
+    "path": "simulation/cloud/dashboard/app.js",
+    "line": 73
+  },
+  {
+    "path": "simulation/cloud/dashboard/app.js",
+    "line": 239
+  },
+  {
+    "path": "simulation/cloud/dashboard/app.js",
+    "line": 351
+  },
+  {
+    "path": "simulation/cloud/broker_backend.py",
+    "line": 105
+  },
+  {
+    "path": "simulation/edge/daemon.py",
+    "line": 227
+  },
+  {
+    "path": "simulation/edge/daemon.py",
+    "line": 407
+  },
+  {
+    "path": "simulation/cloud/broker_backend.py",
+    "line": 244
+  },
+  {
+    "path": "simulation/cloud/broker_backend.py",
+    "line": 300
+  },
+  {
+    "path": "simulation/cloud/broker_backend.py",
+    "line": 325
+  },
+  {
+    "path": "simulation/edge/daemon.py",
+    "line": 127
+  },
+  {
+    "path": "simulation/edge/daemon.py",
+    "line": 297
+  },
+  {
+    "path": "simulation/cloud/broker_backend.py",
+    "line": 208
+  },
+  {
+    "path": "simulation/sim/scenarios.py",
+    "line": 168
+  },
+  {
+    "path": "simulation/cloud/broker_backend.py",
+    "line": 24
+  },
+  {
+    "path": "simulation/cloud/broker_backend.py",
+    "line": 65
+  },
+  {
+    "path": "simulation/cloud/broker_backend.py",
+    "line": 163
+  },
+  {
+    "path": "simulation/cloud/broker_backend.py",
+    "line": 179
+  },
+  {
+    "path": "simulation/sim/scenarios.py",
+    "line": 227
+  },
+  {
+    "path": "simulation/run_simulation.py",
+    "line": 185
+  },
+  {
+    "path": "simulation/run_simulation.py",
+    "line": 194
+  },
+  {
+    "path": "simulation/cloud/broker_backend.py",
+    "line": 197
+  },
+  {
+    "path": "simulation/cloud/broker_backend.py",
+    "line": 269
+  },
+  {
+    "path": "simulation/cloud/broker_backend.py",
+    "line": 414
+  },
+  {
+    "path": "simulation/cloud/broker_backend.py",
+    "line": 469
+  },
+  {
+    "path": "simulation/reports/independent-audit-2026-11-16/cli_serve_scenario.log",
+    "line": 1
+  },
+  {
+    "path": "simulation/edge/daemon.py",
+    "line": 127
+  },
+  {
+    "path": "simulation/edge/daemon.py",
+    "line": 294
+  },
+  {
+    "path": "simulation/sim/pico_sil.py",
+    "line": 151
+  },
+  {
+    "path": "simulation/cloud/broker_backend.py",
+    "line": 127
+  },
+  {
+    "path": "simulation/cloud/broker_backend.py",
+    "line": 421
+  },
+  {
+    "path": "simulation/cloud/dashboard/app.js",
+    "line": 139
+  },
+  {
+    "path": "simulation/cloud/dashboard/app.js",
+    "line": 154
+  },
+  {
+    "path": "simulation/cloud/dashboard/app.js",
+    "line": 239
+  },
+  {
+    "path": "simulation/cloud/dashboard/app.js",
+    "line": 484
+  },
+  {
+    "path": "simulation/cloud/dashboard/app.js",
+    "line": 597
+  },
+  {
+    "path": "design-baseline/hardware-v1/interfaces.md",
+    "line": 49
+  },
+  {
+    "path": "simulation/sim/scenarios.py",
+    "line": 292
+  },
+  {
+    "path": "simulation/sim/scenarios.py",
+    "line": 457
+  },
+  {
+    "path": "simulation/tests/test_full_pipeline.py",
+    "line": 238
+  },
+  {
+    "path": "simulation/tests/test_full_pipeline.py",
+    "line": 257
+  },
+  {
+    "path": "simulation/tests/test_full_pipeline.py",
+    "line": 301
+  }
+]

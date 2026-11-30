@@ -1,0 +1,64 @@
+{
+  "hf-solar-sweeper": {
+    "branch": "main",
+    "sha": "ce082569b1cb817482955ca0f3c1895fa9634c9a",
+    "tracked_file_count": 8,
+    "weights": {},
+    "served_asset": {
+      "url": "https://rohanmalhotracodes-solar-sweeper.static.hf.space/assets/index-_36oD-p4.js",
+      "sha256": "ee36c7f0df048e47036ce58b0201decb49d51a5baa5671fb695395d92a7eacba",
+      "matches_space_git_blob": true,
+      "runtime_metadata": "static / RUNNING"
+    }
+  },
+  "MiffyTheHuman_solar-panel-edge-inference": {
+    "branch": "main",
+    "sha": "6b7777d54606762770145577eac303ceca059214",
+    "tracked_file_count": 21,
+    "weights": {
+      "edge_inference/models/best_nano_int8.onnx": {
+        "sha256": "6b4af5304b7e9c2709468a6f331e0ca85d185652cfe270ff242636ccf423adf0",
+        "bytes": 3355619
+      },
+      "edge_inference/models/mobilenet_binary_int8.onnx": {
+        "sha256": "cea3e9dd26983d82c15279bec5a4331a112f9a227fb2e88c196be0d43c752c6e",
+        "bytes": 1659251
+      }
+    }
+  },
+  "RitwikGupta-0501_Solar-Sweeper-Edge-Daemon": {
+    "branch": "master",
+    "sha": "a46294417f5b1c05758e7ddd5b919dcad9649eee",
+    "tracked_file_count": 86,
+    "weights": {}
+  },
+  "rohanmalhotracodes_Capstone": {
+    "branch": "main",
+    "sha": "8236dff2c2180577dc71301c849064ae10ba1053",
+    "tracked_file_count": 86,
+    "weights": {}
+  },
+  "vanshbhasin100_autonomous-solar-panel-cleaning-module": {
+    "branch": "main",
+    "sha": "f95d2c3ab15147f5768264a77bae119330bcb5d2",
+    "tracked_file_count": 11,
+    "weights": {
+      "best_nano.pt": {
+        "sha256": "d4d08b0ca6cc2db91142ade641a97e7c0baa4347029b2a0fd1dc08bc5fc00e39",
+        "bytes": 6253418
+      },
+      "best_nano.torchscript": {
+        "sha256": "6ac4e16ccb09a3efbca9b26c1db57092a7ba96968ac1b27ffbf3e2030b7cc761",
+        "bytes": 12427182
+      },
+      "mobilenet_binary_best.pth": {
+        "sha256": "33fa1ba060f9347c02878281f282df657936b2d5ee9f2e82dc7d94aca59c6a30",
+        "bytes": 6204355
+      },
+      "mobilenet_binary_traced.pt": {
+        "sha256": "40a8e55f4a55e0dae17b36dd8604f5be93796a4834885f2d8b0b2fac574a9a15",
+        "bytes": 6487635
+      }
+    }
+  }
+}

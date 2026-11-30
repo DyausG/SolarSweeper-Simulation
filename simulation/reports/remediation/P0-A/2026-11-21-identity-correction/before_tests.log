@@ -1,0 +1,221 @@
+TAP version 13
+# 500 ms from the prior valid observation: Stop: outputs off confirmed by serial · Model settling: quiet for 100 ms (synthetic) | EMERGENCY_STOP
+# Subtest: watchdog boot change cannot extend the old serial confirmation
+not ok 1 - watchdog boot change cannot extend the old serial confirmation
+  ---
+  duration_ms: 8.6564
+  type: 'test'
+  location: 'simulation\\reports\\remediation\\P0-A\\2026-11-21-signoff-review\\review_probe.cjs:15:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input was expected to not match the regular expression /outputs off confirmed by serial/. Input:
+    
+    'Stop: outputs off confirmed by serial · Model settling: quiet for 100 ms (synthetic)'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'Stop: outputs off confirmed by serial · Model settling: quiet for 100 ms (synthetic)'
+  operator: 'doesNotMatch'
+  stack: |-
+    TestContext.<anonymous> (simulation\reports\remediation\P0-A\2026-11-21-signoff-review\review_probe.cjs:25:10)
+    async Test.run (node:internal/test_runner/test:1332:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+  ...
+# After repeating the superseded-session response: Stop: outputs off confirmed by serial · Model settling: quiet for 100 ms (synthetic) | EMERGENCY_STOP
+# Subtest: repeated snapshot from a superseded session cannot restore confirmation
+not ok 2 - repeated snapshot from a superseded session cannot restore confirmation
+  ---
+  duration_ms: 6.7298
+  type: 'test'
+  location: 'simulation\\reports\\remediation\\P0-A\\2026-11-21-signoff-review\\review_probe.cjs:28:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input was expected to not match the regular expression /outputs off confirmed by serial/. Input:
+    
+    'Stop: outputs off confirmed by serial · Model settling: quiet for 100 ms (synthetic)'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'Stop: outputs off confirmed by serial · Model settling: quiet for 100 ms (synthetic)'
+  operator: 'doesNotMatch'
+  stack: |-
+    TestContext.<anonymous> (simulation\reports\remediation\P0-A\2026-11-21-signoff-review\review_probe.cjs:40:10)
+    async Test.run (node:internal/test_runner/test:1332:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+  ...
+# Subtest: loss of state polling expires both badges at 500 ms even while fleet succeeds
+ok 3 - loss of state polling expires both badges at 500 ms even while fleet succeeds
+  ---
+  duration_ms: 9.9853
+  type: 'test'
+  ...
+# Subtest: fresh pending stop appears even when fleet fetch fails, then confirmation recovers
+ok 4 - fresh pending stop appears even when fleet fetch fails, then confirmation recovers
+  ---
+  duration_ms: 2.2611
+  type: 'test'
+  ...
+# Subtest: identical and older successful snapshots cannot extend either observation
+ok 5 - identical and older successful snapshots cannot extend either observation
+  ---
+  duration_ms: 2.3561
+  type: 'test'
+  ...
+# Subtest: a running plant does not renew an unchanged serial observation
+ok 6 - a running plant does not renew an unchanged serial observation
+  ---
+  duration_ms: 2.0729
+  type: 'test'
+  ...
+# Subtest: delayed data spends the freshness budget and timed-out data cannot restore it
+ok 7 - delayed data spends the freshness budget and timed-out data cannot restore it
+  ---
+  duration_ms: 2.6399
+  type: 'test'
+  ...
+# Subtest: a state request with a hung body expires and leaves polling able to recover
+ok 8 - a state request with a hung body expires and leaves polling able to recover
+  ---
+  duration_ms: 1.9553
+  type: 'test'
+  ...
+# Subtest: missing or invalid observations are unknown and cannot create affirmative labels
+ok 9 - missing or invalid observations are unknown and cannot create affirmative labels
+  ---
+  duration_ms: 1.3065
+  type: 'test'
+  ...
+# Subtest: HTTP error or a hung fleet body cannot hold back fresh stop data
+ok 10 - HTTP error or a hung fleet body cannot hold back fresh stop data
+  ---
+  duration_ms: 1.9177
+  type: 'test'
+  ...
+# Subtest: server-reported serial age consumes the budget independently of settling
+ok 11 - server-reported serial age consumes the budget independently of settling
+  ---
+  duration_ms: 2.6394
+  type: 'test'
+  ...
+# Subtest: watchdog reboot cannot carry the previous boot confirmation past its deadline
+not ok 12 - watchdog reboot cannot carry the previous boot confirmation past its deadline
+  ---
+  duration_ms: 2.2075
+  type: 'test'
+  location: 'simulation\\tests\\test_dashboard_stop_freshness.cjs:262:1'
+  failureType: 'testCodeFailure'
+  error: 'the previous boot sample must never get a new deadline'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'Stop: outputs off confirmed by serial · Model settling: quiet for 100 ms (synthetic)'
+  operator: 'doesNotMatch'
+  stack: |-
+    TestContext.<anonymous> (simulation\tests\test_dashboard_stop_freshness.cjs:274:10)
+    async Test.run (node:internal/test_runner/test:1332:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+  ...
+# Subtest: a superseded-session replay restores neither affirmative badge
+not ok 13 - a superseded-session replay restores neither affirmative badge
+  ---
+  duration_ms: 3.1454
+  type: 'test'
+  location: 'simulation\\tests\\test_dashboard_stop_freshness.cjs:280:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input was expected to not match the regular expression /outputs off confirmed by serial/. Input:
+    
+    'Stop: outputs off confirmed by serial · Model settling: quiet for 100 ms (synthetic)'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'Stop: outputs off confirmed by serial · Model settling: quiet for 100 ms (synthetic)'
+  operator: 'doesNotMatch'
+  stack: |-
+    TestContext.<anonymous> (simulation\tests\test_dashboard_stop_freshness.cjs:296:10)
+    async Test.run (node:internal/test_runner/test:1332:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+  ...
+# Subtest: an unseen older identity cannot replace the current snapshot or block ordered recovery
+not ok 14 - an unseen older identity cannot replace the current snapshot or block ordered recovery
+  ---
+  duration_ms: 1.7756
+  type: 'test'
+  location: 'simulation\\tests\\test_dashboard_stop_freshness.cjs:300:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /requested \/ UNCONFIRMED/. Input:
+    
+    'Stop: outputs off confirmed by serial · Model settling: quiet for 100 ms (synthetic)'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'Stop: outputs off confirmed by serial · Model settling: quiet for 100 ms (synthetic)'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (simulation\tests\test_dashboard_stop_freshness.cjs:312:10)
+    async Test.run (node:internal/test_runner/test:1332:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+  ...
+# Subtest: a foreign publisher or missing ordering metadata produces unknown and does not replace the pinned publisher
+not ok 15 - a foreign publisher or missing ordering metadata produces unknown and does not replace the pinned publisher
+  ---
+  duration_ms: 2.1523
+  type: 'test'
+  location: 'simulation\\tests\\test_dashboard_stop_freshness.cjs:319:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    undefined !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (simulation\tests\test_dashboard_stop_freshness.cjs:327:10)
+    async Test.run (node:internal/test_runner/test:1332:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+  ...
+# Subtest: opaque u64 session identity and newer current evidence are checked independently of settling
+not ok 16 - opaque u64 session identity and newer current evidence are checked independently of settling
+  ---
+  duration_ms: 1.4529
+  type: 'test'
+  location: 'simulation\\tests\\test_dashboard_stop_freshness.cjs:337:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input was expected to not match the regular expression /outputs off confirmed by serial/. Input:
+    
+    'Stop: outputs off confirmed by serial · Model settling: quiet for 100 ms (synthetic)'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'Stop: outputs off confirmed by serial · Model settling: quiet for 100 ms (synthetic)'
+  operator: 'doesNotMatch'
+  stack: |-
+    TestContext.<anonymous> (simulation\tests\test_dashboard_stop_freshness.cjs:344:10)
+    async Test.run (node:internal/test_runner/test:1332:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+  ...
+# Subtest: a higher publication revision cannot renew a repeated plant or serial sample
+ok 17 - a higher publication revision cannot renew a repeated plant or serial sample
+  ---
+  duration_ms: 2.0973
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 10
+# fail 7
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 183.6724

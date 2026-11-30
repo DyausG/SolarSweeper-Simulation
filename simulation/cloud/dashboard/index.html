@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SolarSweeper HW-V1-A — 3D Digital Twin & SIL Telemetry</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <h1>SolarSweeper <span class="badge">HW-V1-A / EC01</span></h1>
+        <p class="subtitle">3D CAD Physics Digital Twin · Pico H SIL · Edge AI · Fleet Telemetry</p>
+      </div>
+    </div>
+
+    <div class="controls">
+      <select id="scenario-select" aria-label="Select scenario"></select>
+      <button id="btn-load" class="btn">Load</button>
+      <button id="btn-start" class="btn btn-primary">Start Cleaning</button>
+      <button id="btn-pause" class="btn">Pause</button>
+      <button id="btn-reset" class="btn">Reset</button>
+      <select id="speed-select" aria-label="Simulation speed">
+        <option value="1">1× Real-Time</option>
+        <option value="2" selected>2× Speed</option>
+        <option value="5">5× Speed</option>
+        <option value="10">10× Fast</option>
+      </select>
+      <button id="btn-estop" class="btn btn-estop">E-STOP</button>
+    </div>
+  </header>
+
+  <section class="status-strip">
+    <div class="pill"><span class="k">Scenario</span><span id="val-scenario" class="v">-</span></div>
+    <div class="pill"><span class="k">Edge FSM</span><span id="val-fsm" class="v tag">IDLE</span></div>
+    <div class="pill"><span class="k">Pico State</span><span id="val-pico" class="v tag">DISARMED</span></div>
+    <div class="pill"><span class="k">Sim Time</span><span id="val-time" class="v">0.0 s</span></div>
+    <div class="pill"><span class="k">X Position</span><span id="val-x" class="v">0.0 mm</span></div>
+    <div class="pill"><span class="k">Cleanliness</span><span id="val-clean" class="v">0.0%</span></div>
+    <div class="pill"><span class="k">PR (IEC 61724-1)</span><span id="val-pr" class="v">0.00</span></div>
+    <div class="pill"><span class="k">Water Left</span><span id="val-water" class="v">1000 mL</span></div>
+    <div class="pill"><span class="k">MQTT / DB</span><span id="val-mqtt" class="v">0 / 0</span></div>
+  </section>
+
+  <main class="grid-layout">
+    <!-- Left / Primary: Real 3D CAD Digital Twin Viewport -->
+    <section class="card cad-card">
+      <div class="card-head">
+        <h2>3D CAD Physical Twin (HW-V1-A Exported OBJ Meshes)</h2>
+        <div class="view-buttons">
+          <button class="btn-sm" data-view="iso">Isometric</button>
+          <button class="btn-sm" data-view="top">Top-Down</button>
+          <button class="btn-sm" data-view="side">Side</button>
+          <button class="btn-sm" data-view="head">Roller Close-Up</button>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="gl-canvas" width="960" height="540"></canvas>
+        <div class="hud-overlay">
+          <div>Drag: Orbit · Scroll: Zoom · Mesh: <span id="mesh-status">Loading OBJ CAD...</span></div>
+          <div id="hud-zones">Zones: A[OFF] B[OFF] C[OFF]</div>
+          <div id="hud-stop">Stop: unknown · Model settling: unknown</div>
+        </div>
+      </div>
+      <div class="fault-bar">
+        <span class="fault-label">Fault Injection:</span>
+        <button class="btn-fault" data-fault="stall">Motor Stall</button>
+        <button class="btn-fault" data-fault="belt_slip">Belt Slip (9mm)</button>
+        <button class="btn-fault" data-fault="roller_jam">Roller Jam</button>
+        <button class="btn-fault" data-fault="low_water">Low Water (&lt;200mL)</button>
+        <button class="btn-fault" data-fault="leak">Fluid Leak</button>
+        <button class="btn-fault" data-fault="watchdog_hang">Pico Hang (WD)</button>
+        <button class="btn-fault" data-fault="crc_noise">USB CRC Noise</button>
+        <button class="btn-fault" data-fault="network_outage">Toggle Network Drop</button>
+      </div>
+    </section>
+
+    <!-- Right: Overhead Camera & Edge AI Perception + 2D Grid -->
+    <section class="card vision-card">
+      <div class="card-head">
+        <h2>Overhead Camera (IMX708) & Edge AI Perception</h2>
+        <span id="val-vision-action" class="badge-action">WAITING</span>
+      </div>
+      <div class="camera-wrap">
+        <img id="camera-img" alt="Overhead Synthetic Camera Feed" />
+        <canvas id="vision-overlay" width="640" height="368"></canvas>
+      </div>
+      <div class="vision-metrics">
+        <div><span>Dust Est:</span> <strong id="v-dust">0.00</strong></div>
+        <div><span>Glare:</span> <strong id="v-glare">0.0%</strong></div>
+        <div><span>Zone Mask:</span> <strong id="v-mask">0b000</strong></div>
+        <div><span>Latency:</span> <strong id="v-lat">0 ms</strong></div>
+        <div><span>Lens Check:</span> <strong id="v-lens">OK</strong></div>
+      </div>
+
+      <h3 class="sub-head">2D Surface Soiling & Cleaning Progress</h3>
+      <div class="progress-grid">
+        <div class="metric-box">
+          <span class="m-label">Coverage</span>
+          <span id="m-cov" class="m-val">0.0%</span>
+        </div>
+        <div class="metric-box">
+          <span class="m-label">Dust Removed</span>
+          <span id="m-dust-rem" class="m-val">0.0%</span>
+        </div>
+        <div class="metric-box">
+          <span class="m-label">Stubborn Removed</span>
+          <span id="m-stub-rem" class="m-val">0.0%</span>
+        </div>
+        <div class="metric-box">
+          <span class="m-label">Water Delivered</span>
+          <span id="m-water-used" class="m-val">0.0 mL</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Left: Hardware, Mechanics & COBS Protocol Telemetry -->
+    <section class="card telem-card">
+      <div class="card-head">
+        <h2>Embedded SIL, Mechanics & Power Telemetry (<code>ss.hw.v1.ec01</code>)</h2>
+        <span id="val-faults" class="fault-pill">FAULTS: NONE</span>
+      </div>
+      <div class="telem-grid">
+        <div class="t-group">
+          <h4>Mechanics & Drive</h4>
+          <div class="kv"><span>Velocity</span><span id="t-vel">0.0 mm/s</span></div>
+          <div class="kv"><span>Stepper Torque</span><span id="t-torque">0.000 Nm</span></div>
+          <div class="kv"><span>Belt Tension (T/S)</span><span id="t-belt">15.0 / 15.0 N</span></div>
+          <div class="kv"><span>Yaw Skew</span><span id="t-skew">0.000°</span></div>
+          <div class="kv"><span>Roller RPM</span><span id="t-rpm">0 rpm</span></div>
+          <div class="kv"><span>Contact Load</span><span id="t-contact">3.00 N</span></div>
+        </div>
+        <div class="t-group">
+          <h4>Electrical & Safety</h4>
+          <div class="kv"><span>Battery (Prot)</span><span id="t-batt">12.65 V</span></div>
+          <div class="kv"><span>Battery Current</span><span id="t-batt-i">1050 mA</span></div>
+          <div class="kv"><span>12V Act Rail</span><span id="t-12act">0 mV</span></div>
+          <div class="kv"><span>Relay K1 / Chain</span><span id="t-k1">OPEN / OK</span></div>
+          <div class="kv"><span>TPS3431 Watchdog</span><span id="t-wd">HEALTHY</span></div>
+          <div class="kv"><span>Home L / R</span><span id="t-home">0 / 0</span></div>
+        </div>
+        <div class="t-group">
+          <h4>COBS Protocol & Fluid</h4>
+          <div class="kv"><span>Boot / Session</span><span id="t-boot">1 / 0</span></div>
+          <div class="kv"><span>Sequence</span><span id="t-seq">0</span></div>
+          <div class="kv"><span>Lease Remaining</span><span id="t-lease">0 ms</span></div>
+          <div class="kv"><span>Pump Flow (A/B/C)</span><span id="t-flow">0 / 0 / 0 mL/s</span></div>
+          <div class="kv"><span>Leak ADC</span><span id="t-leak">45 (DRY)</span></div>
+          <div class="kv"><span>Offline Cache</span><span id="t-cache">0 msgs</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Right: Fleet Management & Job Log -->
+    <section class="card fleet-card">
+      <div class="card-head">
+        <h2>Cloud Fleet Management & Job History</h2>
+        <span id="val-fleet-summary" class="badge">6 Units · Avg PR 0.92</span>
+      </div>
+      <table class="fleet-table">
+        <thead>
+          <tr>
+            <th>Device UID</th>
+            <th>Site</th>
+            <th>State</th>
+            <th>PR</th>
+            <th>Batt</th>
+            <th>Water</th>
+          </tr>
+        </thead>
+        <tbody id="fleet-tbody"></tbody>
+      </table>
+      <h3 class="sub-head">Recent Completed Cleaning Jobs (SQLite)</h3>
+      <div id="jobs-list" class="jobs-list">No jobs completed yet in this session.</div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

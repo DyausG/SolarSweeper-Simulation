@@ -1,0 +1,1092 @@
+{
+  "revision": "HW-V1-A",
+  "date": "2026-11-01",
+  "release": "ENGINEERING_BASELINE_NOT_FOR_FABRICATION",
+  "parameters": {
+    "cleaning_width_mm": {
+      "value": 630,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Approved plan; usable glass must accommodate it"
+    },
+    "travel_mm": {
+      "value": 1200,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Approved nominal fixture"
+    },
+    "rail_length_mm": {
+      "value": 1500,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Approved nominal fixture"
+    },
+    "guide_spacing_mm": {
+      "value": 780,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Guide centre lines Y=+/-390"
+    },
+    "belt_spacing_mm": {
+      "value": 840,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Outboard belt centre lines Y=+/-420"
+    },
+    "bridge_length_mm": {
+      "value": 860,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Guide spacing +80; belt clamps at +/-420"
+    },
+    "carriage_length_mm": {
+      "value": 200,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Envelope along X"
+    },
+    "home_absolute_x_mm": {
+      "value": 150,
+      "unit": "mm",
+      "status": "selected",
+      "source": "X logical 0 is 150 from guide start"
+    },
+    "hard_limit_offset_mm": {
+      "value": 15,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Hard trip beyond each software bound"
+    },
+    "barrier_coast_allowance_mm": {
+      "value": 35,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Hard trip to padded mechanical barrier; measured coast must fit"
+    },
+    "fixture_width_envelope_mm": {
+      "value": 1060,
+      "unit": "mm",
+      "status": "analytical assumption",
+      "source": "EC01 motor guardY-560 to outboard camera supportY+500; actual supplier envelope still held"
+    },
+    "fixture_length_envelope_mm": {
+      "value": 1760,
+      "unit": "mm",
+      "status": "analytical assumption",
+      "source": "1500 guide region +260 stationary utility shelf"
+    },
+    "rail_support_span_mm": {
+      "value": 750,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Support rails at X=0/750/1500"
+    },
+    "rail_centre_z_mm": {
+      "value": 100,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Reference glass Z=0; 20x40 rail strong axis vertical"
+    },
+    "bridge_centre_z_mm": {
+      "value": 150,
+      "unit": "mm",
+      "status": "selected",
+      "source": "20x40 bridge strong axis vertical; underside Z=130"
+    },
+    "extrusion_E_N_mm2": {
+      "value": 69000,
+      "unit": "N/mm2",
+      "status": "analytical assumption",
+      "source": "6063 preliminary elastic model; vendor material pending"
+    },
+    "extrusion_I_min_mm4": {
+      "value": 40000,
+      "unit": "mm4",
+      "status": "selected",
+      "source": "Minimum required strong-axis I; vendor must document actual profile"
+    },
+    "bridge_check_load_N": {
+      "value": 50,
+      "unit": "N",
+      "status": "analytical assumption",
+      "source": "Conservative central bridge load for nominal calculation"
+    },
+    "moving_mass_limit_kg": {
+      "value": 3,
+      "unit": "kg",
+      "status": "selected",
+      "source": "Design mass ceiling; weigh finished carriage"
+    },
+    "head_mass_assumed_kg": {
+      "value": 1.3,
+      "unit": "kg",
+      "status": "analytical assumption",
+      "source": "Core0.309+shaft0.292+motor0.210+plates0.146+other head hardware allowance; weigh complete wet head"
+    },
+    "head_cg_x_assumed_mm": {
+      "value": 20,
+      "unit": "mm toward+X pivot",
+      "status": "analytical assumption",
+      "source": "Measure complete head; +X pivot is not called rear"
+    },
+    "head_pivot_arm_mm": {
+      "value": 60,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Pivot X=+60; roller X=0; nominal axes both Z=24"
+    },
+    "roller_core_OD_mm": {
+      "value": 40,
+      "unit": "mm",
+      "status": "selected",
+      "source": "6063 tube"
+    },
+    "roller_core_wall_mm": {
+      "value": 1.5,
+      "unit": "mm",
+      "status": "selected",
+      "source": "37mm ID; measure stock"
+    },
+    "roller_core_length_mm": {
+      "value": 630,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Active sleeve over core; end hubs beyond active region"
+    },
+    "roller_shaft_diameter_mm": {
+      "value": 8,
+      "unit": "mm",
+      "status": "selected",
+      "source": "304 shaft; clamped hubs and 608 bearings"
+    },
+    "roller_shaft_length_mm": {
+      "value": 740,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Y=-370..370; bearing centres +/-335; driven pulley Y=-355"
+    },
+    "roller_bearing_span_mm": {
+      "value": 670,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Centres Y=+/-335"
+    },
+    "roller_finished_OD_mm": {
+      "value": 50,
+      "unit": "mm",
+      "status": "analytical assumption",
+      "source": "40mm core + approximately5mm radial pile; actual sleeve required"
+    },
+    "roller_axis_z_mm": {
+      "value": 24,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Nominal 1mm pile compression for 50mm OD"
+    },
+    "roller_downstop_z_mm": {
+      "value": 23,
+      "unit": "mm",
+      "status": "selected",
+      "source": "At least3mm nominal rigid-core clearance above reference glass"
+    },
+    "roller_upstroke_mm": {
+      "value": 5,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Working upward compliance from nominal"
+    },
+    "roller_manual_lift_mm": {
+      "value": 10,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Pinned raised position; clearance rechecked with actual sleeve"
+    },
+    "contact_target_N": {
+      "value": 3,
+      "unit": "N",
+      "status": "selected",
+      "source": "Static coupon calibration target; reduced for pivot friction-moment variation; not module-safe force"
+    },
+    "contact_min_N": {
+      "value": 2,
+      "unit": "N",
+      "status": "selected",
+      "source": "Coupon test lower bound"
+    },
+    "contact_max_N": {
+      "value": 6,
+      "unit": "N",
+      "status": "selected",
+      "source": "Coupon test upper bound; PV use blocked pending evidence"
+    },
+    "spring_rate_each_N_mm": {
+      "value": 0.15,
+      "unit": "N/mm",
+      "status": "selected",
+      "source": "Two matched extension springs with adjustable upper anchors"
+    },
+    "spring_initial_tension_each_N": {
+      "value": 0,
+      "unit": "N",
+      "status": "analytical assumption",
+      "source": "Must measure actual initial tension; equation includes it"
+    },
+    "speed_mm_s": {
+      "value": 25,
+      "unit": "mm/s",
+      "status": "selected",
+      "source": "Initial traverse limit"
+    },
+    "future_speed_mm_s": {
+      "value": 50,
+      "unit": "mm/s",
+      "status": "analytical assumption",
+      "source": "Sensitivity only; not authorized operating speed"
+    },
+    "acceleration_mm_s2": {
+      "value": 100,
+      "unit": "mm/s2",
+      "status": "selected",
+      "source": "Commanded acceleration and controlled deceleration; power-cut coast unknown"
+    },
+    "design_drawbar_N": {
+      "value": 20,
+      "unit": "N",
+      "status": "selected",
+      "source": "Bench acceptance requirement at25mm/s"
+    },
+    "rolling_drag_assumed_N": {
+      "value": 3,
+      "unit": "N",
+      "status": "analytical assumption",
+      "source": "Measure guide drag before head contact"
+    },
+    "hose_drag_assumed_N": {
+      "value": 3,
+      "unit": "N",
+      "status": "analytical assumption",
+      "source": "Measure complete cable/tube carrier"
+    },
+    "head_drag_assumed_N": {
+      "value": 3,
+      "unit": "N",
+      "status": "analytical assumption",
+      "source": "Contact/shear estimate; measure wet/dry"
+    },
+    "belt_pitch_mm": {
+      "value": 3,
+      "unit": "mm",
+      "status": "selected",
+      "source": "HTD3M open-ended9mm-wide loops"
+    },
+    "belt_width_mm": {
+      "value": 9,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Vendor working tension required"
+    },
+    "drive_pulley_teeth": {
+      "value": 20,
+      "unit": "teeth",
+      "status": "selected",
+      "source": "Two matched pulleys,8mm bores"
+    },
+    "belt_pretension_N": {
+      "value": 15,
+      "unit": "N per span",
+      "status": "selected",
+      "source": "Set with measured force/deflection; vendor maximum governs"
+    },
+    "belt_working_tension_min_N": {
+      "value": 200,
+      "unit": "N",
+      "status": "selected",
+      "source": "EC01 abnormal100N planning load; vendor tooth/cord/clamp capacity required, not a proven rating"
+    },
+    "pulley_centres_x_mm": {
+      "value": [
+        30,
+        1470
+      ],
+      "unit": "mm",
+      "status": "selected",
+      "source": "End pulleys outside glass region and outboard of guides"
+    },
+    "belt_tail_grip_mm": {
+      "value": 36,
+      "unit": "mm per end",
+      "status": "selected",
+      "source": "12 teeth minimum each clamped tail"
+    },
+    "transmission_eta": {
+      "value": 0.85,
+      "unit": "ratio",
+      "status": "analytical assumption",
+      "source": "Drive budget; validate drawbar pull"
+    },
+    "sync_shaft_diameter_mm": {
+      "value": 8,
+      "unit": "mm",
+      "status": "selected",
+      "source": "304 straight shaft with four self-aligning support bearings"
+    },
+    "sync_shaft_length_mm": {
+      "value": 940,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Nominal Y=-480..460; motor/end cover accommodation"
+    },
+    "sync_inner_support_spacing_mm": {
+      "value": 760,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Support centres Y=-440/-380/+380/+440"
+    },
+    "steel_E_N_mm2": {
+      "value": 193000,
+      "unit": "N/mm2",
+      "status": "analytical assumption",
+      "source": "304 preliminary modulus"
+    },
+    "steel_G_N_mm2": {
+      "value": 74000,
+      "unit": "N/mm2",
+      "status": "analytical assumption",
+      "source": "304 preliminary shear modulus"
+    },
+    "stepper_steps_rev": {
+      "value": 200,
+      "unit": "steps/rev",
+      "status": "manufacturer specified",
+      "source": "S01 17HS19-2004S1"
+    },
+    "microsteps": {
+      "value": 16,
+      "unit": "microsteps/fullstep",
+      "status": "selected",
+      "source": "TMC2209 external resolution; interpolation does not improve absolute accuracy"
+    },
+    "stepper_run_A_rms": {
+      "value": 1,
+      "unit": "A RMS/phase",
+      "status": "selected",
+      "source": "Initial setting; winding peak1.414A; bench validation required"
+    },
+    "stepper_bus_test_min_V": {
+      "value": 11,
+      "unit": "V atdriverVM",
+      "status": "selected",
+      "source": "11.5V battery cutoff minus0.5V maximum allocated wiring/FET/shunt/contact drop; measure actual"
+    },
+    "stepper_phase_R_ohm": {
+      "value": 1.6,
+      "unit": "ohm at25C",
+      "status": "manufacturer specified",
+      "source": "S22 current manufacturer page; old S01 drawing reported1.4; delivered revision and measured winding R required"
+    },
+    "roller_rpm": {
+      "value": 60,
+      "unit": "rev/min",
+      "status": "selected",
+      "source": "Coupon target, feedback controlled; initial20rpm"
+    },
+    "roller_drive_ratio": {
+      "value": 1.5,
+      "unit": "motor/roller speed",
+      "status": "selected",
+      "source": "20T motor,30T roller,HTD3M9mm belt"
+    },
+    "roller_belt_length_mm": {
+      "value": 198,
+      "unit": "mm",
+      "status": "selected",
+      "source": "66-tooth closed belt; slotted motor centre approximately61.3mm"
+    },
+    "roller_current_limit_A": {
+      "value": 0.8,
+      "unit": "A",
+      "status": "selected",
+      "source": "Pololu4036 plusVREF divider; actual tolerance must be measured"
+    },
+    "pump_count": {
+      "value": 3,
+      "unit": "channels",
+      "status": "selected",
+      "source": "KamoerNKP12V,Lmount,siliconeS08 configuration"
+    },
+    "pump_nominal_mL_min": {
+      "value": 55,
+      "unit": "mL/min per channel",
+      "status": "manufacturer specified",
+      "source": "S05 DC/S08 reference at zero pressure; installed flow unknown"
+    },
+    "pump_design_W_each": {
+      "value": 5,
+      "unit": "W",
+      "status": "manufacturer specified",
+      "source": "S05 family power allowance"
+    },
+    "pump_current_typ_A": {
+      "value": 0.3,
+      "unit": "A",
+      "status": "manufacturer specified",
+      "source": "S05 DC reference; not startup current"
+    },
+    "pump_line_ID_mm": {
+      "value": 3,
+      "unit": "mm",
+      "status": "selected",
+      "source": "3x5mm silicone extension; adapt to2.5x4.5mm pump tube"
+    },
+    "pump_line_OD_mm": {
+      "value": 5,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Barbed fittings; no6mm pushfit substitution"
+    },
+    "pump_line_length_mm": {
+      "value": 1500,
+      "unit": "mm each",
+      "status": "analytical assumption",
+      "source": "Nominal maximum moving run; measure routed length"
+    },
+    "outlet_lift_mm": {
+      "value": 300,
+      "unit": "mm",
+      "status": "analytical assumption",
+      "source": "From reservoir liquid to emitter; actual geometry required"
+    },
+    "emitter_count_per_zone": {
+      "value": 6,
+      "unit": "outlets",
+      "status": "selected",
+      "source": "210mm band;35mm pitch"
+    },
+    "emitter_hole_mm": {
+      "value": 0.5,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Low-pressure drip applicator; hole consistency and footprint to qualify"
+    },
+    "emitter_Cd": {
+      "value": 0.6,
+      "unit": "ratio",
+      "status": "analytical assumption",
+      "source": "Orifice estimate; not calibrated dosing"
+    },
+    "reservoir_nominal_L": {
+      "value": 2,
+      "unit": "L",
+      "status": "selected",
+      "source": "Purchased vented HDPE container"
+    },
+    "reservoir_working_fill_mL": {
+      "value": 1000,
+      "unit": "mL",
+      "status": "selected",
+      "source": "Mark by measured fill, not exterior volume"
+    },
+    "low_water_reserve_mL": {
+      "value": 200,
+      "unit": "mL",
+      "status": "selected",
+      "source": "Calibrated float position; stop wet operation below this"
+    },
+    "battery_nominal_V": {
+      "value": 12,
+      "unit": "V",
+      "status": "manufacturer specified",
+      "source": "S06 CSB GP1272 AGM"
+    },
+    "battery_nominal_Ah": {
+      "value": 7.2,
+      "unit": "Ah at20h rate",
+      "status": "manufacturer specified",
+      "source": "S06; not constant at prototype discharge rate"
+    },
+    "battery_run_min_V": {
+      "value": 11.5,
+      "unit": "V protectedloadedrail",
+      "status": "selected",
+      "source": "Operational shutdown atGP26afterreversepolarityFET before shunt; terminalvoltage is higher underdischarge; measure actual endurance"
+    },
+    "battery_run_max_V": {
+      "value": 13.0,
+      "unit": "V",
+      "status": "selected",
+      "source": "No operation while charging; allow surface charge settling"
+    },
+    "battery_energy_fraction": {
+      "value": 0.5,
+      "unit": "ratio",
+      "status": "analytical assumption",
+      "source": "Illustrative reserve/rate allowance only"
+    },
+    "overall_conversion_eta": {
+      "value": 0.85,
+      "unit": "ratio",
+      "status": "analytical assumption",
+      "source": "Illustrative combined conversion allowance"
+    },
+    "main_fuse_A": {
+      "value": 7.5,
+      "unit": "A",
+      "status": "selected",
+      "source": "DC-rated fuse within100mm battery positive; curve/short-circuit coordination pending"
+    },
+    "compute_peak_W": {
+      "value": 25,
+      "unit": "W at5V rail",
+      "status": "selected",
+      "source": "Converter sizing allowance, not measured Pi draw"
+    },
+    "compute_typ_W": {
+      "value": 12,
+      "unit": "W",
+      "status": "analytical assumption",
+      "source": "Pi+camera+cooler planning average; benchmark actual"
+    },
+    "logic_typ_W": {
+      "value": 1,
+      "unit": "W",
+      "status": "analytical assumption",
+      "source": "MCU/sensors/logic"
+    },
+    "relay_coil_W": {
+      "value": 1,
+      "unit": "W",
+      "status": "manufacturer specified",
+      "source": "S11 Finder55.33 DC coil nominal"
+    },
+    "stepper_input_budget_W": {
+      "value": 10,
+      "unit": "W",
+      "status": "analytical assumption",
+      "source": "Driver input budget, not phase current times bus voltage"
+    },
+    "relay_release_budget_ms": {
+      "value": 20,
+      "unit": "ms",
+      "status": "selected",
+      "source": "Acceptance ceiling with selected clamp and mounted relay; unmeasured"
+    },
+    "external_watchdog_max_ms": {
+      "value": 230,
+      "unit": "ms",
+      "status": "manufacturer specified",
+      "source": "S10 TPS3431,CWD10ktoVDD,SET1high"
+    },
+    "command_lease_ms": {
+      "value": 250,
+      "unit": "ms",
+      "status": "selected",
+      "source": "MCU local timer; no replay extension"
+    },
+    "camera_height_mm": {
+      "value": 1100,
+      "unit": "mm above glass",
+      "status": "selected",
+      "source": "Fixed overhead, optical axis normal; actual calibrated height recorded"
+    },
+    "camera_HFOV_deg": {
+      "value": 66,
+      "unit": "degree",
+      "status": "manufacturer specified",
+      "source": "S08 CameraModule3 standard; horizontal image axis along X"
+    },
+    "camera_VFOV_deg": {
+      "value": 41,
+      "unit": "degree",
+      "status": "manufacturer specified",
+      "source": "S08 CameraModule3 standard"
+    },
+    "budget_ceiling_INR": {
+      "value": 30000,
+      "unit": "INR incl tax freight contingency",
+      "status": "selected",
+      "source": "User constraint; budget release blocked until landed BOM is complete"
+    },
+    "coupon_friction_coefficient": {
+      "value": 0.6,
+      "unit": "ratio",
+      "status": "analytical assumption",
+      "source": "Shear/contact sensitivity only; measure wet and dry"
+    },
+    "minimum_rigid_clearance_mm": {
+      "value": 2,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Measured assembled hard-part gap over operating coupon envelope; not panel-safe proof"
+    },
+    "rail_parallelism_mm": {
+      "value": 0.5,
+      "unit": "mm over1500",
+      "status": "selected",
+      "source": "Initial assembly criterion; revise with measured binding/drag"
+    },
+    "relative_guide_height_mm": {
+      "value": 0.3,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Initial assembly criterion"
+    },
+    "roller_TIR_mm": {
+      "value": 0.5,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Initial sleeve assembly criterion; force mapping required"
+    },
+    "bridge_deflection_limit_mm": {
+      "value": 0.3,
+      "unit": "mm at50N",
+      "status": "selected",
+      "source": "Initial stiffness screen; excludes joint compliance"
+    },
+    "rail_deflection_limit_mm": {
+      "value": 0.2,
+      "unit": "mm at25N",
+      "status": "selected",
+      "source": "Initial stiffness screen at750mm supportspan"
+    },
+    "head_plate_blank_mm": {
+      "value": [
+        100,
+        90,
+        3
+      ],
+      "unit": "X,Z,thickness mm",
+      "status": "selected",
+      "source": "D08; lower-leftheadX=-20,Z=10; bearing mount holes held"
+    },
+    "carriage_plate_blank_mm": {
+      "value": [
+        200,
+        90,
+        4
+      ],
+      "unit": "X,Z,thickness mm",
+      "status": "selected",
+      "source": "D03; vendor wheel holes held"
+    },
+    "drop_plate_blank_mm": {
+      "value": [
+        45,
+        170,
+        3
+      ],
+      "unit": "X,Z,thickness mm",
+      "status": "selected",
+      "source": "D04; bracket/template review required"
+    },
+    "spring_anchor_adjustment_mm": {
+      "value": 30,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Set from measured unbalanced head reaction and actual spring"
+    },
+    "applicator_x_offset_mm": {
+      "value": 35,
+      "unit": "mm in+X fromroller",
+      "status": "selected",
+      "source": "Leading edge during+X clean pass; D01/D05"
+    },
+    "applicator_outlet_z_mm": {
+      "value": 10,
+      "unit": "mm abovecoupon",
+      "status": "selected",
+      "source": "Measured drip footprint qualification required"
+    },
+    "home_speed_mm_s": {
+      "value": 5,
+      "unit": "mm/s",
+      "status": "selected",
+      "source": "First homing seek; two home targets atlogical0"
+    },
+    "hard_stop_reserved_margin_mm": {
+      "value": 10,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Worst measured coast plus uncertainty plus10 must fit35"
+    },
+    "reset_pulse_ms": {
+      "value": [
+        30,
+        100
+      ],
+      "unit": "ms acceptable range",
+      "status": "selected",
+      "source": "Measured at3.3V; hardware pulse not retriggered byheldbutton"
+    },
+    "compute_rail_min_V": {
+      "value": 4.85,
+      "unit": "V atPiboard",
+      "status": "selected",
+      "source": "Initial loaded acceptance plus no undervoltage flags"
+    },
+    "compute_OVP_max_V": {
+      "value": 5.25,
+      "unit": "V",
+      "status": "selected",
+      "source": "Independent overvoltage disconnect requirement; exactpart qualification hold"
+    },
+    "measured_head_mass_kg": {
+      "value": null,
+      "unit": "kg wetanddry",
+      "status": "measurement required",
+      "source": "Complete head including tubes/motor/hubs"
+    },
+    "measured_moving_mass_kg": {
+      "value": null,
+      "unit": "kg",
+      "status": "measurement required",
+      "source": "Compare to3kg ceiling and revise load/cost ifneeded"
+    },
+    "measured_unbalanced_head_reaction_N": {
+      "value": null,
+      "unit": "N",
+      "status": "measurement required",
+      "source": "Force scale withsprings removed; actual pivot geometry"
+    },
+    "panel_glass_length_mm": {
+      "value": null,
+      "unit": "mm",
+      "status": "measurement required",
+      "source": "Identify actual module and cleaning ROI"
+    },
+    "panel_glass_width_mm": {
+      "value": null,
+      "unit": "mm",
+      "status": "measurement required",
+      "source": "630mm sleeve plus lateral keepout must fit"
+    },
+    "panel_glass_recess_mm": {
+      "value": null,
+      "unit": "mm",
+      "status": "measurement required",
+      "source": "Actual glass/frame Z envelope"
+    },
+    "panel_permitted_contact_N": {
+      "value": null,
+      "unit": "N",
+      "status": "measurement required",
+      "source": "Manufacturer guidance and coupon/module validation; no universal threshold"
+    },
+    "measured_coast_mm": {
+      "value": null,
+      "unit": "mm",
+      "status": "measurement required",
+      "source": "Power-cut E-stop coast, full assembly"
+    },
+    "installed_zone_flow_mL_min": {
+      "value": null,
+      "unit": "mL/min",
+      "status": "measurement required",
+      "source": "Each routed pump/outlet under actual lift"
+    },
+    "stepper_operating_torque_minbus_Nm": {
+      "value": null,
+      "unit": "Nm",
+      "status": "measurement required",
+      "source": "ActualdriverVM11.0Vminimum,1Arms,25rpm;24V2Acurve is not proof"
+    },
+    "guide_wheel_station_span_mm": {
+      "value": 130,
+      "unit": "mm",
+      "status": "selected",
+      "source": "D03 X+/-65; verify actual vendor arrangement"
+    },
+    "abnormal_axial_load_N": {
+      "value": 100,
+      "unit": "N",
+      "status": "analytical assumption",
+      "source": "Abnormal structural planning case, NOT a motor force bound; measure maximum pull/jam before release"
+    },
+    "belt_clamp_proof_N": {
+      "value": 125,
+      "unit": "N perclamp",
+      "status": "selected",
+      "source": "1.25 times100N abnormal planning load; no slip/permanent set"
+    },
+    "barrier_static_proof_N": {
+      "value": 125,
+      "unit": "N",
+      "status": "selected",
+      "source": "Separate from impact/stop qualification; actual drive force may require larger value"
+    },
+    "guide_lateral_operating_proof_N": {
+      "value": 100,
+      "unit": "N percarriage",
+      "status": "selected",
+      "source": "One-sided20N creates8.4Nm yaw; one carriage may take64.6N side couple; old50N lateral screen insufficient"
+    },
+    "guide_lateral_abnormal_proof_N": {
+      "value": 410,
+      "unit": "N percarriage",
+      "status": "selected",
+      "source": "1.25*100N*420/130=403.85N rounded up; conditional on actual bounded fault load<=100N"
+    },
+    "belt_elastic_skew_budget_mm": {
+      "value": 0.5,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Conservative fixed-loop compliance allocation; excludes clamp slip and tooth jump"
+    },
+    "initial_square_budget_mm": {
+      "value": 0.25,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Manual squaring before homing; common shaft cannot independently square rails"
+    },
+    "joint_skew_budget_mm": {
+      "value": 0.1,
+      "unit": "mm",
+      "status": "analytical assumption",
+      "source": "Guide/coupling play allocation; physical measurement required"
+    },
+    "skew_measurement_uncertainty_mm": {
+      "value": 0.05,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Required independent instrument uncertainty for skew budget closure"
+    },
+    "maximum_skew_mm": {
+      "value": 1,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Measured differential position target, with uncertainty included"
+    },
+    "home_agreement_mm": {
+      "value": 0.5,
+      "unit": "mm",
+      "status": "selected",
+      "source": "EC01 tighter dual-home edge agreement; not automatic axis squaring"
+    },
+    "home_backoff_mm": {
+      "value": 5,
+      "unit": "mm",
+      "status": "selected",
+      "source": "BothNC homes must clear; then reapproach1mm/s; no hard-chain bypass"
+    },
+    "stepper_sense_R_ohm": {
+      "value": 0.11,
+      "unit": "ohm",
+      "status": "manufacturer specified",
+      "source": "S23 BTT V1.3 R3/R5=0R11 schematic; delivered carrier must match"
+    },
+    "stepper_current_scale": {
+      "value": 17,
+      "unit": "registervalue",
+      "status": "selected",
+      "source": "UART vsense0 I_scale_analog0; nominal0.994A RMS at0.11ohm"
+    },
+    "stepper_hold_scale": {
+      "value": 4,
+      "unit": "registervalue",
+      "status": "selected",
+      "source": "Nominal0.276A RMS; no incline-hold claim"
+    },
+    "stepper_L_mH": {
+      "value": 3,
+      "unit": "mH",
+      "status": "manufacturer specified",
+      "source": "S22 +/-20%; not a back-EMF/torque model"
+    },
+    "copper_alpha_per_K": {
+      "value": 0.00393,
+      "unit": "1/K",
+      "status": "analytical assumption",
+      "source": "Copper resistance temperature sensitivity; actual winding temperature is not case temperature"
+    },
+    "stepper_R_delivered_ohm": {
+      "value": null,
+      "unit": "ohm atknownT",
+      "status": "measurement required",
+      "source": "Distinguish1.4/1.6 revision and lead resistance"
+    },
+    "driver_fallback_VREF_V": {
+      "value": 1.2,
+      "unit": "V +/-0.05",
+      "status": "selected",
+      "source": "Safe analog fallback setting; not the UART current formula"
+    },
+    "post_switch_cap_max_uF": {
+      "value": 220,
+      "unit": "uF nominal",
+      "status": "selected",
+      "source": "Per switched rail aggregate, including carrier capacitors; actual tolerance<=+20%"
+    },
+    "bleeder_R_ohm": {
+      "value": 1000,
+      "unit": "ohm +/-5%",
+      "status": "selected",
+      "source": "Each VM_STEP and12_ACT toGND;0.5W resistor, no unconditional physical-rest claim"
+    },
+    "rail_decay_limit_ms": {
+      "value": 1000,
+      "unit": "ms to<1V",
+      "status": "selected",
+      "source": "After K1 opens; verify actual capacitance and scope waveforms"
+    },
+    "camera_post_spacing_mm": {
+      "value": 960,
+      "unit": "mm",
+      "status": "selected",
+      "source": "PostsY+/-480 clear moving bridge ends+/-430; earlier implicit inboard posts would obstruct travel"
+    },
+    "camera_support_crossmember_mm": {
+      "value": 1000,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Fixed X750 station; other supports920; moving bridge remains860"
+    },
+    "camera_post_length_mm": {
+      "value": 1260,
+      "unit": "mm",
+      "status": "selected",
+      "source": "BottomZ-60/top1200; upper member bottom1200, lens1100 on100mm drop mount"
+    },
+    "camera_post_bottom_z_mm": {
+      "value": -60,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Fixed transverse support top BELOW reference workplane; module rear clearance remains open"
+    },
+    "camera_upper_crossmember_mm": {
+      "value": 1000,
+      "unit": "mm",
+      "status": "selected",
+      "source": "EC01 camera member only; original860 was too short for outboard posts"
+    },
+    "base_centre_z_mm": {
+      "value": -300,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Base top-280;180standoffs top-100;crossmember top-60;side posts/brackets carry guide atZ100"
+    },
+    "utility_tray_floor_z_mm": {
+      "value": -200,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Underslung within retained260mm utility shelf; hanger detail and actual container held"
+    },
+    "reservoir_working_level_max_z_mm": {
+      "value": -40,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Measured1L fill level must stay below outletZ10; do not place reservoir on upper dry deck"
+    },
+    "fixed_pivot_plate_y_mm": {
+      "value": 350,
+      "unit": "mm absoluteY",
+      "status": "selected",
+      "source": "Separate from moving head plateY+/-335; nominal12mm face gap"
+    },
+    "pivot_stub_length_mm": {
+      "value": 40,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Replaces30mm stub; supports15mm plane offset plus bearing/collar engagement"
+    },
+    "roller_motor_body_max_mm": {
+      "value": [
+        40,
+        100
+      ],
+      "unit": "diameter,length mm",
+      "status": "selected",
+      "source": "Purchase envelope, NOT measured FIT0492-B dimensions; motor body inboard +Y"
+    },
+    "roller_motor_face_y_mm": {
+      "value": -345,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Motor shaft faces-Y, motor/pulley plane atY-355; usable shaft projection>=15mm supplier requirement"
+    },
+    "roller_motor_axis_z_mm": {
+      "value": 85.3,
+      "unit": "mm",
+      "status": "selected",
+      "source": "24+61.3 nominal belt-centre separation"
+    },
+    "frame_anchor_count": {
+      "value": 4,
+      "unit": "anchors",
+      "status": "selected",
+      "source": "Positive bench clamps/anchors, each lateral rating>=500N; actual bench attachment reviewed"
+    },
+    "measured_maximum_drive_pull_N": {
+      "value": null,
+      "unit": "N",
+      "status": "measurement required",
+      "source": "Cold13V and selected current; holding torque is neither running proof nor a certified upper force bound"
+    },
+    "module_identity": {
+      "value": null,
+      "unit": "manufacturer/model",
+      "status": "measurement required",
+      "source": "User explicitly confirmed unidentified/unmeasured during EC01; no historical dimensions adopted"
+    },
+    "support_crossmember_mm": {
+      "value": 920,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Supports atX0/1500/1760;side risersY+/-450 clear beltY+/-420"
+    },
+    "support_crossmember_centre_z_mm": {
+      "value": -80,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Top-60 below entire cleaning workplane; direct under-rail supports rejected"
+    },
+    "rail_side_riser_y_mm": {
+      "value": 450,
+      "unit": "mm absoluteY",
+      "status": "selected",
+      "source": "RiserY440..460;belt envelope<=424.5;outboard mounting arm to railfaceY400"
+    },
+    "rail_side_bracket_t_mm": {
+      "value": 6,
+      "unit": "mm",
+      "status": "selected",
+      "source": "6061-T6 bracket ideal cantilever thickness;actual gussets/bolt template held"
+    },
+    "rail_side_bracket_b_mm": {
+      "value": 40,
+      "unit": "mm alongX",
+      "status": "selected",
+      "source": "50mm nominal lateral cantilever;no obstruction below rail"
+    },
+    "rail_side_bracket_L_mm": {
+      "value": 50,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Outboard riserY450 to railouterfaceY400"
+    },
+    "carriage_plate_y_mm": {
+      "value": 375,
+      "unit": "mm absoluteY",
+      "status": "selected",
+      "source": "Inboard ofrailCL390;outboard web support remains clear"
+    },
+    "rail_side_riser_length_mm": {
+      "value": 160,
+      "unit": "mm",
+      "status": "selected",
+      "source": "Six20x40 posts fromZ-60to100 outside moving belt and carriage envelopes"
+    },
+    "capture_station_mm": {
+      "value": 90,
+      "unit": "mm absoluteX fromcarriage",
+      "status": "selected",
+      "source": "16mm-long lips at+/-90 clear24mm wheel envelopes at+/-65"
+    },
+    "opto_input_design_A": {
+      "value": 0.006,
+      "unit": "A each",
+      "status": "analytical assumption",
+      "source": "Three12V optos with1.8kohm;actualLED/current/tolerance measured"
+    }
+  },
+  "engineering_change": "EC01",
+  "architecture_status": "HW-V1-A_ACTIVE_FULL_FRAME_AND_UTILITY_SHELF"
+}

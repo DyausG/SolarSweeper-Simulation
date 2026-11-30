@@ -1,0 +1,56 @@
+net,from,to,notes
+BAT_POS,Battery+,F0:IN,covered lead <=100mm
+BAT_FUSED,F0:OUT,S0:BAT+,7.5A DC main fuse
+BAT_NEG,Battery-,S0:BAT-,two pole run/off/charge interlock
+CHG_POS,S0:CHARGE+,FCHG:OUT,2A fuse tokeyedAGMcharger+
+CHG_NEG,S0:CHARGE-,Charger-,isolated fromRUN
+RUN_POS,S0:RUN+,QRP:D,IRF4905 reversepolarity
+RUN_GND,S0:RUN-,STAR0,starnegative
+PROTECTED,QRP:S,RSHUNT:IN,gate100kGND and12VzenerGtoS
+RAW,RSHUNT:OUT,F1/F2/F3:IN,INA226Kelvin across0.01ohm
+COMPUTE_IN,F1:OUT,U5VIN,5Afuse18AWGmastfeed
+5V_PRE,U5VOUT,UOVPIN,localoverheadD24V50F5
+5V_SAFE,UOVPOUT,F1B:IN,OVPtrip<=5.25V
+5V_PI,F1B:OUT,PiGPIO2/4,5Afuse shortpaired18AWG
+USB5,PiUSB-A,PicoUSBmicroB,onlyPico powersource
+LOGIC3V3,Pico3V3_OUT,watchdog/sensors/logic,never5Vpullups
+REG12_IN,F2:OUT,U12VIN,3Afuse
+12_CTRL,U12VOUT,F4/F5:IN,alwaysonregulated12V
+STEP_FEED,F3:OUT,K1:11,2Afuse rawvoltage
+VM_STEP,K1:14,TMCVM,100uF35V100nFTVS15AtoGND
+ACT_FEED,F4:OUT,K1:21,3Afuse
+12_ACT,K1:24,F6/F7/F8/F9:IN,100uF35V100nFTVS15AtoGND
+ROLLER_POWER,F6:OUT,DRV8876VIN,1Afuse currentlimit0.8A
+ROLLER_M1,DRV8876OUT1,Roller+,twisted22AWG
+ROLLER_M2,DRV8876OUT2,Roller-,100nFacrossmotor
+PUMP_A_POS,F7:OUT,PumpA+,1AfuseSS34cathode
+PUMP_B_POS,F8:OUT,PumpB+,1AfuseSS34cathode
+PUMP_C_POS,F9:OUT,PumpC+,1AfuseSS34cathode
+PUMP_A_NEG,PumpA-,QPA:D,SS34anode
+PUMP_B_NEG,PumpB-,QPB:D,SS34anode
+PUMP_C_NEG,PumpC-,QPC:D,SS34anode
+COIL_FEED,F5:OUT,SERVICE:POLE2_RUN,0.5Afuse;PROGRAMopenscoilpath
+COIL_RUN,SERVICE:POLE2_RUN_OUT,EStopNC:1,physicalNCchainneverbypassed
+CHAIN,EStopNC:2,LH1NC-LH2NC-RH1NC-RH2NC,allseriesnocodebypass
+CHAIN_OUT,RH2NC:2,K1:31/KRESET:3,optoCHAIN_OK
+COIL_POS,K1:34/KRESET:4,K1:A1,sealparallelPhotoMOSedgepulse
+COIL_NEG,K1:A2,QWD:D,seriesdiode12VzenerclampbacktoA1
+SINK_MID,QWD:S,QARM:D,separateMOSFETs
+ACT_RETURN,QARM:S,STAR0,gate47kdown
+WD_HEALTH,TPS3431WDO7+ENOUT8,QWD:G/GP16,10kup3.3V100ohmgateseries
+WD_RESET,WD_HEALTH,SERVICE:POLE1_RUN_toPicoRUN30,PROGRAMdisconnectsresetlinkbutopenscoilpath
+ARM,GP17,QARM:G,100ohmseries47kdown
+RESET_EDGE,ResetNO1,HC123B,3.3VbuttoninputRCdebounce
+RESET_PULSE,HC123Q,NPNbase10k,AQY212EHLED270ohm
+RESET_SENSE,ResetNO2,GP22,NOtoGND10kup
+RETURNS,allpowergrounds,STAR0,individualpowerreturns
+FRAME_BOND,fixture/enclosure,STAR0,singlelabelledDCbond
+BAT_SENSE,PROTECTED,SWBSS84_BAT:S,switchedupper100k22kdividerGP26afterpolarityFETbeforeshunt
+PI5_SENSE,Pi5V,SWBSS84_5V:S,switchedupper100k100kdividerADSAIN0
+ACT12_SENSE,12_ACT,SWBSS84_ACT:S,switchedupper100k22kdividerADSAIN1
+CTRL12_SENSE,12_CTRL,SWBSS84_CTRL:S,switchedupper100k22kdividerADSAIN2
+SENSE_ENABLE,Pico3V3,4xNPNbase47k,eachNPNcollector10ktoitsBSS84gateand100kgatetoS
+STEP_BLEED,VM_STEP,STAR0,1kohm0.5W;totalrailC<=220uFnominal
+ACT_BLEED,12_ACT,STAR0,1kohm0.5W;scope<1Vwithin1s
+OPTO_REVERSE,eachPC817LED,antiparallel1N4148,cathodeatLEDanode;protectnegativecoiltransient
+TMC_SINGLEWIRE,GP0TX1k_andGP1RX,BTTV13P1A5_RX_PDNUART,continuitytoU1pin14;P1A4TX/R10NCnotassumedconnected

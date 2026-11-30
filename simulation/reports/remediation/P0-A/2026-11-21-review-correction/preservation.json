@@ -1,0 +1,30 @@
+{
+  "locked_manifest_entries": 100,
+  "locked_manifest_mismatches": [],
+  "previous_files_compared": 466,
+  "previous_files_unchanged": 464,
+  "updated_p0a_reports": [
+    "simulation/reports/remediation/P0-A/2026-11-17-run1/PLAIN_ENGLISH_REPORT.md",
+    "simulation/reports/remediation/P0-A/2026-11-17-run1/TECHNICAL_REPORT.md"
+  ],
+  "unexpected_evidence_changes": [],
+  "changed_source_and_plans": [
+    "simulation/cloud/dashboard/app.js",
+    "simulation/cloud/dashboard/index.html",
+    "simulation/plans/independent-audit-remediation/PLAIN_ENGLISH_FIX_ROADMAP.md",
+    "simulation/plans/independent-audit-remediation/TECHNICAL_REMEDIATION_PLAN.md"
+  ],
+  "new_regression": "simulation/tests/test_dashboard_stop_freshness.cjs",
+  "changed_file_sha256": {
+    "simulation/plans/independent-audit-remediation/TECHNICAL_REMEDIATION_PLAN.md": "cb061a600c2bf1fdd601e4053c14eabe2a7bebf46dc2087e5a3885580e047e47",
+    "simulation/plans/independent-audit-remediation/PLAIN_ENGLISH_FIX_ROADMAP.md": "5dffd9f3db8346e4c8b5b31ac270ec4938eea56fd4b00c3660897bed33e52654",
+    "simulation/cloud/dashboard/app.js": "8c99bf4a6424b667dea7218492f5e27f1be4cee3fc2bf694f88849aa89627725",
+    "simulation/cloud/dashboard/index.html": "8f2d0bff2c33b7b5c2de94ec2bce2ddcbfe1ccbdfec5ae9bf4fb06878be10ab9",
+    "simulation/reports/remediation/P0-A/2026-11-17-run1/TECHNICAL_REPORT.md": "a1115a6404e563db2113550de0e490c24202c0a4972f71722d8a24e2b13d4e36",
+    "simulation/reports/remediation/P0-A/2026-11-17-run1/PLAIN_ENGLISH_REPORT.md": "fae7bcf663c1071b4f806260b890c3a3afa4269a44d4f413439ae9a36100e7cf",
+    "simulation/tests/test_dashboard_stop_freshness.cjs": "6c145bb256cc442ec213b74fdde88de3358b96ce9723527515e068fb64d0907f"
+  },
+  "matching_milestone_statuses": true,
+  "matching_audit_finding_ids": 34,
+  "browser_copy_removed": true
+}

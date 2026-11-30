@@ -1,0 +1,147 @@
+{
+  "versions": {
+    "python": "3.12.1 (tags/v3.12.1:2305ca5, Dec  7 2023, 22:03:25) [MSC v.1937 64 bit (AMD64)]",
+    "mujoco": "3.3.7",
+    "trimesh": "5.2.1"
+  },
+  "welded_stl_meshes": {
+    "applicator_bar": {
+      "watertight": true,
+      "winding_consistent": true,
+      "is_volume": true,
+      "welded_vertices": 476,
+      "faces": 876,
+      "edges_not_exactly_two_faces": 0,
+      "max_edge_incidence": 2,
+      "volume_m3": 9.274501672029284e-05
+    },
+    "cleaning_head": {
+      "watertight": false,
+      "winding_consistent": true,
+      "is_volume": false,
+      "welded_vertices": 204,
+      "faces": 384,
+      "edges_not_exactly_two_faces": 1,
+      "max_edge_incidence": 4,
+      "volume_m3": 0.00044593721524860684
+    },
+    "fixed_frame": {
+      "watertight": false,
+      "winding_consistent": true,
+      "is_volume": false,
+      "welded_vertices": 558,
+      "faces": 928,
+      "edges_not_exactly_two_faces": 14,
+      "max_edge_incidence": 4,
+      "volume_m3": 0.02919229961980291
+    },
+    "moving_bridge": {
+      "watertight": false,
+      "winding_consistent": true,
+      "is_volume": false,
+      "welded_vertices": 556,
+      "faces": 1052,
+      "edges_not_exactly_two_faces": 6,
+      "max_edge_incidence": 4,
+      "volume_m3": 0.0009403702269362322
+    },
+    "roller_brush": {
+      "watertight": true,
+      "winding_consistent": true,
+      "is_volume": true,
+      "welded_vertices": 74,
+      "faces": 144,
+      "edges_not_exactly_two_faces": 0,
+      "max_edge_incidence": 2,
+      "volume_m3": 0.001230731434819536
+    },
+    "solar_panel": {
+      "watertight": true,
+      "winding_consistent": true,
+      "is_volume": true,
+      "welded_vertices": 36,
+      "faces": 60,
+      "edges_not_exactly_two_faces": 0,
+      "max_edge_incidence": 2,
+      "volume_m3": 0.007128800842024029
+    },
+    "sync_shaft": {
+      "watertight": true,
+      "winding_consistent": true,
+      "is_volume": true,
+      "welded_vertices": 174,
+      "faces": 332,
+      "edges_not_exactly_two_faces": 0,
+      "max_edge_incidence": 2,
+      "volume_m3": 0.00017700963079122297
+    }
+  },
+  "solarsweeper_mjcf.xml": {
+    "compiled": true,
+    "nq": 4,
+    "nv": 4,
+    "neq": 0,
+    "ngeom": 8,
+    "body_masses_kg": {
+      "world": 0.0,
+      "sync_shaft": 0.5718312349085729,
+      "moving_bridge": 15.059163292436981,
+      "cleaning_head": 4.389741437385716,
+      "roller_brush": 1.2370021073509812
+    },
+    "roller_axis_z_mm_at_reported_lift_angle": 14.000000000000002,
+    "shaft_angle_after_slider_moved_half_meter": 0.0,
+    "x_encoder_expected_angle_rad": 52.35987755982989,
+    "initial_contacts": 1,
+    "after_half_second_at_zero_ctrl": {
+      "qpos": [
+        0.0,
+        4.78780085292631e-05,
+        0.01373469800716841,
+        -0.011159824217947392
+      ],
+      "finite": true,
+      "contact_count": 1,
+      "warnings": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "solarsweeper.urdf": {
+    "compiled": false,
+    "error": "Error: Error opening file 'simulation/cad_assets/fixed_frame.stl': No such file or directory",
+    "exception": "ValueError"
+  },
+  "urdf_with_memory_only_mesh_path_adapter": {
+    "compiled": true,
+    "nq": 4,
+    "body_masses_kg": {
+      "world": 0.0,
+      "sync_shaft_link": 0.45,
+      "moving_bridge_link": 1.7,
+      "cleaning_head_link": 0.99,
+      "roller_brush_link": 0.31
+    }
+  },
+  "schema_nonzero_actuation_errors": [
+    {
+      "path": [
+        "applied_wet_mask"
+      ],
+      "message": "0 was expected"
+    },
+    {
+      "path": [
+        "applied_roller_rpm"
+      ],
+      "message": "0 was expected"
+    }
+  ]
+}

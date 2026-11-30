@@ -1,0 +1,9 @@
+{
+  "checked_historical_files": 354,
+  "metadata_changes": [],
+  "hash_changes": [],
+  "added_outside_package": [
+    "design-baseline.zip"
+  ],
+  "limitation": "Cloud CAD content not hydrated or hash verified; size/mtime comparison only for those files."
+}

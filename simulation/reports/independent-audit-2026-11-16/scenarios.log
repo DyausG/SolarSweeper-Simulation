@@ -1,0 +1,26 @@
+[PASS] SCN-A01  | Nominal Baseline Clean                 | FSM=COMPLETED      | Clean=100.0% | Water=  0.0 mL
+[PASS] SCN-A02  | Uniform Light Atmospheric Dust         | FSM=COMPLETED      | Clean=100.0% | Water=  0.0 mL
+[PASS] SCN-A03  | Heavy Dust + Localized Zone B Bio-Matter | FSM=COMPLETED      | Clean= 98.4% | Water=  2.3 mL
+[PASS] SCN-A04  | Multi-Pass Progressive Cleaning        | FSM=COMPLETED      | Clean= 97.2% | Water=  4.6 mL
+[PASS] SCN-B01  | Sun Glare & Diagonal Reflection        | FSM=COMPLETED      | Clean= 99.9% | Water=  0.0 mL
+[PASS] SCN-B02  | Partial Tree Shadow Cast               | FSM=COMPLETED      | Clean=100.0% | Water=  0.0 mL
+[PASS] SCN-B03  | Camera Lens Dust Occlusion             | FSM=COMPLETED      | Clean= 70.5% | Water=  0.0 mL
+[PASS] SCN-C01  | Mid-Span Mechanical Obstruction        | FSM=ERROR          | Clean= 84.5% | Water=  0.0 mL
+[PASS] SCN-C02  | Timing Belt Tooth Slip / Skip          | FSM=ERROR          | Clean= 79.8% | Water=  0.0 mL
+[PASS] SCN-C03  | Roller Brush Jam                       | FSM=ERROR          | Clean= 72.2% | Water=  0.0 mL
+[PASS] SCN-C04  | Home Limit Switch Wire Break           | FSM=ERROR          | Clean= 70.0% | Water=  0.0 mL
+[PASS] SCN-D01  | Reservoir Depletion During Cleaning    | FSM=COMPLETED      | Clean= 99.1% | Water=  1.5 mL
+[PASS] SCN-D02  | Fluid Line Rupture / Tray Leakage      | FSM=ERROR          | Clean= 60.6% | Water=  0.0 mL
+[PASS] SCN-D03  | Clogged Applicator Orifice (Zone A)    | FSM=COMPLETED      | Clean= 99.5% | Water=  0.0 mL
+[PASS] SCN-E01  | Battery Voltage Brownout Under Load    | FSM=ERROR          | Clean= 65.0% | Water=  0.0 mL
+[PASS] SCN-E02  | Host-to-Pico Command Lease Expiry      | FSM=ERROR          | Clean= 69.2% | Water=  0.0 mL
+[PASS] SCN-E03  | TPS3431 Hardware Watchdog Timeout      | FSM=ERROR          | Clean= 67.8% | Water=  0.0 mL
+[PASS] SCN-E04  | USB CDC Packet CRC Corruption          | FSM=COMPLETED      | Clean= 99.9% | Water=  0.0 mL
+[PASS] SCN-F01  | Network Drop & Disk-Backed Telemetry Cache | FSM=COMPLETED      | Clean= 99.9% | Water=  0.0 mL
+[PASS] SCN-F02  | Supervisory Dashboard Emergency Stop   | FSM=EMERGENCY_STOP | Clean= 73.4% | Water=  0.0 mL
+[PASS] SCN-F03  | Multi-Robot Fleet Stress (50 Nodes)    | FSM=DRY_CLEANING   | Clean= 80.9% | Water=  0.0 mL
+--------------------------------------------------------------------------------------------
+Summary: 21/21 passed (0 failed) in 24.24 s
+Reports written to:
+  - simulation\reports\simulation_verification_report.json
+  - simulation\reports\simulation_verification_report.md

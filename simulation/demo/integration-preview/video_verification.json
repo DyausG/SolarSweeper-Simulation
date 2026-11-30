@@ -1,0 +1,23 @@
+{
+  "file": "SolarSweeper_Simulation_Demo.mp4",
+  "codec": "H.264 / yuv420p",
+  "width": 1920,
+  "height": 1080,
+  "fps": 24,
+  "frames_decoded": 2112,
+  "duration_s": 88,
+  "decode_errors": 0,
+  "black_runs": 0,
+  "samples_seconds": [
+    3,
+    9,
+    15,
+    29,
+    39,
+    57,
+    77,
+    84
+  ],
+  "bytes": 25406061,
+  "sha256": "3756fef17106afccff13f5faa5314bdb21b00fed8781aa90cf439d81dcefe3c4"
+}

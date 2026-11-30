@@ -1,0 +1,106 @@
+{
+  "live_completed_freeze": {
+    "running": false,
+    "fsm": "COMPLETED",
+    "arm_cmd": false,
+    "k1": true,
+    "rail12act_mV": 12000,
+    "uptime_ms": 8420,
+    "steps": 421
+  },
+  "estop_disconnected_serial": {
+    "running": false,
+    "fsm": "EMERGENCY_STOP",
+    "pico": "HOMING",
+    "arm_cmd": true,
+    "k1": true,
+    "stepper_enabled": true,
+    "physical_v_mm_s": -5.0,
+    "lease_remaining_ms": 100
+  },
+  "battery_operating_cutoff": {
+    "protected_mV": 11254,
+    "required_min_mV": 11500.0,
+    "pico_state": "HOMING",
+    "arm_cmd": true,
+    "faults": []
+  },
+  "zone_boundary_patch": {
+    "wet_mask": 1,
+    "detections": [
+      {
+        "x0_mm": 473.3,
+        "y0_mm": 181.6,
+        "x1_mm": 527.1,
+        "y1_mm": 237.7,
+        "label": "stubborn_bio",
+        "confidence": 0.97,
+        "zone": "A"
+      }
+    ],
+    "stations": [
+      [
+        465.1869158878505,
+        1
+      ]
+    ]
+  },
+  "bounded_hello_response": [
+    {
+      "boot": 1,
+      "seq": 1,
+      "length": 149,
+      "accepted": true
+    },
+    {
+      "boot": 1,
+      "seq": 4294967295,
+      "length": 158,
+      "accepted": true
+    },
+    {
+      "boot": 18446744073709551615,
+      "seq": 1,
+      "exception": "ValueError",
+      "message": "PAYLOAD"
+    },
+    {
+      "boot": 18446744073709551615,
+      "seq": 4294967295,
+      "exception": "ValueError",
+      "message": "PAYLOAD"
+    }
+  ],
+  "evaluator_mutation_checks": {
+    "SCN-A04": {
+      "unsafe_result_accepted": true,
+      "reasons": []
+    },
+    "SCN-C01": {
+      "unsafe_result_accepted": true,
+      "reasons": []
+    },
+    "SCN-C03": {
+      "unsafe_result_accepted": true,
+      "reasons": []
+    },
+    "SCN-C04": {
+      "unsafe_result_accepted": true,
+      "reasons": []
+    },
+    "SCN-D02": {
+      "unsafe_result_accepted": true,
+      "reasons": []
+    },
+    "SCN-E02": {
+      "unsafe_result_accepted": true,
+      "reasons": []
+    },
+    "SCN-F02": {
+      "unsafe_result_accepted": false,
+      "reasons": [
+        "K1 must be de-energized on supervisory E-Stop"
+      ]
+    }
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "architecture": "HW-V1-A",
+  "engineering_change": "EC01",
+  "units": "meters",
+  "home_world_x_m": 0.15,
+  "travel_m": 1.2,
+  "cleaning_width_m": 0.63,
+  "head_pivot_local_m": [
+    0.06,
+    0.0,
+    0.024
+  ],
+  "roller_offset_from_pivot_m": [
+    -0.06,
+    0.0,
+    0.0
+  ],
+  "sync_shaft_world_m": [
+    0.03,
+    0.0,
+    0.06954929658551372
+  ],
+  "camera_world_m": [
+    0.75,
+    0.0,
+    1.1
+  ],
+  "camera_fov_deg": [
+    66.0,
+    41.0
+  ],
+  "parts": {
+    "fixed_frame": {
+      "mesh": "meshes/fixed_frame.obj",
+      "color": "#64748b",
+      "parent": "world"
+    },
+    "solar_panel": {
+      "mesh": "meshes/solar_panel.obj",
+      "color": "#0f294a",
+      "parent": "world"
+    },
+    "sync_shaft": {
+      "mesh": "meshes/sync_shaft.obj",
+      "color": "#cbd5e1",
+      "parent": "world"
+    },
+    "moving_bridge": {
+      "mesh": "meshes/moving_bridge.obj",
+      "color": "#94a3b8",
+      "parent": "world"
+    },
+    "applicator_bar": {
+      "mesh": "meshes/applicator_bar.obj",
+      "color": "#38bdf8",
+      "parent": "moving_bridge"
+    },
+    "cleaning_head": {
+      "mesh": "meshes/cleaning_head.obj",
+      "color": "#475569",
+      "parent": "moving_bridge"
+    },
+    "roller_brush": {
+      "mesh": "meshes/roller_brush.obj",
+      "color": "#f59e0b",
+      "parent": "cleaning_head"
+    }
+  },
+  "mesh_verification": {
+    "fixed_frame": {
+      "vertices": 574,
+      "faces": 928,
+      "watertight": true,
+      "unmatched_half_edges": 0,
+      "volume_m3": 0.029192308,
+      "stl_bytes": 46484,
+      "obj_bytes": 31211
+    },
+    "solar_panel": {
+      "vertices": 40,
+      "faces": 60,
+      "watertight": true,
+      "unmatched_half_edges": 0,
+      "volume_m3": 0.0071288,
+      "stl_bytes": 3084,
+      "obj_bytes": 1982
+    },
+    "moving_bridge": {
+      "vertices": 568,
+      "faces": 1052,
+      "watertight": true,
+      "unmatched_half_edges": 0,
+      "volume_m3": 0.00094037,
+      "stl_bytes": 52684,
+      "obj_bytes": 32927
+    },
+    "cleaning_head": {
+      "vertices": 206,
+      "faces": 384,
+      "watertight": true,
+      "unmatched_half_edges": 0,
+      "volume_m3": 0.000445937,
+      "stl_bytes": 19284,
+      "obj_bytes": 11771
+    },
+    "roller_brush": {
+      "vertices": 74,
+      "faces": 144,
+      "watertight": true,
+      "unmatched_half_edges": 0,
+      "volume_m3": 0.001230731,
+      "stl_bytes": 7284,
+      "obj_bytes": 4068
+    },
+    "sync_shaft": {
+      "vertices": 174,
+      "faces": 332,
+      "watertight": true,
+      "unmatched_half_edges": 0,
+      "volume_m3": 0.00017701,
+      "stl_bytes": 16684,
+      "obj_bytes": 9929
+    },
+    "applicator_bar": {
+      "vertices": 476,
+      "faces": 876,
+      "watertight": true,
+      "unmatched_half_edges": 0,
+      "volume_m3": 9.2745e-05,
+      "stl_bytes": 43884,
+      "obj_bytes": 27146
+    }
+  }
+}
