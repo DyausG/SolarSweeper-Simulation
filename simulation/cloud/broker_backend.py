@@ -67,6 +67,9 @@ class TelemetryRepository:
         self._lock = threading.Lock()
         self.conn = sqlite3.connect(str(db_path), check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
+        if str(db_path) != ":memory:":
+            self.conn.execute("PRAGMA journal_mode=WAL")
+            self.conn.execute("PRAGMA synchronous=NORMAL")
         self._init_schema()
 
     def _init_schema(self) -> None:
@@ -99,6 +102,45 @@ class TelemetryRepository:
                     cleanliness_pct REAL,
                     water_used_mL REAL,
                     performance_ratio REAL
+                )"""
+            )
+            cur.execute(
+                """CREATE TABLE IF NOT EXISTS daemon_telemetry (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    device_uid TEXT NOT NULL,
+                    message_id TEXT NOT NULL,
+                    topic TEXT NOT NULL,
+                    received_ns INTEGER NOT NULL,
+                    payload_json TEXT NOT NULL,
+                    UNIQUE(device_uid, message_id)
+                )"""
+            )
+            cur.execute(
+                """CREATE TABLE IF NOT EXISTS daemon_alerts (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    device_uid TEXT NOT NULL,
+                    message_id TEXT NOT NULL,
+                    severity TEXT NOT NULL,
+                    code TEXT NOT NULL,
+                    message TEXT NOT NULL,
+                    received_ns INTEGER NOT NULL,
+                    payload_json TEXT NOT NULL,
+                    UNIQUE(device_uid, message_id)
+                )"""
+            )
+            cur.execute(
+                """CREATE TABLE IF NOT EXISTS command_lifecycle (
+                    command_id TEXT PRIMARY KEY,
+                    device_uid TEXT NOT NULL,
+                    command TEXT NOT NULL,
+                    state TEXT NOT NULL,
+                    requested_at_ns INTEGER NOT NULL,
+                    published_at_ns INTEGER,
+                    acked_at_ns INTEGER,
+                    outputs_off_at_ns INTEGER,
+                    settled_at_ns INTEGER,
+                    updated_at_ns INTEGER NOT NULL,
+                    reason TEXT
                 )"""
             )
             self.conn.commit()
@@ -157,12 +199,130 @@ class TelemetryRepository:
             ).fetchall()
         return [dict(r) for r in rows]
 
+    def insert_daemon_telemetry(self, device_uid: str, topic: str, payload: dict[str, Any]) -> bool:
+        msg_id = str(payload.get("message_id") or f"{time.monotonic_ns()}-{uuid4().hex[:8]}")
+        now_ns = time.monotonic_ns()
+        with self._lock:
+            cur = self.conn.execute(
+                """INSERT OR IGNORE INTO daemon_telemetry (
+                    device_uid, message_id, topic, received_ns, payload_json
+                ) VALUES (?, ?, ?, ?, ?)""",
+                (device_uid, msg_id, topic, now_ns, json.dumps(payload)),
+            )
+            self.conn.commit()
+            return cur.rowcount > 0
+
+    def insert_daemon_alert(self, device_uid: str, payload: dict[str, Any]) -> bool:
+        msg_id = str(payload.get("message_id") or f"{time.monotonic_ns()}-{uuid4().hex[:8]}")
+        now_ns = time.monotonic_ns()
+        with self._lock:
+            cur = self.conn.execute(
+                """INSERT OR IGNORE INTO daemon_alerts (
+                    device_uid, message_id, severity, code, message, received_ns, payload_json
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    device_uid,
+                    msg_id,
+                    str(payload.get("severity", "INFO")),
+                    str(payload.get("code", "")),
+                    str(payload.get("message", "")),
+                    now_ns,
+                    json.dumps(payload),
+                ),
+            )
+            self.conn.commit()
+            return cur.rowcount > 0
+
+    def create_command_lifecycle(self, command_id: str, device_uid: str, command: str, reason: str = "") -> None:
+        now_ns = time.monotonic_ns()
+        with self._lock:
+            self.conn.execute(
+                """INSERT OR REPLACE INTO command_lifecycle (
+                    command_id, device_uid, command, state, requested_at_ns, updated_at_ns, reason
+                ) VALUES (?, ?, ?, 'REQUESTED', ?, ?, ?)""",
+                (command_id, device_uid, command, now_ns, now_ns, reason),
+            )
+            self.conn.commit()
+
+    def update_command_lifecycle(self, command_id: str, new_state: str) -> None:
+        now_ns = time.monotonic_ns()
+        col_map = {
+            "MQTT_PUBLISHED": "published_at_ns",
+            "DAEMON_ACKED": "acked_at_ns",
+            "OUTPUTS_OFF": "outputs_off_at_ns",
+            "PHYSICALLY_SETTLED": "settled_at_ns",
+        }
+        col = col_map.get(new_state)
+        with self._lock:
+            if col:
+                self.conn.execute(
+                    f"UPDATE command_lifecycle SET state = ?, {col} = ?, updated_at_ns = ? WHERE command_id = ?",
+                    (new_state, now_ns, now_ns, command_id),
+                )
+            else:
+                self.conn.execute(
+                    "UPDATE command_lifecycle SET state = ?, updated_at_ns = ? WHERE command_id = ?",
+                    (new_state, now_ns, command_id),
+                )
+            self.conn.commit()
+
+    def get_command_lifecycle(self, command_id: str, stale_after_ms: int = 500) -> dict[str, Any] | None:
+        with self._lock:
+            row = self.conn.execute(
+                "SELECT * FROM command_lifecycle WHERE command_id = ?", (command_id,)
+            ).fetchone()
+        if row is None:
+            return None
+        d = dict(row)
+        state = d["state"]
+        if state not in ("PHYSICALLY_SETTLED", "OUTPUTS_OFF", "DAEMON_ACKED"):
+            age_ms = (time.monotonic_ns() - int(d["updated_at_ns"])) / 1_000_000.0
+            if age_ms > stale_after_ms:
+                d["freshness"] = "STALE"
+                d["state"] = "STALE" if state != "REQUESTED" else "UNKNOWN"
+                return d
+        d["freshness"] = "FRESH"
+        return d
+
+    def recent_daemon_telemetry(self, device_uid: str | None = None, limit: int = 60) -> list[dict[str, Any]]:
+        with self._lock:
+            if device_uid:
+                rows = self.conn.execute(
+                    "SELECT topic, payload_json, received_ns FROM daemon_telemetry WHERE device_uid = ? ORDER BY id DESC LIMIT ?",
+                    (device_uid, limit),
+                ).fetchall()
+            else:
+                rows = self.conn.execute(
+                    "SELECT topic, payload_json, received_ns FROM daemon_telemetry ORDER BY id DESC LIMIT ?",
+                    (limit,),
+                ).fetchall()
+        return [
+            {"topic": r["topic"], "received_ns": r["received_ns"], "payload": json.loads(r["payload_json"])}
+            for r in reversed(rows)
+        ]
+
+    def recent_daemon_alerts(self, device_uid: str | None = None, limit: int = 40) -> list[dict[str, Any]]:
+        with self._lock:
+            if device_uid:
+                rows = self.conn.execute(
+                    "SELECT * FROM daemon_alerts WHERE device_uid = ? ORDER BY id DESC LIMIT ?",
+                    (device_uid, limit),
+                ).fetchall()
+            else:
+                rows = self.conn.execute(
+                    "SELECT * FROM daemon_alerts ORDER BY id DESC LIMIT ?",
+                    (limit,),
+                ).fetchall()
+        return [dict(r) for r in reversed(rows)]
+
 
 class DigitalTwinOrchestrator:
     """Runs the live interactive 3D Digital Twin loop and companion simulated fleet."""
 
-    def __init__(self, initial_scenario: str = "SCN-A03", db_path: Path | str = ":memory:") -> None:
+    def __init__(self, initial_scenario: str = "SCN-A03", db_path: Path | str = ":memory:",
+                 external_daemon: bool = False) -> None:
         self.cfg = load_baseline_config()
+        self.external_daemon = external_daemon
         self.broker = InProcessMQTTBroker()
         self.repo = TelemetryRepository(db_path)
         self._lock = threading.Lock()
@@ -304,8 +464,9 @@ class DigitalTwinOrchestrator:
                 self._outage_ended = True
                 self.daemon.network_outage = False
 
-        self.pico.step(dt_s)
-        self.daemon.step()
+        if not self.external_daemon:
+            self.pico.step(dt_s)
+            self.daemon.step()
         identity = (self.pico.boot_id, self.pico.session_id)
         if identity != self._settled_identity:
             self._settled_since_s = None
@@ -508,6 +669,23 @@ def make_http_handler(orchestrator: DigitalTwinOrchestrator) -> type[BaseHTTPReq
                 self._send_json(orchestrator.get_fleet_payload())
             elif path == "/api/telemetry":
                 self._send_json({"records": orchestrator.repo.recent_telemetry(40)})
+            elif path.startswith("/api/robots/"):
+                parts = [p for p in path.split("/") if p]
+                if len(parts) == 5 and parts[3] == "commands":
+                    rec = orchestrator.repo.get_command_lifecycle(parts[4])
+                    if rec is None:
+                        self.send_error(HTTPStatus.NOT_FOUND, "Command not found")
+                    else:
+                        self._send_json(rec)
+                elif len(parts) == 4 and parts[3] == "telemetry":
+                    robot_id = parts[2]
+                    self._send_json({
+                        "device_uid": robot_id,
+                        "telemetry": orchestrator.repo.recent_daemon_telemetry(robot_id, 60),
+                        "alerts": orchestrator.repo.recent_daemon_alerts(robot_id, 40),
+                    })
+                else:
+                    self.send_error(HTTPStatus.NOT_FOUND, "Unknown robot endpoint")
             else:
                 self.send_error(HTTPStatus.NOT_FOUND, "Unknown endpoint")
 
@@ -540,15 +718,31 @@ def make_http_handler(orchestrator: DigitalTwinOrchestrator) -> type[BaseHTTPReq
             elif path == "/api/control/inject_fault":
                 res = orchestrator.inject_fault(str(body.get("fault", "")))
                 self._send_json(res)
+            elif path.startswith("/api/robots/") and path.endswith("/commands"):
+                parts = [p for p in path.split("/") if p]
+                if len(parts) == 4:
+                    robot_id = parts[2]
+                    gw = getattr(orchestrator, "mqtt_gateway", None)
+                    if gw is None:
+                        self.send_error(HTTPStatus.SERVICE_UNAVAILABLE, "MQTT gateway not attached")
+                        return
+                    cmd = str(body.get("command", "START_CYCLE"))
+                    start_sector = int(body.get("start_sector", 0))
+                    reason = str(body.get("reason", "http_api"))
+                    cmd_id = gw.publish_command(robot_id, cmd, start_sector=start_sector, reason=reason)
+                    self._send_json({"ok": True, "command_id": cmd_id, "device_uid": robot_id, "command": cmd})
+                else:
+                    self.send_error(HTTPStatus.NOT_FOUND, "Unknown robot command endpoint")
             else:
                 self.send_error(HTTPStatus.NOT_FOUND, "Unknown POST endpoint")
 
     return DashboardHandler
 
 
-def create_server(host: str = "127.0.0.1", port: int = 8080, initial_scenario: str = "SCN-A03") -> tuple[ThreadingHTTPServer, DigitalTwinOrchestrator]:
+def create_server(host: str = "127.0.0.1", port: int = 8080, initial_scenario: str = "SCN-A03",
+                  external_daemon: bool = False) -> tuple[ThreadingHTTPServer, DigitalTwinOrchestrator]:
     """Create and return the live HTTP server and DigitalTwinOrchestrator."""
-    orch = DigitalTwinOrchestrator(initial_scenario=initial_scenario)
+    orch = DigitalTwinOrchestrator(initial_scenario=initial_scenario, external_daemon=external_daemon)
     orch.start_background_loop()
     server = ThreadingHTTPServer((host, port), make_http_handler(orch))
     return server, orch
