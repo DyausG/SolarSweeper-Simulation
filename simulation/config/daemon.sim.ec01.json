@@ -1,0 +1,85 @@
+{
+  "system": {
+    "log_level": "info",
+    "simulation_mode": true,
+    "time_scale": 1.0,
+    "total_sectors": 6,
+    "queue_capacity_hint": 1024,
+    "boot_timeout_ms": 30000,
+    "boot_max_retries": 3,
+    "clean_timeout_ms": 20000,
+    "operation_mode": "sector_stepped",
+    "inspection_timeout_ms": 5000,
+    "sweep_dedup_distance_mm": 150.0,
+    "sweep_dedup_cooldown_ms": 1500
+  },
+  "mock": {
+    "enabled": false,
+    "hardware_driver": false,
+    "network_client": false,
+    "vision_engine": false,
+    "hardware_fault_injection": false,
+    "network_start_offline": false,
+    "vision_cycle_ms": 200,
+    "cleaning_duration_ms": 500
+  },
+  "serial": {
+    "device_path": "/tmp/solar_pico_pty",
+    "baud_rate": 115200,
+    "timeout_ms": 500,
+    "protocol_mode": "pico_cobs"
+  },
+  "mqtt": {
+    "broker_host": "127.0.0.1",
+    "broker_port": 1883,
+    "client_id": "SS-BOT-01",
+    "topic_prefix": "solarsweeper/SS-BOT-01",
+    "keepalive_sec": 10,
+    "cache_path": "/tmp/solar_edge_sim_cache.json",
+    "routes": [
+      { "topic": "cmd/start_clean", "action": "START" },
+      { "topic": "cmd/abort", "action": "ABORT" },
+      { "topic": "cmd/reset", "action": "RESET" },
+      { "topic": "commands", "action": "COMMAND" }
+    ],
+    "telemetry_topics": {
+      "status": "telemetry/status",
+      "clean_result": "telemetry/clean_result",
+      "alert": "telemetry/alert"
+    }
+  },
+  "camera": {
+    "source_type": "sim_socket",
+    "sim_socket_path": "/tmp/solar_sim_cam.sock"
+  },
+  "vision": {
+    "model_path": "models/best_nano_int8.onnx",
+    "enable_gatekeeper": true,
+    "gatekeeper_model_path": "models/mobilenet_binary_int8.onnx",
+    "gatekeeper_threshold": 0.10,
+    "resize_mode": "stretch",
+    "require_stage2_detections": true,
+    "debounce_frames": 1,
+    "camera_device": "sim_socket",
+    "camera_index": 0,
+    "image_width": 640,
+    "image_height": 368,
+    "framerate": 10,
+    "confidence_threshold": 0.20,
+    "nms_iou_threshold": 0.45,
+    "intra_op_threads": 2,
+    "gantry_speed_mps": 0.025,
+    "look_ahead_distance_m": 0.20,
+    "panel_height_m": 0.63,
+    "total_nozzles": 3,
+    "mapping_mode": "overhead_ec01",
+    "max_frame_age_ms": 500,
+    "fov_x_mm": 1428.7,
+    "fov_y_mm": 822.5,
+    "bridge_half_width_mm": 70.0,
+    "class_map": {
+      "0": { "name": "debris", "action": "dry_clean" },
+      "1": { "name": "dirt", "action": "wet_clean" }
+    }
+  }
+}

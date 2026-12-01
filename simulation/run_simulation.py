@@ -165,6 +165,23 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--serve", action="store_true", help="Start the live Digital Twin WebGL & MQTT/REST backend")
     parser.add_argument("--host", type=str, default="127.0.0.1", help="HTTP bind host for --serve")
     parser.add_argument("--port", type=int, default=8080, help="HTTP bind port for --serve")
+    parser.add_argument(
+        "--daemon-mode",
+        choices=["python", "cpp"],
+        default="python",
+        help="Edge daemon backend when --serve is active",
+    )
+    parser.add_argument(
+        "--gatekeeper-threshold",
+        type=float,
+        default=0.10,
+        help="Stage-1 gatekeeper threshold when --daemon-mode cpp is active",
+    )
+    parser.add_argument(
+        "--no-gatekeeper",
+        action="store_true",
+        help="Disable Stage-1 gatekeeper when --daemon-mode cpp is active",
+    )
 
     args = parser.parse_args(argv)
 
@@ -195,15 +212,78 @@ def main(argv: list[str] | None = None) -> int:
         from simulation.cloud.broker_backend import create_server
 
         sid = (args.scenario or "SCN-A03").strip().upper()
-        server, orch = create_server(host=args.host, port=args.port, initial_scenario=sid)
+        server, orch = create_server(
+            host=args.host,
+            port=args.port,
+            initial_scenario=sid,
+            external_daemon=(args.daemon_mode == "cpp"),
+        )
+        cpp_resources: dict[str, Any] = {}
+        if args.daemon_mode == "cpp":
+            import os
+            import subprocess
+            import tempfile
+            from simulation.cloud.mqtt_gateway import MqttGateway
+            from simulation.cloud.mqtt_test_broker import ManagedMqttBroker
+            from simulation.edge.sim_camera_server import SimCameraSocketServer
+            from simulation.edge.sim_pico_pty import SimPicoPtyBridge
+
+            broker = ManagedMqttBroker()
+            mqtt_port = broker.start()
+            gw = MqttGateway(orch.repo, broker_host="127.0.0.1", broker_port=mqtt_port)
+            gw.start()
+            orch.mqtt_gateway = gw  # type: ignore[attr-defined]
+
+            pty_link = Path("/tmp/solar_pico_pty")
+            cam_sock = Path("/tmp/solar_sim_cam.sock")
+            pty_bridge = SimPicoPtyBridge(orch.pico, symlink_path=pty_link, lock=orch._lock)
+            pty_bridge.start()
+            cam_srv = SimCameraSocketServer(cam_sock, orch.daemon.camera, orch.env, orch.phys, fps=10.0, lock=orch._lock)
+            cam_srv.start()
+
+            base_cfg = json.loads((SIM_ROOT / "config" / "daemon.sim.ec01.json").read_text(encoding="utf-8"))
+            base_cfg["mqtt"]["broker_port"] = mqtt_port
+            base_cfg["vision"]["enable_gatekeeper"] = not args.no_gatekeeper
+            base_cfg["vision"]["gatekeeper_threshold"] = float(args.gatekeeper_threshold)
+            tmp_cfg = Path(tempfile.gettempdir()) / f"daemon_sim_ec01_{os.getpid()}.json"
+            tmp_cfg.write_text(json.dumps(base_cfg, indent=2), encoding="utf-8")
+
+            capstone_root = Path(os.environ.get("CAPSTONE_ROOT", "/home/ritwikg/Repository/capstone"))
+            daemon_bin = capstone_root / "build" / "solar_edge_daemon"
+            daemon_proc = subprocess.Popen(
+                [str(daemon_bin), str(tmp_cfg), "--no-console"],
+                cwd=str(capstone_root),
+            )
+            cpp_resources = {
+                "broker": broker,
+                "gw": gw,
+                "pty_bridge": pty_bridge,
+                "cam_srv": cam_srv,
+                "daemon_proc": daemon_proc,
+                "tmp_cfg": tmp_cfg,
+            }
+            print(f"C++ solar_edge_daemon attached (MQTT={broker.backend_kind}:{mqtt_port}, PTY={pty_link})")
+
         url = f"http://{args.host}:{args.port}/"
-        print(f"SolarSweeper Digital Twin serving at {url} (initial scenario: {sid})")
+        print(f"SolarSweeper Digital Twin serving at {url} (initial scenario: {sid}, daemon={args.daemon_mode})")
         print("Press Ctrl+C to stop.")
         try:
             server.serve_forever()
         except KeyboardInterrupt:
             print("\nShutting down Digital Twin server...")
         finally:
+            if cpp_resources:
+                dp = cpp_resources["daemon_proc"]
+                dp.terminate()
+                try:
+                    dp.wait(timeout=3.0)
+                except Exception:
+                    dp.kill()
+                cpp_resources["cam_srv"].stop()
+                cpp_resources["pty_bridge"].stop()
+                cpp_resources["gw"].stop()
+                cpp_resources["broker"].stop()
+                cpp_resources["tmp_cfg"].unlink(missing_ok=True)
             orch.stop_background_loop()
             server.shutdown()
             server.server_close()
