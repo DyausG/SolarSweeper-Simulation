@@ -619,9 +619,11 @@ class DigitalTwinOrchestrator:
             self._require_locked("estop")
             self._world_active = True
             self._world_paused = False
-            self._event("Emergency stop requested")
             if self.external_daemon:
-                return self._send_native_locked("EMERGENCY_HALT")
+                command_id = self._send_native_locked("EMERGENCY_HALT")
+                self._event("Native emergency stop sent to broker")
+                return command_id
+            self._event("Emergency stop requested")
             if self._fleet_load is not None:
                 self._fleet_load.stop(emergency=True)
                 self._fleet_terminal = "EMERGENCY_STOP"
@@ -775,7 +777,20 @@ class DigitalTwinOrchestrator:
             pending_rgb = None
             pending_fid = -1
             pending_cam = None
+            stop_status = self.daemon.stop_status()
             if self.external_daemon:
+                requested = self._native_command is not None and self._native_command[0] == "EMERGENCY_HALT"
+                stop_status = {
+                    **stop_status,
+                    "requested": requested,
+                    "request_acknowledged": False,
+                    "outputs_confirmed": False,
+                    "confirmation": "REQUESTED" if requested else "NOT_REQUESTED",
+                    "source": "unconfirmed",
+                    "observed_at_ms": None,
+                    "observation_age_ms": None,
+                    "observation_identity": None,
+                }
                 sim_time_s = self.phys.sim_time_s
                 fsm_state = "UNOBSERVED"
                 cam_srv = getattr(self, "_cam_srv", None)
@@ -868,7 +883,7 @@ class DigitalTwinOrchestrator:
                     "boot_id": str(identity[0]),
                     "session_id": str(identity[1]),
                 },
-                "stop_status": self.daemon.stop_status(),
+                "stop_status": stop_status,
                 "settling": {
                     "source": "simulated_plant_truth",
                     "physical_settled": quiet_s >= 0.1 - 1e-9,

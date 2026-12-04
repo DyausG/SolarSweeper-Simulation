@@ -1,7 +1,9 @@
 import json
 import threading
+import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
+from unittest.mock import Mock
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
@@ -91,3 +93,18 @@ class WorkbenchControls(unittest.TestCase):
         self.assertIsNone(self.twin.daemon.last_vision)
         env, phys = self.twin.env, self.twin.phys
         np.testing.assert_array_equal(reference.capture(env, phys), self.twin.daemon.camera.capture(env, phys))
+
+    def test_native_publish_records_request_only(self):
+        self.twin.stop_background_loop()
+        self.twin.external_daemon = True
+        self.twin.mqtt_gateway = Mock()
+        self.twin.mqtt_gateway.publish_command.return_value = "command-42"
+        self.twin._native_status = lambda: ("running", time.monotonic_ns())
+
+        self.assertEqual(self.post("estop")[0], 200)
+        state = self.state()
+        self.twin.mqtt_gateway.publish_command.assert_called_once_with("SS-BOT-01", "EMERGENCY_HALT", start_sector=0)
+        self.assertEqual(state["interaction"]["phase"], "stopping")
+        self.assertEqual(state["stop_status"]["confirmation"], "REQUESTED")
+        self.assertFalse(state["stop_status"]["request_acknowledged"])
+        self.assertFalse(state["stop_status"]["outputs_confirmed"])
