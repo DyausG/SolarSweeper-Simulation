@@ -28,6 +28,7 @@ class SimPicoPtyBridge:
         lock: threading.Lock | None = None,
     ) -> None:
         self.pico = pico
+        self.pico.forbid_wet_while_moving = True
         self.symlink_path = Path(symlink_path) if symlink_path else None
         self.dt_s = dt_s
         self.auto_reset_edge = auto_reset_edge
@@ -123,6 +124,7 @@ class SimPicoPtyBridge:
 
             now = time.monotonic()
             if now >= next_step:
+                self._drain_rx_and_handle()
                 ctx = self._lock if self._lock is not None else contextlib.nullcontext()
                 with ctx:
                     self.pico.step(self.dt_s)
@@ -134,7 +136,7 @@ class SimPicoPtyBridge:
                     self._write_all(ev_frame)
                     self.frames_tx += 1
                 next_step += self.dt_s
-                if now - next_step > 0.2:
+                if now - next_step > 0.04:
                     next_step = now + self.dt_s
 
     def stop(self) -> None:

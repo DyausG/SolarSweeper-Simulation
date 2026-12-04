@@ -149,11 +149,20 @@ class SolarVisionPipeline:
         if int(glass_eval.sum()) < 100:
             glass_eval = eval_mask
 
-        # Stage-2: Localize stubborn bio-matter / bird drops (warm brown spots: R > G > B and high R/B ratio)
+        # Stage-2: Localize stubborn bio-matter / bird drops (warm brown spots OR bright achromatic bird droppings)
         # Brownish bio spots have R - B > 20 AND R > G + 10 (distinct from tan dust where R ~ G + 15 and softer)
         stubborn_score = (r - bl) * 0.65 + (r - g) * 0.9 - np.maximum(0.0, bl - 75.0) * 0.5
-        stubborn_mask = (stubborn_score > 34.0) & (rb_ratio > 1.25) & glass_eval
-        stubborn_mask = ndimage.binary_opening(stubborn_mask, iterations=1)
+        brown_mask = (stubborn_score > 34.0) & (rb_ratio > 1.25) & glass_eval
+
+        # Bright achromatic bird-dropping splashes (excluding thin cell gaps and outer aluminum frame rim)
+        interior_mask = np.zeros((h, w), dtype=bool)
+        margin_y, margin_x = min(14, h // 8), min(18, w // 8)
+        interior_mask[margin_y : h - margin_y, margin_x : w - margin_x] = True
+        chroma_span = np.maximum(np.maximum(r, g), bl) - np.minimum(np.minimum(r, g), bl)
+        white_drop_raw = (luma > 130.0) & (chroma_span < 38.0) & glass_eval & (~glare_mask) & interior_mask
+        white_drop_mask = ndimage.binary_opening(white_drop_raw, iterations=2)
+
+        stubborn_mask = ndimage.binary_opening(brown_mask, iterations=1) | white_drop_mask
         stubborn_mask = ndimage.binary_closing(stubborn_mask, iterations=2)
 
         labeled, n_comp = ndimage.label(stubborn_mask)

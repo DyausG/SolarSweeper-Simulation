@@ -172,9 +172,15 @@ def main(argv: list[str] | None = None) -> int:
         help="Edge daemon backend when --serve is active",
     )
     parser.add_argument(
+        "--camera-backend",
+        choices=["auto", "mujoco", "synth"],
+        default="auto",
+        help="Camera renderer backend when --daemon-mode cpp is active (auto tries mujoco, falls back to synth)",
+    )
+    parser.add_argument(
         "--gatekeeper-threshold",
         type=float,
-        default=0.10,
+        default=0.05,
         help="Stage-1 gatekeeper threshold when --daemon-mode cpp is active",
     )
     parser.add_argument(
@@ -236,10 +242,26 @@ def main(argv: list[str] | None = None) -> int:
 
             pty_link = Path("/tmp/solar_pico_pty")
             cam_sock = Path("/tmp/solar_sim_cam.sock")
+            if args.camera_backend in ("auto", "mujoco"):
+                try:
+                    from simulation.edge.camera_mujoco import AsyncMujocoCameraProxy
+
+                    orch.daemon.camera = AsyncMujocoCameraProxy(orch.cfg)  # type: ignore[assignment]
+                    print("[INFO] Camera backend: MuJoCo 3D offscreen renderer (process-isolated overhead_camera)")
+                except Exception as exc:
+                    if args.camera_backend == "mujoco":
+                        raise
+                    print(f"[WARN] MuJoCo unavailable ({exc}); falling back to SyntheticOverheadCamera")
+            cam_srv = SimCameraSocketServer(cam_sock, orch.daemon.camera, orch.env, orch.phys, fps=5.0, lock=orch._lock)
+            cam_srv.start()
+            # Wait for camera renderer warm-up (MuJoCo GLFW/OpenGL init) before starting Pico PTY lease loop
+            warm_deadline = time.monotonic() + 5.0
+            while cam_srv.latest_rgb is None and time.monotonic() < warm_deadline:
+                time.sleep(0.05)
             pty_bridge = SimPicoPtyBridge(orch.pico, symlink_path=pty_link, lock=orch._lock)
             pty_bridge.start()
-            cam_srv = SimCameraSocketServer(cam_sock, orch.daemon.camera, orch.env, orch.phys, fps=10.0, lock=orch._lock)
-            cam_srv.start()
+            orch._pty_bridge = pty_bridge  # type: ignore[attr-defined]
+            orch._cam_srv = cam_srv  # type: ignore[attr-defined]
 
             base_cfg = json.loads((SIM_ROOT / "config" / "daemon.sim.ec01.json").read_text(encoding="utf-8"))
             base_cfg["mqtt"]["broker_port"] = mqtt_port

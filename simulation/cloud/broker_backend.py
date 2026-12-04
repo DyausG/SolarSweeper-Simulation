@@ -12,7 +12,7 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Callable
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 from uuid import uuid4
 
 from simulation.sim.config import SIM_ROOT, load_baseline_config
@@ -20,6 +20,11 @@ from simulation.sim.scenarios import SCENARIO_CATALOGUE, ScenarioSpec, build_sim
 
 DASHBOARD_DIR = Path(__file__).resolve().parent / "dashboard"
 CAD_ASSETS_DIR = SIM_ROOT / "cad_assets"
+PANEL_IMAGE_ASSETS: dict[str, Path] = {
+    "img:dirty": DASHBOARD_DIR / "assets" / "panels" / "dirty_panel.png",
+    "img:soiled": DASHBOARD_DIR / "assets" / "panels" / "soiled_panel.png",
+    "img:bird_droppings": DASHBOARD_DIR / "assets" / "panels" / "bird_droppings_panel.png",
+}
 
 
 class InProcessMQTTBroker:
@@ -334,6 +339,7 @@ class DigitalTwinOrchestrator:
         self.broker.subscribe("solarsweeper/+/telemetry", self._on_mqtt_telemetry)
 
         self.current_scenario_id = initial_scenario
+        self.selected_panel_style = "mono"
         self.running = False
         self.speed_multiplier = 2.0
         self._stop_event = threading.Event()
@@ -377,16 +383,60 @@ class DigitalTwinOrchestrator:
         _, self.env, self.phys, self.hw, self.pico, self.daemon = build_simulation_stack(
             spec, cfg=self.cfg, telemetry_callback=self._publish_telemetry
         )
+
+        if getattr(self, "_pty_bridge", None) is not None:
+            self._pty_bridge.pico = self.pico
+        if getattr(self, "_cam_srv", None) is not None:
+            if type(self._cam_srv.camera).__name__ in ("MujocoOverheadCamera", "AsyncMujocoCameraProxy"):
+                self.daemon.camera = self._cam_srv.camera
+            else:
+                self._cam_srv.camera = self.daemon.camera
+            self._cam_srv.env = self.env
+            self._cam_srv.phys = self.phys
+
+        self._apply_panel_style_locked()
         # Render initial camera frame for dashboard visibility even before start
         rgb = self.daemon.camera.capture(self.env, self.phys)
         self.daemon.last_camera_b64 = self.daemon.camera.frame_to_base64_png(rgb)
         self.daemon.last_vision = self.daemon.vision.inspect(rgb, self.phys.x_mm, 0)
+
+    def _apply_panel_style_locked(self) -> None:
+        img_path = PANEL_IMAGE_ASSETS.get(getattr(self, "selected_panel_style", "mono"))
+        path_str = str(img_path) if (img_path is not None and img_path.exists()) else None
+        for cam in (self.daemon.camera, getattr(getattr(self, "_cam_srv", None), "camera", None)):
+            if cam is not None and hasattr(cam, "set_custom_panel_image"):
+                cam.set_custom_panel_image(path_str)
+
+    def set_panel_image(self, style_id: str) -> None:
+        with self._lock:
+            self.selected_panel_style = style_id
+            self._apply_panel_style_locked()
+            rgb = self.daemon.camera.capture(self.env, self.phys)
+            self.daemon.last_camera_b64 = self.daemon.camera.frame_to_base64_png(rgb)
+            if not self.external_daemon:
+                self.daemon.last_vision = self.daemon.vision.inspect(rgb, self.phys.x_mm, int(self._sim_s * 1000))
+            self._cached_cam_b64 = self.daemon.last_camera_b64
+            cam_srv = getattr(self, "_cam_srv", None)
+            if cam_srv is not None:
+                cam_srv.latest_rgb = rgb
+                cam_srv.latest_frame_id = getattr(cam_srv, "latest_frame_id", 0) + 1
+                self._cached_cam_fid = cam_srv.latest_frame_id
+            else:
+                self._cached_cam_fid = -1
 
     def load_scenario(self, scenario_id: str) -> None:
         with self._lock:
             self._load_scenario_locked(scenario_id)
 
     def start(self) -> None:
+        gw = getattr(self, "mqtt_gateway", None)
+        if self.external_daemon and gw is not None:
+            with self._lock:
+                self.running = True
+                self._world_active = True
+                self._world_paused = False
+            gw.publish_command("SS-BOT-01", "START_CYCLE", start_sector=0)
+            return
         with self._lock:
             if self.daemon.fsm_state in ("IDLE", "COMPLETED"):
                 if self.daemon.fsm_state == "COMPLETED":
@@ -407,14 +457,24 @@ class DigitalTwinOrchestrator:
             self._world_paused = True
 
     def reset(self) -> None:
+        gw = getattr(self, "mqtt_gateway", None)
         with self._lock:
             self._load_scenario_locked(self.current_scenario_id)
+        if self.external_daemon and gw is not None:
+            gw.publish_command("SS-BOT-01", "CLEAR_FAULT", reason="dashboard_reset")
 
     def set_speed(self, mult: float) -> None:
         with self._lock:
             self.speed_multiplier = max(0.5, min(20.0, float(mult)))
 
     def trigger_estop(self) -> None:
+        gw = getattr(self, "mqtt_gateway", None)
+        if self.external_daemon and gw is not None:
+            with self._lock:
+                self._world_active = True
+                self._world_paused = False
+            gw.publish_command("SS-BOT-01", "EMERGENCY_HALT", reason="dashboard_estop")
+            return
         with self._lock:
             self._world_active = True
             self._world_paused = False
@@ -478,8 +538,8 @@ class DigitalTwinOrchestrator:
         elif self._settled_since_s is None:
             self._settled_since_s = self._sim_s
 
-        # Refresh synthetic camera frame at ~5 Hz for live UI inspection
-        if int(round(self._sim_s * 50)) % 10 == 0:
+        # Refresh synthetic camera frame at ~5 Hz for live UI inspection (in-process mode only)
+        if not self.external_daemon and int(round(self._sim_s * 50)) % 10 == 0:
             rgb = self.daemon.camera.capture(self.env, self.phys)
             self.daemon.last_camera_b64 = self.daemon.camera.frame_to_base64_png(rgb)
 
@@ -534,6 +594,81 @@ class DigitalTwinOrchestrator:
             phys_s = self.phys.snapshot()
             hw_s = self.hw.snapshot()
             vision_d = self.daemon.last_vision.to_dict() if self.daemon.last_vision else None
+            fsm_state = self.daemon.fsm_state
+            fault_code: str | None = None
+            fault_reason: str | None = None
+            sim_time_s = self._sim_s
+            camera_b64 = self.daemon.last_camera_b64 if include_camera else None
+            pending_rgb = None
+            pending_fid = -1
+            pending_cam = None
+            if self.external_daemon:
+                sim_time_s = self.phys.sim_time_s
+                cam_srv = getattr(self, "_cam_srv", None)
+                if include_camera and cam_srv is not None and cam_srv.latest_rgb is not None:
+                    fid = cam_srv.latest_frame_id
+                    if getattr(self, "_cached_cam_fid", -1) == fid:
+                        camera_b64 = getattr(self, "_cached_cam_b64", camera_b64)
+                    else:
+                        pending_rgb = cam_srv.latest_rgb
+                        pending_fid = fid
+                        pending_cam = cam_srv.camera
+                else:
+                    pending_rgb = None
+                    pending_fid = -1
+                    pending_cam = None
+                recs = self.repo.recent_daemon_telemetry("SS-BOT-01", 30)
+                latest_det: dict[str, Any] | None = None
+                for rec in reversed(recs):
+                    if rec["topic"].endswith("telemetry/status"):
+                        fsm_state = str(rec["payload"].get("state", fsm_state))
+                        break
+                if fsm_state.lower() in ("error", "hardware_fault"):
+                    for rec in reversed(recs):
+                        if rec["topic"].endswith("telemetry/alerts"):
+                            fault_code = rec["payload"].get("code")
+                            fault_reason = rec["payload"].get("message")
+                            break
+                for rec in reversed(recs):
+                    if rec["topic"].endswith("telemetry/detections"):
+                        latest_det = rec["payload"]
+                        break
+                    if rec["topic"].endswith("telemetry/clean_result") and not rec["payload"].get("debris_detected", True):
+                        latest_det = None
+                        break
+                if latest_det is not None:
+                    prof = latest_det.get("profiling", {})
+                    inf_ms = float(prof.get("inference_time_ms", 0.0))
+                    dtype = str(latest_det.get("debris_type", "debris"))
+                    conf = float(latest_det.get("confidence", 0.0))
+                    nozzle = int(latest_det.get("target_nozzle_id", 0))
+                    bbox_px = latest_det.get("bbox_px", [0, 0, 0, 0])
+                    frame_size = latest_det.get("frame_size", [640, 368])
+                    vision_d = {
+                        "recommended_action": "WET_CLEAN" if dtype == "dirt" else "DRY_CLEAN",
+                        "estimated_dust_level": round(conf, 3),
+                        "glare_fraction": 0.0,
+                        "wet_zone_mask": (1 << max(0, min(2, nozzle))) if dtype == "dirt" else 0,
+                        "inference_latency_ms": inf_ms,
+                        "detections": [
+                            {
+                                "class": dtype,
+                                "confidence": conf,
+                                "target_nozzle_id": nozzle,
+                                "bbox_px": bbox_px,
+                                "frame_size": frame_size,
+                            }
+                        ],
+                    }
+                else:
+                    vision_d = {
+                        "recommended_action": fsm_state.upper(),
+                        "estimated_dust_level": float(env_m.get("mean_soiling", 0.0)),
+                        "glare_fraction": 0.0,
+                        "wet_zone_mask": 0,
+                        "inference_latency_ms": 0.0,
+                        "detections": [],
+                    }
             payload = {
                 "scenario_id": self.current_scenario_id,
                 "scenario_name": self.spec.name,
@@ -557,8 +692,10 @@ class DigitalTwinOrchestrator:
                     "physical_hardware_validated": False,
                 },
                 "speed_multiplier": self.speed_multiplier,
-                "sim_time_s": round(self._sim_s, 2),
-                "fsm_state": self.daemon.fsm_state,
+                "sim_time_s": round(sim_time_s, 2),
+                "fsm_state": fsm_state,
+                "fault_code": fault_code,
+                "fault_reason": fault_reason,
                 "pico_state": self.pico.state,
                 "boot_id": self.pico.boot_id,
                 "session_id": self.pico.session_id,
@@ -576,9 +713,37 @@ class DigitalTwinOrchestrator:
                 "vision": vision_d,
                 "telemetry": self.daemon.last_telemetry,
                 "cmd_wet_mask": self.pico.cmd_wet_mask,
-                "camera_b64": self.daemon.last_camera_b64 if include_camera else None,
+                "panel_style": self.selected_panel_style,
+                "camera_b64": camera_b64,
             }
+        if self.external_daemon and pending_rgb is not None and pending_cam is not None:
+            encoded = pending_cam.frame_to_base64_png(pending_rgb)
+            self._cached_cam_b64 = encoded
+            self._cached_cam_fid = pending_fid
+            payload["camera_b64"] = encoded
         return payload
+
+    def get_camera_png_bytes(self) -> bytes | None:
+        import base64
+        encoded: str | None = None
+        if self.external_daemon:
+            cam_srv = getattr(self, "_cam_srv", None)
+            if cam_srv is not None and cam_srv.latest_rgb is not None:
+                fid = cam_srv.latest_frame_id
+                if getattr(self, "_cached_cam_fid", -1) == fid and getattr(self, "_cached_cam_b64", None):
+                    encoded = self._cached_cam_b64
+                else:
+                    encoded = cam_srv.camera.frame_to_base64_png(cam_srv.latest_rgb)
+                    self._cached_cam_b64 = encoded
+                    self._cached_cam_fid = fid
+        else:
+            with self._lock:
+                encoded = self.daemon.last_camera_b64
+        if not encoded:
+            return None
+        if "," in encoded:
+            encoded = encoded.split(",", 1)[1]
+        return base64.b64decode(encoded)
 
     def get_fleet_payload(self) -> dict[str, Any]:
         with self._lock:
@@ -620,7 +785,10 @@ def make_http_handler(orchestrator: DigitalTwinOrchestrator) -> type[BaseHTTPReq
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
-            self.wfile.write(body)
+            try:
+                self.wfile.write(body)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
 
         def _read_json_body(self) -> dict[str, Any]:
             length = int(self.headers.get("Content-Length", "0"))
@@ -653,7 +821,26 @@ def make_http_handler(orchestrator: DigitalTwinOrchestrator) -> type[BaseHTTPReq
             elif path.startswith("/cad_assets/"):
                 self._serve_static(CAD_ASSETS_DIR, path[len("/cad_assets/"):])
             elif path == "/api/state":
-                self._send_json(orchestrator.get_state_payload(include_camera=True))
+                qs = parse_qs(parsed.query)
+                hdr_cam = self.headers.get("X-Include-Camera", "1")
+                inc_cam = qs.get("include_camera", [hdr_cam])[0] != "0"
+                self._send_json(orchestrator.get_state_payload(include_camera=inc_cam))
+            elif path == "/api/camera":
+                png = orchestrator.get_camera_png_bytes()
+                if png is None:
+                    self.send_response(HTTPStatus.NO_CONTENT)
+                    self.send_header("Cache-Control", "no-store")
+                    self.end_headers()
+                else:
+                    self.send_response(200)
+                    self.send_header("Content-Type", "image/png")
+                    self.send_header("Content-Length", str(len(png)))
+                    self.send_header("Cache-Control", "no-store")
+                    self.end_headers()
+                    try:
+                        self.wfile.write(png)
+                    except (BrokenPipeError, ConnectionResetError):
+                        pass
             elif path == "/api/scenarios":
                 items = [
                     {
@@ -718,6 +905,10 @@ def make_http_handler(orchestrator: DigitalTwinOrchestrator) -> type[BaseHTTPReq
             elif path == "/api/control/inject_fault":
                 res = orchestrator.inject_fault(str(body.get("fault", "")))
                 self._send_json(res)
+            elif path == "/api/control/panel_image":
+                style = str(body.get("style", "mono"))
+                orchestrator.set_panel_image(style)
+                self._send_json({"ok": True, "panel_style": orchestrator.selected_panel_style})
             elif path.startswith("/api/robots/") and path.endswith("/commands"):
                 parts = [p for p in path.split("/") if p]
                 if len(parts) == 4:

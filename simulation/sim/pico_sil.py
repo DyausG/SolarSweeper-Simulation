@@ -56,6 +56,8 @@ class PicoFirmwareSIL:
         env: SolarPanelEnvironment,
         commissioning_mode: bool = False,
         device_uid: str = "PICO-SS-HWV1-0001",
+        boot_inhibit_ms: int = 0,
+        forbid_wet_while_moving: bool = False,
     ) -> None:
         self.cfg = cfg
         self.phys = phys
@@ -63,6 +65,8 @@ class PicoFirmwareSIL:
         self.env = env
         self.commissioning_mode = commissioning_mode
         self.device_uid = device_uid
+        self.boot_inhibit_ms = boot_inhibit_ms
+        self.forbid_wet_while_moving = forbid_wet_while_moving
 
         self.boot_id: int = 1
         self.session_id: int = 0
@@ -413,8 +417,15 @@ class PicoFirmwareSIL:
         if op == OP_ARM_PREPARE:
             if self.state not in ("DISARMED", "FAULT"):
                 return self._make_nack(op, seq, "STATE")
+            if self.boot_inhibit_ms > 0 and self.uptime_ms < self.boot_inhibit_ms:
+                return self._make_nack(op, seq, "STATE")
             if not self.hw.chain_ok or self.hw.faults.estop_pressed or self.phys.hard_limit_tripped:
                 return self._make_nack(op, seq, "LIMIT")
+            if self.hw.leak_adc_raw > 1000:
+                return self._make_nack(op, seq, "LEAK")
+            min_batt_mv = int(round(self.cfg.battery_run_min_V * 1000.0))
+            if self.hw.battery_protected_mV < min_batt_mv:
+                return self._make_nack(op, seq, "RAIL")
             if any(not rec.acknowledged for rec in self.latched_faults.values()):
                 return self._make_nack(op, seq, "STATE")
             if self.hw.home_left or self.hw.home_right:
@@ -448,7 +459,7 @@ class PicoFirmwareSIL:
             return self._make_ack(op, seq)
 
         if op == OP_MOVE_ABS:
-            if self.state not in ("READY_HOMED", "MOVING"):
+            if self.state not in ("READY_HOMED", "MOVING") or (self.forbid_wet_while_moving and self.cmd_wet_mask > 0):
                 return self._make_nack(op, seq, "REFERENCE" if not self.reference_valid else "STATE")
             x_um = pl.get("x_um")
             v_um_s = pl.get("v_um_s")
@@ -494,6 +505,8 @@ class PicoFirmwareSIL:
             if mask > 0 and ms > 0:
                 if self.commissioning_mode:
                     return self._make_nack(op, seq, "CALIBRATION")
+                if isinstance(cal, bool) or cal not in ("approved", "cal_v1", "c1", "synthetic-fixture", 1):
+                    return self._make_nack(op, seq, "CALIBRATION")
                 if self.state != "READY_HOMED":
                     return self._make_nack(op, seq, "STATE")
                 if not self.hw.water_ok:
@@ -507,33 +520,26 @@ class PicoFirmwareSIL:
 
         return self._make_nack(op, seq, "RANGE")
 
-    def step(self, dt_s: float) -> None:
-        """Advance Pico firmware RTOS loop, safety interlocks, motion planner, and plant."""
-        dt_ms = int(round(dt_s * 1000.0))
-        self.uptime_ms += dt_ms
-
-        # Service TPS3431 external watchdog (unless fault simulates Pico hang)
-        if self.hw.faults.watchdog_hang_at_s is None or self.hw.sim_time_s < self.hw.faults.watchdog_hang_at_s:
-            self.hw.pulse_wdi(True)
-            self.hw.pulse_wdi(False)
-
-        # Advance physical & electrical/fluid hardware plant
+    def _integrate_plant(self, sub_dt_s: float) -> None:
+        """Integrate stopping, physics, electrical/fluid hardware, and cleaning for sub_dt_s."""
+        if sub_dt_s <= 0.0:
+            return
         self.hw.apply_output_permissions(self.phys, self.arm_cmd, self.cmd_wet_mask)
         if self.state == "STOPPING":
-            self._step_stopping(dt_s)
+            self._step_stopping(sub_dt_s)
         self.phys.step(
             cmd_v_mm_s=self.cmd_v_mm_s,
             cmd_roller_rpm=float(self.cmd_roller_rpm),
             k1_energized=self.hw.k1_energized,
             stepper_enabled=self.stepper_enabled,
-            dt_s=dt_s,
+            dt_s=sub_dt_s,
         )
         self.hw.step(
             phys=self.phys,
             arm_cmd=self.arm_cmd,
             wet_mask=self.cmd_wet_mask,
             stepper_enabled=self.stepper_enabled,
-            dt_s=dt_s,
+            dt_s=sub_dt_s,
         )
         self.env.step_cleaning(
             roller_x_mm=self.phys.x_mm,
@@ -542,16 +548,49 @@ class PicoFirmwareSIL:
             head_lifted=self.phys.head_lifted,
             wet_mask=self.cmd_wet_mask,
             pump_flows_mL_s=self.hw.pump_flows_mL_s,
-            dt_s=dt_s,
+            dt_s=sub_dt_s,
+            gantry_v_mm_s=self.phys.v_mm_s,
         )
 
-        # Check hardware watchdog reset event
+    def _check_safety_interlocks(self, min_batt_mv: int) -> bool:
+        """Apply output permissions and trip latched faults on chain/rail/leak violations. Returns True if faulted."""
+        self.hw.apply_output_permissions(self.phys, self.arm_cmd, self.cmd_wet_mask)
+        if self.arm_cmd and not self.hw.chain_ok:
+            code = "ESTOP" if self.hw.faults.estop_pressed else "LIMIT"
+            self._raise_fault(code)
+            return True
+        if self.arm_cmd and self.hw.battery_protected_mV < min_batt_mv:
+            self._raise_fault("RAIL")
+            return True
+        if self.hw.leak_adc_raw > 1000 and (self.cmd_wet_mask > 0 or self.arm_cmd):
+            self.cmd_wet_mask = 0
+            self._raise_fault("LEAK")
+            return True
+        return False
+
+    def step(self, dt_s: float) -> None:
+        """Advance Pico firmware RTOS loop, safety interlocks, motion planner, and plant."""
+        dt_ms = int(round(dt_s * 1000.0))
+        prev_uptime_ms = self.uptime_ms
+        self.uptime_ms += dt_ms
+
+        # Service TPS3431 external watchdog (unless fault simulates Pico hang)
+        if self.hw.faults.watchdog_hang_at_s is None or self.hw.sim_time_s < self.hw.faults.watchdog_hang_at_s:
+            self.hw.pulse_wdi(True)
+            self.hw.pulse_wdi(False)
+
+        # Check hardware watchdog reset event BEFORE plant actuation
         if self.hw.pico_reset_triggered:
             self.boot_id += 1
             self.session_id = 0
             self.last_seq = 0
             self.last_req_bytes = None
             self.last_resp_bytes = None
+            self.uptime_ms = 0
+            self.lease_deadline_ms = 0
+            self.roller_deadline_ms = 0
+            self.wet_deadline_ms = 0
+            self._home_phase = "IDLE"
             self.arm_cmd = False
             self.stepper_enabled = False
             self.cmd_v_mm_s = 0.0
@@ -561,51 +600,63 @@ class PicoFirmwareSIL:
             self.state = "DISARMED"
             self._stop_final_state = None
             self._apply_stop_outputs()
+            self.event_queue.clear()
             self.latched_faults["WATCHDOG_RESET"] = FaultRecord("WATCHDOG_RESET")
-            self.last_fault_time_ms = self.uptime_ms
+            self.last_fault_time_ms = 0
             self.hw.pico_reset_triggered = False
+            self.hw.wd_health = True
+            self._integrate_plant(dt_s)
             return
 
-        # Check safety chain trip while armed
-        if self.arm_cmd and not self.hw.chain_ok:
-            code = "ESTOP" if self.hw.faults.estop_pressed else "LIMIT"
-            self._raise_fault(code)
+        # Pre-actuation safety chain, brownout (11.5 V), leak, and low-water checks
+        min_batt_mv = int(round(self.cfg.battery_run_min_V * 1000.0))
+        if self._check_safety_interlocks(min_batt_mv):
+            self._integrate_plant(dt_s)
             return
 
-        # Battery brownout check (<10.4 V protected rail while active)
-        if self.arm_cmd and self.hw.battery_protected_mV < 10400:
-            self._raise_fault("RAIL")
-            return
-
-        # Fluid leak check
-        if self.hw.leak_adc_raw > 1000:
-            if self.cmd_wet_mask > 0 or self.arm_cmd:
-                self.cmd_wet_mask = 0
-                self._raise_fault("LEAK")
-                return
-
-        # Low-water check while pumping
         if self.cmd_wet_mask > 0 and not self.hw.water_ok:
             self.cmd_wet_mask = 0
             self._emit_event("WATER_LOW")
 
-        # Hard action deadlines (independent of KEEPALIVE)
-        if self.cmd_roller_rpm > 0 and self.uptime_ms >= self.roller_deadline_ms:
+        # RESET_PENDING timeout (5000 ms)
+        if self.state == "RESET_PENDING" and self.uptime_ms >= self.reset_pending_deadline_ms:
+            self._raise_fault("LEASE")
+            self._integrate_plant(dt_s)
+            return
+
+        # Split sub-step at exact roller/wet deadline boundaries within (prev_uptime_ms, uptime_ms]
+        split_ms_candidates: list[int] = []
+        if self.cmd_roller_rpm > 0 and prev_uptime_ms < self.roller_deadline_ms <= self.uptime_ms:
+            split_ms_candidates.append(self.roller_deadline_ms)
+        if self.cmd_wet_mask > 0 and prev_uptime_ms < self.wet_deadline_ms <= self.uptime_ms:
+            split_ms_candidates.append(self.wet_deadline_ms)
+
+        if self.cmd_roller_rpm > 0 and self.roller_deadline_ms <= prev_uptime_ms:
             self.cmd_roller_rpm = 0
-        if self.cmd_wet_mask > 0 and self.uptime_ms >= self.wet_deadline_ms:
+        if self.cmd_wet_mask > 0 and self.wet_deadline_ms <= prev_uptime_ms:
             self.cmd_wet_mask = 0
 
+        cursor_ms = prev_uptime_ms
+        for boundary_ms in sorted(set(split_ms_candidates)):
+            sub_dt = (boundary_ms - cursor_ms) / 1000.0
+            self._integrate_plant(sub_dt)
+            cursor_ms = boundary_ms
+            if self.cmd_roller_rpm > 0 and boundary_ms >= self.roller_deadline_ms:
+                self.cmd_roller_rpm = 0
+            if self.cmd_wet_mask > 0 and boundary_ms >= self.wet_deadline_ms:
+                self.cmd_wet_mask = 0
+
+        rem_dt = (self.uptime_ms - cursor_ms) / 1000.0
+        self._integrate_plant(rem_dt)
+
+        # Post-step safety chain / brownout / leak latch (catches faults triggered during this tick's physics/hw step)
+        if self._check_safety_interlocks(min_batt_mv):
+            return
+
         # Active motion/actuator command lease expiration check
-        # Retain the ready lease after STOP as well: loss of a following DISARM
-        # must not leave K1 permitted indefinitely. Exact expiry timing is P0-B.
         active_outputs = self.arm_cmd and self.lease_deadline_ms > 0 and self._stop_final_state is None
         if active_outputs and self.uptime_ms > self.lease_deadline_ms:
             self._raise_fault("LEASE", hard_disarm=False)
-            return
-
-        # RESET_PENDING timeout (5000 ms)
-        if self.state == "RESET_PENDING" and self.uptime_ms > self.reset_pending_deadline_ms:
-            self._raise_fault("LEASE")
             return
 
         # Mechanical stall detection (encoder vs commanded motion divergence)

@@ -444,7 +444,7 @@ def export_all() -> dict[str, object]:
     <child link="cleaning_head_link"/>
     <origin xyz="{pivot_x * MM_TO_M:.6f} 0.0 {pivot_z * MM_TO_M:.6f}" rpy="0 0 0"/>
     <axis xyz="0 1 0"/>
-    <limit lower="-0.20" upper="0.05" effort="5.0" velocity="1.0"/>
+    <limit lower="-0.05" upper="0.20" effort="5.0" velocity="1.0"/>
   </joint>
 
   <link name="roller_brush_link">
@@ -505,7 +505,7 @@ def export_all() -> dict[str, object]:
       <geom type="mesh" mesh="applicator_bar" rgba="0.2 0.75 0.95 1" contype="0" conaffinity="0"/>
 
       <body name="cleaning_head" pos="{pivot_x * MM_TO_M:.6f} 0.0 {pivot_z * MM_TO_M:.6f}">
-        <joint name="head_lift" type="hinge" axis="0 1 0" range="-0.20 0.05" stiffness="10.8" damping="0.8"/>
+        <joint name="head_lift" type="hinge" axis="0 1 0" range="-0.05 0.20" stiffness="10.8" damping="0.8"/>
         <geom type="mesh" mesh="cleaning_head" material="alu_mat" contype="0" conaffinity="0"/>
 
         <body name="roller_brush" pos="{-pivot_x * MM_TO_M:.6f} 0.0 0.0">

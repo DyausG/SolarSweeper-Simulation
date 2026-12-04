@@ -124,6 +124,20 @@
   let panelTex = null;
   let texCanvas = null;
   let texCtx = null;
+  let soilingCanvas = null;
+  let soilingCtx = null;
+  let selectedPanelStyle = "mono";
+  const panelBaseCache = {};
+  const REAL_PANEL_URLS = {
+    "img:dirty": "/static/assets/panels/dirty_panel.png",
+    "img:soiled": "/static/assets/panels/soiled_panel.png",
+    "img:bird_droppings": "/static/assets/panels/bird_droppings_panel.png",
+  };
+  const REAL_PANEL_CLEAN_URLS = {
+    "img:dirty": "/static/assets/panels/dirty_panel_clean.png",
+    "img:soiled": "/static/assets/panels/soiled_panel_clean.png",
+    "img:bird_droppings": "/static/assets/panels/bird_droppings_panel_clean.png",
+  };
   let quadBuffers = null;
   let sprayProgram = null;
   let meshProgram = null;
@@ -225,15 +239,207 @@
     quadBuffers = { pos: pb, uv: ub };
 
     texCanvas = document.createElement("canvas");
-    texCanvas.width = 120;
-    texCanvas.height = 63;
+    texCanvas.width = 1024;
+    texCanvas.height = 512;
     texCtx = texCanvas.getContext("2d");
+    soilingCanvas = document.createElement("canvas");
+    soilingCanvas.width = 120;
+    soilingCanvas.height = 63;
+    soilingCtx = soilingCanvas.getContext("2d");
     panelTex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, panelTex);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  }
+
+  function buildPanelBaseCanvas(style) {
+    if (panelBaseCache[style]) return panelBaseCache[style];
+    if (REAL_PANEL_URLS[style]) {
+      const c = document.createElement("canvas");
+      c.width = 1024;
+      c.height = 512;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#0b1322";
+      ctx.fillRect(0, 0, c.width, c.height);
+      panelBaseCache[style] = c;
+      const img = new Image();
+      img.onload = () => {
+        ctx.clearRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        if (selectedPanelStyle === style && latestState?.heatmap) {
+          updatePanelTexture(latestState.heatmap);
+        }
+      };
+      img.src = REAL_PANEL_URLS[style];
+      if (REAL_PANEL_CLEAN_URLS[style] && !panelBaseCache[style + ":clean"]) {
+        const cc = document.createElement("canvas");
+        cc.width = 1024;
+        cc.height = 512;
+        const cctx = cc.getContext("2d");
+        panelBaseCache[style + ":clean"] = cc;
+        const cimg = new Image();
+        cimg.onload = () => {
+          cctx.clearRect(0, 0, cc.width, cc.height);
+          cctx.drawImage(cimg, 0, 0, cc.width, cc.height);
+          if (selectedPanelStyle === style && latestState?.heatmap) {
+            updatePanelTexture(latestState.heatmap);
+          }
+        };
+        cimg.src = REAL_PANEL_CLEAN_URLS[style];
+      }
+      return c;
+    }
+    const W = 1024, H = 512;
+    const c = document.createElement("canvas");
+    c.width = W;
+    c.height = H;
+    const ctx = c.getContext("2d");
+
+    // Outer anodized/backsheet border
+    ctx.fillStyle = style === "poly" ? "#e2e8f0" : style === "thinfilm" ? "#1c1917" : "#d4dbe4";
+    ctx.fillRect(0, 0, W, H);
+
+    const pad = 10;
+    const innerW = W - pad * 2;
+    const innerH = H - pad * 2;
+
+    if (style === "thinfilm") {
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, "#1c1917");
+      grad.addColorStop(0.5, "#292524");
+      grad.addColorStop(1, "#171717");
+      ctx.fillStyle = grad;
+      ctx.fillRect(pad, pad, innerW, innerH);
+      // Laser-scribed vertical cell lines
+      ctx.strokeStyle = "rgba(168, 162, 158, 0.22)";
+      ctx.lineWidth = 1;
+      for (let x = pad + 18; x < W - pad; x += 18) {
+        ctx.beginPath();
+        ctx.moveTo(x, pad);
+        ctx.lineTo(x, H - pad);
+        ctx.stroke();
+      }
+      // Subtle glass sheen
+      const sheen = ctx.createLinearGradient(0, 0, W, H * 0.7);
+      sheen.addColorStop(0, "rgba(255,255,255,0.09)");
+      sheen.addColorStop(0.45, "rgba(255,255,255,0.01)");
+      sheen.addColorStop(1, "rgba(0,0,0,0.08)");
+      ctx.fillStyle = sheen;
+      ctx.fillRect(pad, pad, innerW, innerH);
+      panelBaseCache[style] = c;
+      return c;
+    }
+
+    const cols = style === "halfcut" ? 20 : 12;
+    const rows = 6;
+    const gap = style === "halfcut" ? 3 : 4;
+    const centerGap = style === "halfcut" ? 12 : 0;
+    const cellW = (innerW - gap * (cols - 1) - centerGap) / cols;
+    const cellH = (innerH - gap * (rows - 1)) / rows;
+
+    // Deterministic pseudo-random helper for polycrystalline facets
+    let seed = 42;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+
+    for (let col = 0; col < cols; col++) {
+      const extraX = (style === "halfcut" && col >= cols / 2) ? centerGap : 0;
+      const x0 = pad + col * (cellW + gap) + extraX;
+      for (let row = 0; row < rows; row++) {
+        const y0 = pad + row * (cellH + gap);
+        ctx.save();
+        ctx.beginPath();
+        if (style === "mono") {
+          // Chamfered monocrystalline wafer corners
+          const ch = 6;
+          ctx.moveTo(x0 + ch, y0);
+          ctx.lineTo(x0 + cellW - ch, y0);
+          ctx.lineTo(x0 + cellW, y0 + ch);
+          ctx.lineTo(x0 + cellW, y0 + cellH - ch);
+          ctx.lineTo(x0 + cellW - ch, y0 + cellH);
+          ctx.lineTo(x0 + ch, y0 + cellH);
+          ctx.lineTo(x0, y0 + cellH - ch);
+          ctx.lineTo(x0, y0 + ch);
+          ctx.closePath();
+        } else {
+          ctx.rect(x0, y0, cellW, cellH);
+        }
+        ctx.clip();
+
+        if (style === "poly") {
+          ctx.fillStyle = "#163b7a";
+          ctx.fillRect(x0, y0, cellW, cellH);
+          // Multi-crystal silicon grain facets
+          for (let f = 0; f < 9; f++) {
+            const fx = x0 + rand() * cellW;
+            const fy = y0 + rand() * cellH;
+            const fw = 12 + rand() * 34;
+            const fh = 12 + rand() * 34;
+            const shade = Math.floor(rand() * 32);
+            ctx.fillStyle = `rgba(${28 + shade}, ${78 + shade * 1.4}, ${155 + shade * 1.6}, 0.45)`;
+            ctx.beginPath();
+            ctx.moveTo(fx, fy);
+            ctx.lineTo(fx + fw, fy + (rand() - 0.5) * 18);
+            ctx.lineTo(fx + fw * 0.7, fy + fh);
+            ctx.closePath();
+            ctx.fill();
+          }
+        } else if (style === "halfcut") {
+          const g = ctx.createLinearGradient(x0, y0, x0 + cellW, y0 + cellH);
+          g.addColorStop(0, "#0f1f3a");
+          g.addColorStop(1, "#162d52");
+          ctx.fillStyle = g;
+          ctx.fillRect(x0, y0, cellW, cellH);
+        } else {
+          const g = ctx.createLinearGradient(x0, y0, x0 + cellW, y0 + cellH);
+          g.addColorStop(0, "#0b1322");
+          g.addColorStop(0.5, "#111c30");
+          g.addColorStop(1, "#09101d");
+          ctx.fillStyle = g;
+          ctx.fillRect(x0, y0, cellW, cellH);
+        }
+
+        // Fine horizontal silver fingers
+        ctx.strokeStyle = style === "mono" ? "rgba(180, 198, 220, 0.16)" : "rgba(210, 224, 240, 0.24)";
+        ctx.lineWidth = 0.7;
+        for (let fy = y0 + 5; fy < y0 + cellH; fy += 5.5) {
+          ctx.beginPath();
+          ctx.moveTo(x0, fy);
+          ctx.lineTo(x0 + cellW, fy);
+          ctx.stroke();
+        }
+
+        // Vertical silver busbar ribbons
+        const busbars = style === "halfcut" ? 2 : 3;
+        ctx.fillStyle = style === "mono" ? "rgba(203, 213, 225, 0.55)" : "rgba(226, 232, 240, 0.72)";
+        for (let b = 1; b <= busbars; b++) {
+          const bx = x0 + (cellW * b) / (busbars + 1);
+          ctx.fillRect(bx - 0.8, y0, 1.6, cellH);
+        }
+        ctx.restore();
+      }
+    }
+
+    if (style === "halfcut") {
+      // Center interconnect busbar
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillRect(pad + innerW / 2 - 2, pad, 4, innerH);
+    }
+
+    // Tempered anti-reflective glass diagonal sheen
+    const glass = ctx.createLinearGradient(0, 0, W, H);
+    glass.addColorStop(0, "rgba(255, 255, 255, 0.10)");
+    glass.addColorStop(0.4, "rgba(255, 255, 255, 0.02)");
+    glass.addColorStop(1, "rgba(0, 0, 0, 0.08)");
+    ctx.fillStyle = glass;
+    ctx.fillRect(pad, pad, innerW, innerH);
+
+    panelBaseCache[style] = c;
+    return c;
   }
 
   async function loadCadMeshes() {
@@ -263,43 +469,77 @@
   }
 
   function updatePanelTexture(heatmap) {
-    if (!heatmap || !texCtx || !gl) return;
-    const { nx, ny, dust, stubborn, water } = heatmap;
-    texCanvas.width = nx;
-    texCanvas.height = ny;
-    const img = texCtx.createImageData(nx, ny);
+    if (!heatmap || !texCtx || !soilingCtx || !gl) return;
+    const { nx, ny, dust, stubborn, water, visited } = heatmap;
+    const isRealImg = selectedPanelStyle.startsWith("img:");
+    if (soilingCanvas.width !== nx || soilingCanvas.height !== ny) {
+      soilingCanvas.width = nx;
+      soilingCanvas.height = ny;
+    }
+    const img = soilingCtx.createImageData(nx, ny);
     for (let ix = 0; ix < nx; ix++) {
       for (let iy = 0; iy < ny; iy++) {
         const d = dust[ix][iy];
         const s = stubborn[ix][iy];
         const w = water[ix][iy];
-        // Base PV cell dark blue
-        let r = 16, g = 46, b = 92;
-        if ((ix % 6 === 0) || (iy % 5 === 0)) { r = 130; g = 148; b = 170; }
-        // Water cyan tint
-        const wa = Math.min(0.55, w * 0.6);
-        r = r * (1 - wa) + 56 * wa;
-        g = g * (1 - wa) + 189 * wa;
-        b = b * (1 - wa) + 248 * wa;
-        // Tan dust
-        const da = Math.min(0.9, d * 0.88);
-        r = r * (1 - da) + 194 * da;
-        g = g * (1 - da) + 174 * da;
-        b = b * (1 - da) + 138 * da;
-        // Brown bio-matter
-        const sa = Math.min(0.96, s * 0.96);
-        r = r * (1 - sa) + 128 * sa;
-        g = g * (1 - sa) + 84 * sa;
-        b = b * (1 - sa) + 42 * sa;
+        // Composite transparent soiling/water layer over the realistic PV base
+        let r = 0, g = 0, b = 0, a = 0;
+        const wa = Math.min(0.45, w * 0.55);
+        if (wa > 0.01) {
+          r = 56; g = 189; b = 248; a = wa;
+        }
+        if (!isRealImg) {
+          const da = Math.min(0.88, d * 0.85);
+          if (da > 0.01) {
+            const outA = da + a * (1 - da);
+            r = (194 * da + r * a * (1 - da)) / outA;
+            g = (174 * da + g * a * (1 - da)) / outA;
+            b = (138 * da + b * a * (1 - da)) / outA;
+            a = outA;
+          }
+          const sa = Math.min(0.95, s * 0.95);
+          if (sa > 0.01) {
+            const outA = sa + a * (1 - sa);
+            r = (128 * sa + r * a * (1 - sa)) / outA;
+            g = (84 * sa + g * a * (1 - sa)) / outA;
+            b = (42 * sa + b * a * (1 - sa)) / outA;
+            a = outA;
+          }
+        }
 
         const idx = (iy * nx + ix) * 4;
         img.data[idx] = r;
         img.data[idx + 1] = g;
         img.data[idx + 2] = b;
-        img.data[idx + 3] = 255;
+        img.data[idx + 3] = Math.round(a * 255);
       }
     }
-    texCtx.putImageData(img, 0, 0);
+    soilingCtx.putImageData(img, 0, 0);
+
+    const base = buildPanelBaseCanvas(selectedPanelStyle);
+    texCtx.clearRect(0, 0, texCanvas.width, texCanvas.height);
+    texCtx.drawImage(base, 0, 0, texCanvas.width, texCanvas.height);
+    if (isRealImg && visited) {
+      // Wipe cleaned columns to the panel's own clean counterpart as the roller sweeps
+      const cleanBase = panelBaseCache[selectedPanelStyle + ":clean"] || buildPanelBaseCanvas("mono");
+      const colW = texCanvas.width / nx;
+      texCtx.save();
+      texCtx.globalAlpha = 1.0;
+      for (let ix = 0; ix < nx; ix++) {
+        let anyVisited = false;
+        for (let iy = 0; iy < ny; iy++) {
+          if (visited[ix] && visited[ix][iy]) { anyVisited = true; break; }
+        }
+        if (anyVisited) {
+          const sx = ix * colW;
+          texCtx.drawImage(cleanBase, sx, 0, colW + 1, cleanBase.height, sx, 0, colW + 1, texCanvas.height);
+        }
+      }
+      texCtx.restore();
+    }
+    texCtx.imageSmoothingEnabled = true;
+    texCtx.drawImage(soilingCanvas, 0, 0, texCanvas.width, texCanvas.height);
+
     gl.bindTexture(gl.TEXTURE_2D, panelTex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, texCanvas);
   }
@@ -449,14 +689,31 @@
 
     // Draw AI detections
     for (const d of vision.detections || []) {
-      const x0 = pxX(d.x0_mm), y0 = pxY(d.y0_mm);
-      const x1 = pxX(d.x1_mm), y1 = pxY(d.y1_mm);
-      ctx.strokeStyle = "#f59e0b";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(x0 - 3, y0 - 3, Math.max(12, x1 - x0 + 6), Math.max(12, y1 - y0 + 6));
-      ctx.fillStyle = "rgba(245, 158, 11, 0.9)";
-      ctx.font = "11px sans-serif";
-      ctx.fillText(`Z${d.zone} bio ${(d.confidence * 100).toFixed(0)}%`, x0, Math.max(12, y0 - 5));
+      if (Array.isArray(d.bbox_px) && d.bbox_px.length === 4 && (d.bbox_px[2] > d.bbox_px[0])) {
+        const fw = (Array.isArray(d.frame_size) && d.frame_size[0] > 0) ? d.frame_size[0] : 640;
+        const fh = (Array.isArray(d.frame_size) && d.frame_size[1] > 0) ? d.frame_size[1] : 368;
+        const x0 = (d.bbox_px[0] / fw) * ov.width;
+        const y0 = (d.bbox_px[1] / fh) * ov.height;
+        const bw = Math.max(12, ((d.bbox_px[2] - d.bbox_px[0]) / fw) * ov.width);
+        const bh = Math.max(12, ((d.bbox_px[3] - d.bbox_px[1]) / fh) * ov.height);
+        const isDirt = (d.class === "dirt");
+        ctx.strokeStyle = isDirt ? "#38bdf8" : "#f59e0b";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x0, y0, bw, bh);
+        ctx.fillStyle = isDirt ? "rgba(56, 189, 248, 0.95)" : "rgba(245, 158, 11, 0.95)";
+        ctx.font = "bold 11px sans-serif";
+        const lbl = `${d.class || "debris"} ${(d.confidence * 100).toFixed(0)}% (N${d.target_nozzle_id ?? 0})`;
+        ctx.fillText(lbl, x0 + 2, Math.max(13, y0 - 4));
+      } else {
+        const x0 = pxX(d.x0_mm), y0 = pxY(d.y0_mm);
+        const x1 = pxX(d.x1_mm), y1 = pxY(d.y1_mm);
+        ctx.strokeStyle = "#f59e0b";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x0 - 3, y0 - 3, Math.max(12, x1 - x0 + 6), Math.max(12, y1 - y0 + 6));
+        ctx.fillStyle = "rgba(245, 158, 11, 0.9)";
+        ctx.font = "11px sans-serif";
+        ctx.fillText(`Z${d.zone} bio ${(d.confidence * 100).toFixed(0)}%`, x0, Math.max(12, y0 - 5));
+      }
     }
   }
 
@@ -493,9 +750,20 @@
   document.getElementById("btn-pause").addEventListener("click", () => postJson("/api/control/pause"));
   document.getElementById("btn-reset").addEventListener("click", () => postJson("/api/control/reset"));
   document.getElementById("btn-estop").addEventListener("click", () => postJson("/api/control/estop"));
-  document.getElementById("speed-select").addEventListener("change", (e) => {
-    postJson("/api/control/speed", { multiplier: parseFloat(e.target.value) });
-  });
+  const panelStyleSel = document.getElementById("panel-style");
+  if (panelStyleSel) {
+    panelStyleSel.addEventListener("change", (e) => {
+      selectedPanelStyle = e.target.value;
+      if (latestState?.heatmap) updatePanelTexture(latestState.heatmap);
+      postJson("/api/control/panel_image", { style: selectedPanelStyle });
+    });
+  }
+  const speedSel = document.getElementById("speed-select");
+  if (speedSel) {
+    speedSel.addEventListener("change", (e) => {
+      postJson("/api/control/speed", { multiplier: parseFloat(e.target.value) });
+    });
+  }
   document.querySelectorAll(".btn-fault").forEach((btn) => {
     btn.addEventListener("click", () => postJson("/api/control/inject_fault", { fault: btn.getAttribute("data-fault") }));
   });
@@ -510,7 +778,11 @@
   let settlingObservation;
   let safetyExpiry;
   let safetyFsm;
+  let safetyFaultCode = null;
+  let safetyFaultReason = null;
   let pollingState = false;
+  let pollingCamera = false;
+  let lastCameraObjectUrl = null;
   let pollingFleet = false;
 
   function renderSafety() {
@@ -519,19 +791,34 @@
     const freshLabel = observation => !observation ? "unknown" :
       now >= observation.expires ? "stale" : observation.label;
     const stopLabel = freshLabel(stopObservation);
+    const faultSuffix = (safetyFsm && safetyFsm.toUpperCase() === "ERROR" && safetyFaultReason)
+      ? ` · Fault: ${safetyFaultReason} (Reset to re-home)`
+      : "";
     document.getElementById("hud-stop").textContent =
-      `Stop: ${stopLabel} · Model settling: ${freshLabel(settlingObservation)}`;
+      `Stop: ${stopLabel} · Model settling: ${freshLabel(settlingObservation)}${faultSuffix}`;
 
     if (safetyFsm) {
       const fsmEl = document.getElementById("val-fsm");
+      const normFsm = safetyFsm.toUpperCase();
       let current = safetyFsm;
       if (stopStates.has(safetyFsm) && (stopLabel === "stale" || stopLabel === "unknown")) {
         current = stopLabel.toUpperCase();
       } else if ((safetyFsm === "EMERGENCY_STOP" || safetyFsm === "COMPLETED") && stopLabel !== confirmedStopLabel) {
         current = "UNCONFIRMED";
+      } else if (normFsm === "ERROR") {
+        if (safetyFaultCode === "ESTOP_TRIGGERED") {
+          current = "E-STOPPED";
+        } else if (safetyFaultCode) {
+          current = `ERROR (${safetyFaultCode})`;
+        } else {
+          current = "ERROR";
+        }
       }
+      const normCurrent = current.toUpperCase();
       fsmEl.textContent = current;
-      fsmEl.className = "v tag " + (current === "ERROR" || current.startsWith("EMERGENCY_STOP") ? "err" : current === "COMPLETED" ? "ok" : "");
+      const isErr = normCurrent === "E-STOPPED" || normCurrent.startsWith("ERROR") ||
+        normCurrent === "HARDWARE_FAULT" || normCurrent.startsWith("EMERGENCY_STOP");
+      fsmEl.className = "v tag " + (isErr ? "err" : normCurrent === "COMPLETED" ? "ok" : "");
     }
 
     const deadlines = [stopObservation, settlingObservation]
@@ -570,6 +857,8 @@
     if (st.sim_time_s === lastSnapshotTime) return true;
     lastSnapshotTime = st.sim_time_s;
     safetyFsm = st.fsm_state;
+    safetyFaultCode = st.fault_code || null;
+    safetyFaultReason = st.fault_reason || null;
 
     // Budget from request start so delayed HTTP bodies cannot make old data look new.
     const expires = requestedAt + SAFETY_FRESH_MS;
@@ -611,7 +900,11 @@
     pollingState = true;
     const requestedAt = performance.now();
     try {
-      const sResp = await fetch("/api/state", {cache: "no-store", signal: AbortSignal.timeout(SAFETY_FRESH_MS)});
+      const sResp = await fetch("/api/state", {
+        cache: "no-store",
+        headers: {"X-Include-Camera": "0"},
+        signal: AbortSignal.timeout(SAFETY_FRESH_MS),
+      });
       if (!sResp.ok) return;
       const st = await sResp.json();
       if (performance.now() - requestedAt >= SAFETY_FRESH_MS) return;
@@ -620,66 +913,73 @@
 
       updatePanelTexture(st.heatmap);
 
-      document.getElementById("val-scenario").textContent = st.scenario_id;
-      document.getElementById("val-pico").textContent = st.pico_state;
-      document.getElementById("val-time").textContent = `${st.sim_time_s.toFixed(1)} s${st.world_paused ? " (world paused)" : ""}`;
-      document.getElementById("val-x").textContent = `${st.physics.x_mm.toFixed(1)} mm`;
-      document.getElementById("val-clean").textContent = `${st.environment.cleanliness_pct.toFixed(1)}%`;
-      document.getElementById("val-pr").textContent = st.environment.performance_ratio.toFixed(3);
-      document.getElementById("val-water").textContent = `${st.hardware.reservoir_mL.toFixed(1)} mL`;
-      document.getElementById("val-mqtt").textContent = `${st.mqtt_published} / ${st.db_records}`;
+      const setText = (id, value) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = value;
+      };
+
+      setText("val-scenario", st.scenario_id);
+      setText("val-pico", st.pico_state);
+      setText("val-time", `${st.sim_time_s.toFixed(1)} s${st.world_paused ? " (world paused)" : ""}`);
+      setText("val-x", `${st.physics.x_mm.toFixed(1)} mm`);
+      setText("val-clean", `${st.environment.cleanliness_pct.toFixed(1)}%`);
+      setText("val-pr", st.environment.performance_ratio.toFixed(3));
+      setText("val-water", `${st.hardware.reservoir_mL.toFixed(1)} mL`);
+      setText("val-mqtt", `${st.mqtt_published} / ${st.db_records}`);
 
       const wm = st.cmd_wet_mask || 0;
-      document.getElementById("hud-zones").textContent =
-        `Zones: A[${wm & 1 ? "ON" : "OFF"}] B[${wm & 2 ? "ON" : "OFF"}] C[${wm & 4 ? "ON" : "OFF"}]`;
+      setText("hud-zones", `Zones: A[${wm & 1 ? "ON" : "OFF"}] B[${wm & 2 ? "ON" : "OFF"}] C[${wm & 4 ? "ON" : "OFF"}]`);
 
       if (st.camera_b64) {
-        document.getElementById("camera-img").src = st.camera_b64;
+        const camImg = document.getElementById("camera-img");
+        if (camImg) camImg.src = st.camera_b64;
       }
       if (st.vision) {
         drawVisionOverlay(st.vision);
-        document.getElementById("val-vision-action").textContent = st.vision.recommended_action;
-        document.getElementById("v-dust").textContent = st.vision.estimated_dust_level.toFixed(2);
-        document.getElementById("v-glare").textContent = `${(st.vision.glare_fraction * 100).toFixed(1)}%`;
-        document.getElementById("v-mask").textContent = "0b" + st.vision.wet_zone_mask.toString(2).padStart(3, "0");
-        document.getElementById("v-lat").textContent = `${st.vision.inference_latency_ms.toFixed(1)} ms`;
-        document.getElementById("v-lens").textContent = st.vision.lens_occlusion_suspected ? "OCCLUDED" : "OK";
+        setText("val-vision-action", st.vision.recommended_action);
+        setText("v-dust", st.vision.estimated_dust_level.toFixed(2));
+        setText("v-glare", `${(st.vision.glare_fraction * 100).toFixed(1)}%`);
+        setText("v-mask", "0b" + st.vision.wet_zone_mask.toString(2).padStart(3, "0"));
+        setText("v-lat", `${st.vision.inference_latency_ms.toFixed(1)} ms`);
+        setText("v-lens", st.vision.lens_occlusion_suspected ? "OCCLUDED" : "OK");
       }
 
-      document.getElementById("m-cov").textContent = `${st.environment.coverage_pct.toFixed(1)}%`;
-      document.getElementById("m-dust-rem").textContent = `${st.environment.dust_removed_pct.toFixed(1)}%`;
-      document.getElementById("m-stub-rem").textContent = `${st.environment.stubborn_removed_pct.toFixed(1)}%`;
-      document.getElementById("m-water-used").textContent = `${st.environment.water_delivered_mL.toFixed(1)} mL`;
+      setText("m-cov", `${st.environment.coverage_pct.toFixed(1)}%`);
+      setText("m-dust-rem", `${st.environment.dust_removed_pct.toFixed(1)}%`);
+      setText("m-stub-rem", `${st.environment.stubborn_removed_pct.toFixed(1)}%`);
+      setText("m-water-used", `${st.environment.water_delivered_mL.toFixed(1)} mL`);
 
       const p = st.physics, h = st.hardware;
-      document.getElementById("t-vel").textContent = `${p.v_mm_s.toFixed(1)} mm/s`;
-      document.getElementById("t-torque").textContent = `${p.stepper_torque_Nm.toFixed(3)} Nm`;
-      document.getElementById("t-belt").textContent = `${p.belt_tight_N.toFixed(1)} / ${p.belt_slack_N.toFixed(1)} N`;
-      document.getElementById("t-skew").textContent = `${p.yaw_skew_deg.toFixed(3)}°`;
-      document.getElementById("t-rpm").textContent = `${p.roller_rpm.toFixed(0)} rpm`;
-      document.getElementById("t-contact").textContent = `${p.normal_contact_N.toFixed(2)} N`;
+      setText("t-vel", `${p.v_mm_s.toFixed(1)} mm/s`);
+      setText("t-torque", `${p.stepper_torque_Nm.toFixed(3)} Nm`);
+      setText("t-belt", `${p.belt_tight_N.toFixed(1)} / ${p.belt_slack_N.toFixed(1)} N`);
+      setText("t-skew", `${p.yaw_skew_deg.toFixed(3)}°`);
+      setText("t-rpm", `${p.roller_rpm.toFixed(0)} rpm`);
+      setText("t-contact", `${p.normal_contact_N.toFixed(2)} N`);
 
-      document.getElementById("t-batt").textContent = `${(h.battery_protected_mV / 1000).toFixed(2)} V`;
-      document.getElementById("t-batt-i").textContent = `${h.battery_mA} mA`;
-      document.getElementById("t-12act").textContent = `${h.rail12act_mV} mV`;
-      document.getElementById("t-k1").textContent = `${h.k1_energized ? "CLOSED" : "OPEN"} / ${h.chain_ok ? "OK" : "TRIP"}`;
-      document.getElementById("t-wd").textContent = h.wd_health ? "HEALTHY" : "RESET TRIP";
-      document.getElementById("t-home").textContent = `${h.home_left ? 1 : 0} / ${h.home_right ? 1 : 0}`;
+      setText("t-batt", `${(h.battery_protected_mV / 1000).toFixed(2)} V`);
+      setText("t-batt-i", `${h.battery_mA} mA`);
+      setText("t-12act", `${h.rail12act_mV} mV`);
+      setText("t-k1", `${h.k1_energized ? "CLOSED" : "OPEN"} / ${h.chain_ok ? "OK" : "TRIP"}`);
+      setText("t-wd", h.wd_health ? "HEALTHY" : "RESET TRIP");
+      setText("t-home", `${h.home_left ? 1 : 0} / ${h.home_right ? 1 : 0}`);
 
-      document.getElementById("t-boot").textContent = `${st.boot_id} / ${st.session_id ? "BOUND" : "0"}`;
-      document.getElementById("t-seq").textContent = `${st.seq}`;
-      document.getElementById("t-lease").textContent = `${st.lease_remaining_ms} ms`;
-      document.getElementById("t-flow").textContent = h.pump_flows_mL_s.map((v) => v.toFixed(2)).join(" / ") + " mL/s";
-      document.getElementById("t-leak").textContent = `${h.leak_adc_raw} (${h.leak_detected ? "LEAK!" : "DRY"})`;
-      document.getElementById("t-cache").textContent = `${st.offline_cached} msgs`;
+      setText("t-boot", `${st.boot_id} / ${st.session_id ? "BOUND" : "0"}`);
+      setText("t-seq", `${st.seq}`);
+      setText("t-lease", `${st.lease_remaining_ms} ms`);
+      setText("t-flow", h.pump_flows_mL_s.map((v) => v.toFixed(2)).join(" / ") + " mL/s");
+      setText("t-leak", `${h.leak_adc_raw} (${h.leak_detected ? "LEAK!" : "DRY"})`);
+      setText("t-cache", `${st.offline_cached} msgs`);
 
       const fEl = document.getElementById("val-faults");
-      if (st.latched_faults && st.latched_faults.length > 0) {
-        fEl.textContent = "FAULTS: " + st.latched_faults.join(", ");
-        fEl.className = "fault-pill active";
-      } else {
-        fEl.textContent = "FAULTS: NONE";
-        fEl.className = "fault-pill";
+      if (fEl) {
+        if (st.latched_faults && st.latched_faults.length > 0) {
+          fEl.textContent = "FAULTS: " + st.latched_faults.join(", ");
+          fEl.className = "fault-pill active";
+        } else {
+          fEl.textContent = "FAULTS: NONE";
+          fEl.className = "fault-pill";
+        }
       }
 
     } catch (_) {
@@ -690,15 +990,17 @@
   }
 
   async function pollFleet() {
-    if (pollingFleet) return;
+    const tbody = document.getElementById("fleet-tbody");
+    if (!tbody || pollingFleet) return;
     pollingFleet = true;
     try {
       const response = await fetch("/api/fleet", {signal: AbortSignal.timeout(SAFETY_FRESH_MS)});
       if (!response.ok) return;
       const fl = await response.json();
-      document.getElementById("val-fleet-summary").textContent =
-        `${fl.online_units}/${fl.total_units} Online · Avg PR ${fl.avg_pr.toFixed(3)}`;
-      const tbody = document.getElementById("fleet-tbody");
+      const summaryEl = document.getElementById("val-fleet-summary");
+      if (summaryEl) {
+        summaryEl.textContent = `${fl.online_units}/${fl.total_units} Online · Avg PR ${fl.avg_pr.toFixed(3)}`;
+      }
       tbody.innerHTML = fl.units.map((u) => `
         <tr>
           <td><strong>${u.uid}</strong></td>
@@ -722,6 +1024,25 @@
     }
   }
 
+  async function pollCamera() {
+    const camImg = document.getElementById("camera-img");
+    if (!camImg || pollingCamera || typeof URL === "undefined" || !URL.createObjectURL) return;
+    pollingCamera = true;
+    try {
+      const resp = await fetch("/api/camera", {cache: "no-store", signal: AbortSignal.timeout(1000)});
+      if (resp.status !== 200) return;
+      const blob = await resp.blob();
+      const nextUrl = URL.createObjectURL(blob);
+      camImg.src = nextUrl;
+      if (lastCameraObjectUrl) URL.revokeObjectURL(lastCameraObjectUrl);
+      lastCameraObjectUrl = nextUrl;
+    } catch (_) {
+      // Camera poll errors do not affect safety state.
+    } finally {
+      pollingCamera = false;
+    }
+  }
+
   initWebGL();
   initScenarios();
   loadCadMeshes();
@@ -730,5 +1051,6 @@
   setInterval(() => {
     pollState();
     pollFleet();
+    pollCamera();
   }, 160);
 })();
