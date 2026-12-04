@@ -80,10 +80,18 @@ async function main() {
       if (await page.locator("#diagnostics").evaluate(element => element.open)) await page.locator("#diagnostics summary").click();
     };
     const phaseText = label => page.waitForFunction(expected => document.getElementById("run-phase").textContent === expected, label);
+    const stateRoute = url => url.pathname === "/api/state";
 
+    intentionallyOffline = true;
+    await page.route(stateRoute, route => route.abort());
     await page.goto(base);
+    await phaseText("Disconnected");
+    assert.equal(await page.locator("#btn-start").isDisabled(), true);
+    assert.equal(await page.locator("#btn-estop").isDisabled(), true);
+    await page.unroute(stateRoute);
     await page.waitForFunction(() => document.getElementById("mesh-status").textContent.includes("CAD meshes"));
     await phaseText("Ready");
+    intentionallyOffline = false;
     await shot("after-ready");
     for (const view of ["top", "side", "head", "iso"]) {
       const button = page.locator('[data-view="' + view + '"]');
@@ -180,6 +188,7 @@ async function main() {
     assert.equal(emergency.settling.physical_settled, true);
     await page.waitForFunction(() => document.getElementById("proof-output").textContent === "Confirmed");
     assert.match(await page.locator("#proof-rest").textContent(), /Settled/);
+    assert.match(await page.locator("#control-feedback").textContent(), /See Stop evidence below/);
     await shot("after-emergency-stop");
     controls.push("Concurrent start serialized, emergency stop accepted and separately confirmed");
 
@@ -258,17 +267,17 @@ async function main() {
     await shot("after-fleet");
     await closeDiagnostics();
 
-    const stateRoute = url => url.pathname === "/api/state";
     intentionallyOffline = true;
     await page.route(stateRoute, route => route.abort());
     await phaseText("Disconnected");
     assert.equal(await page.locator("#btn-start").isDisabled(), true);
+    assert.match(await page.locator("#control-feedback").textContent(), /Telemetry is unavailable/);
     assert.doesNotMatch(await page.locator("#hud-stop").textContent(), /outputs off confirmed by serial/);
     await shot("after-disconnected");
     await page.unroute(stateRoute);
     await phaseText("Completed");
     intentionallyOffline = false;
-    controls.push("State and safety freshness expire during an actual browser request outage");
+    controls.push("Startup disconnect, state and safety expiry, and recovery during actual browser request outages");
     for (const [width,height] of [[1024,768], [430,900]]) {
       await page.setViewportSize({width,height});
       await page.waitForFunction(() => document.documentElement.scrollWidth <= window.innerWidth);

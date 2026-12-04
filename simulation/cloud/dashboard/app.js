@@ -847,6 +847,7 @@
   let notice = null;
   let connectedUntil = 0;
   let connectionTimer;
+  let attemptedState = false;
   let selectedPane = "world";
   let selectedFeed = "live";
   let selectedDiagnostic = "plant";
@@ -861,12 +862,12 @@
     const isNative = interaction?.mode === "cpp";
     const phase = requestedAction === "reset" ? "recovering"
       : requestedAction === "load_scenario" ? "loading"
-      : connected ? interaction.phase : latestState ? "disconnected" : "loading";
+      : connected ? interaction.phase : attemptedState ? "disconnected" : "loading";
     const allowed = new Set(connected ? interaction.allowed : []);
     const connection = byId("connection");
     if (connection) {
       connection.textContent = connected ? (isNative ? "Native bridge" : "Virtual hardware")
-        : latestState ? "State link lost" : "Connecting";
+        : attemptedState ? "State link unavailable" : "Connecting";
       if (connection.dataset) connection.dataset.online = String(Boolean(connected));
     }
     const indicator = byId("run-phase");
@@ -882,7 +883,8 @@
       control.disabled = action === "estop"
         ? stopRequestActive || !(allowed.has(action) || (!connected && latestState?.interaction?.allowed.includes(action)))
         : Boolean(requestedAction) || !allowed.has(action);
-      control.title = control.disabled ? (interaction?.reason || "Waiting for current simulator state.") : "";
+      control.title = control.disabled
+        ? (connected && interaction.reason) || "Waiting for current simulator state." : "";
       if (action === "speed") control.setAttribute("aria-pressed", String(Number(control.dataset.speed) === latestState?.speed_multiplier));
       if (control.dataset.fault === "network_outage") {
         control.setAttribute("aria-pressed", String(Boolean(latestState?.network_outage)));
@@ -896,9 +898,9 @@
     if (feedback) {
       feedback.textContent = stopRequestActive ? "Sending emergency stop request…"
         : requestedAction ? "Waiting for simulator response…"
-        : notice?.text || (connected ? interaction.reason || "Select a scenario or start the loaded run."
-          : latestState ? "Telemetry is unavailable. Reconnect or reload this workbench." : "Connecting to the local simulator…");
-      if (feedback.dataset) feedback.dataset.kind = notice?.kind || "";
+        : connected ? notice?.text || interaction.reason || "Select a scenario or start the loaded run."
+        : attemptedState ? "Telemetry is unavailable. Reconnect or reload this workbench." : "Connecting to the local simulator…";
+      if (feedback.dataset) feedback.dataset.kind = connected ? notice?.kind || "" : "";
     }
   }
 
@@ -917,7 +919,7 @@
       });
       const data = await result.json();
       if (!result.ok || !data.ok) throw new Error(data.error || "The simulator rejected the command.");
-      notice = emergency ? {text: "Emergency stop requested. Watch the stop evidence in Run monitor."} : null;
+      notice = emergency ? {text: "Emergency stop requested. See Stop evidence below."} : null;
       if (action === "load_scenario" || action === "reset" || action === "panel_image") {
         cameraKey = undefined;
         clearCamera();
@@ -925,7 +927,7 @@
       await pollState();
     } catch (error) {
       notice = {kind: "error", text: error.name === "TimeoutError"
-        ? "The request timed out. Check the run monitor before retrying." : error.message};
+        ? "The request timed out. Check the run state before retrying." : error.message};
       if (action === "panel_image" && byId("panel-style")) byId("panel-style").value = selectedPanelStyle;
     } finally {
       if (emergency) stopRequestActive = false;
@@ -1333,6 +1335,8 @@
       // The safety timer expires the previous observations even if polling fails.
     } finally {
       pollingState = false;
+      attemptedState = true;
+      if (!latestState?.interaction) renderControls();
     }
   }
 
