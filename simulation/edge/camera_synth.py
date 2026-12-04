@@ -103,6 +103,10 @@ class SyntheticOverheadCamera:
         self._custom_clean_frame: np.ndarray | None = None
         self._custom_panel_image_path: str | None = None
 
+    @property
+    def uses_photo(self) -> bool:
+        return self._custom_panel_image_path is not None
+
     def set_custom_panel_image(self, image_path: str | None) -> None:
         """Override the panel ROI in the synthetic overhead frame with a real image, or None to restore default."""
         from pathlib import Path
