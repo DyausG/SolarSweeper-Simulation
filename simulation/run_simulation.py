@@ -8,8 +8,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
+from contextlib import ExitStack
 from pathlib import Path
 from typing import Any
 
@@ -20,9 +22,6 @@ if str(REPO_ROOT) not in sys.path:
 from simulation.cad_assets.export_cad import export_all
 from simulation.sim.config import SIM_ROOT, load_baseline_config
 from simulation.sim.scenarios import SCENARIO_CATALOGUE, ScenarioRunResult, run_scenario_headless
-
-
-REPORTS_DIR = SIM_ROOT / "reports"
 
 
 def _format_markdown_report(
@@ -112,8 +111,8 @@ def _format_markdown_report(
     return "\n".join(lines)
 
 
-def run_all_scenarios() -> int:
-    REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+def run_all_scenarios(report_dir: Path = Path(".artifacts/scenarios")) -> int:
+    report_dir.mkdir(parents=True, exist_ok=True)
     cfg = load_baseline_config()
     ordered_ids = sorted(SCENARIO_CATALOGUE.keys())
 
@@ -142,8 +141,8 @@ def run_all_scenarios() -> int:
         "total_wall_duration_s": round(total_wall, 3),
         "scenarios": [r.to_dict() for r in results],
     }
-    json_path = REPORTS_DIR / "simulation_verification_report.json"
-    md_path = REPORTS_DIR / "simulation_verification_report.md"
+    json_path = report_dir / "simulation_verification_report.json"
+    md_path = report_dir / "simulation_verification_report.md"
 
     json_path.write_text(json.dumps(json_payload, indent=2), encoding="utf-8")
     md_path.write_text(_format_markdown_report(results, total_wall, cfg.revision), encoding="utf-8")
@@ -154,6 +153,79 @@ def run_all_scenarios() -> int:
     return 0 if failed == 0 else 1
 
 
+def start_native_bridge(orch: Any, args: argparse.Namespace, daemon_bin: Path, resources: ExitStack) -> None:
+    """Connect the external daemon to a private virtual controller, camera and broker."""
+    import subprocess
+    import tempfile
+
+    from simulation.cloud.mqtt_gateway import MqttGateway
+    from simulation.cloud.mqtt_test_broker import ManagedMqttBroker
+    from simulation.edge.sim_camera_server import SimCameraSocketServer
+    from simulation.edge.sim_pico_pty import SimPicoPtyBridge
+
+    # Use short, per-instance paths for AF_UNIX and never reuse a stale PTY.
+    ipc = Path(resources.enter_context(tempfile.TemporaryDirectory(prefix="ss-ec01-", dir="/tmp")))
+    broker = ManagedMqttBroker()
+    resources.callback(broker.stop)
+    mqtt_port = broker.start()
+    gateway = MqttGateway(orch.repo, broker_host="127.0.0.1", broker_port=mqtt_port)
+    resources.callback(gateway.stop)
+    gateway.start()
+    orch.mqtt_gateway = gateway
+
+    camera = orch.daemon.camera
+    if args.camera_backend != "synth":
+        try:
+            from simulation.edge.camera_mujoco import AsyncMujocoCameraProxy
+            camera = AsyncMujocoCameraProxy(orch.cfg)
+            resources.callback(camera.close)
+            print("Camera backend: MuJoCo (offscreen)")
+        except Exception as exc:
+            if args.camera_backend == "mujoco":
+                raise
+            print(f"MuJoCo unavailable ({exc}). Using the synthetic camera.")
+
+    cam_sock, pty_link = ipc / "camera.sock", ipc / "pico"
+    cam_srv = SimCameraSocketServer(cam_sock, camera, orch.env, orch.phys, fps=5.0, lock=orch._lock)
+    resources.callback(cam_srv.stop)
+    cam_srv.start()
+    warm_deadline = time.monotonic() + 5.0
+    while cam_srv.latest_rgb is None and time.monotonic() < warm_deadline:
+        time.sleep(0.05)
+    if cam_srv.latest_rgb is None:
+        raise RuntimeError("The selected native camera failed to publish its initial frame.")
+    pty_bridge = SimPicoPtyBridge(orch.pico, symlink_path=pty_link, lock=orch._lock)
+    resources.callback(pty_bridge.stop)
+    pty_bridge.start()
+    orch._pty_bridge = pty_bridge
+    orch._cam_srv = cam_srv
+
+    config = json.loads((SIM_ROOT / "config" / "daemon.sim.ec01.json").read_text(encoding="utf-8"))
+    config["serial"]["device_path"] = str(pty_link)
+    config["camera"]["sim_socket_path"] = str(cam_sock)
+    config["mqtt"]["broker_port"] = mqtt_port
+    config["mqtt"]["cache_path"] = str(ipc / "telemetry.json")
+    config["vision"]["enable_gatekeeper"] = not args.no_gatekeeper
+    config["vision"]["gatekeeper_threshold"] = args.gatekeeper_threshold
+    config_path = ipc / "daemon.json"
+    config_path.write_text(json.dumps(config, indent=2), encoding="utf-8")
+
+    process = subprocess.Popen([str(daemon_bin), str(config_path), "--no-console"], cwd=daemon_bin.parents[1])
+
+    def stop_daemon() -> None:
+        if process.poll() is not None:
+            return
+        process.terminate()
+        try:
+            process.wait(timeout=3)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait()
+
+    resources.callback(stop_daemon)
+    print(f"Native daemon attached to virtual hardware (MQTT={broker.backend_kind}:{mqtt_port})")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="SolarSweeper Digital Twin & Software-in-the-Loop (SIL) Runner"
@@ -162,6 +234,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--list-scenarios", action="store_true", help="List all registered scenarios")
     parser.add_argument("--scenario", type=str, help="Run a single scenario headless by ID (e.g. SCN-A03)")
     parser.add_argument("--run-all-scenarios", action="store_true", help="Run all 21 scenarios and emit verification reports")
+    parser.add_argument("--report-dir", type=Path, default=Path(".artifacts/scenarios"),
+                        help="Destination for new verification reports")
     parser.add_argument("--serve", action="store_true", help="Start the live Digital Twin WebGL & MQTT/REST backend")
     parser.add_argument("--host", type=str, default="127.0.0.1", help="HTTP bind host for --serve")
     parser.add_argument("--port", type=int, default=8080, help="HTTP bind port for --serve")
@@ -203,9 +277,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.run_all_scenarios:
-        return run_all_scenarios()
+        return run_all_scenarios(args.report_dir)
 
-    if args.scenario:
+    if args.scenario and not args.serve:
         sid = args.scenario.strip().upper()
         if sid not in SCENARIO_CATALOGUE:
             print(f"Unknown scenario '{sid}'. Valid IDs: {', '.join(sorted(SCENARIO_CATALOGUE.keys()))}", file=sys.stderr)
@@ -218,97 +292,37 @@ def main(argv: list[str] | None = None) -> int:
         from simulation.cloud.broker_backend import create_server
 
         sid = (args.scenario or "SCN-A03").strip().upper()
-        server, orch = create_server(
-            host=args.host,
-            port=args.port,
-            initial_scenario=sid,
-            external_daemon=(args.daemon_mode == "cpp"),
-        )
-        cpp_resources: dict[str, Any] = {}
-        if args.daemon_mode == "cpp":
-            import os
-            import subprocess
-            import tempfile
-            from simulation.cloud.mqtt_gateway import MqttGateway
-            from simulation.cloud.mqtt_test_broker import ManagedMqttBroker
-            from simulation.edge.sim_camera_server import SimCameraSocketServer
-            from simulation.edge.sim_pico_pty import SimPicoPtyBridge
-
-            broker = ManagedMqttBroker()
-            mqtt_port = broker.start()
-            gw = MqttGateway(orch.repo, broker_host="127.0.0.1", broker_port=mqtt_port)
-            gw.start()
-            orch.mqtt_gateway = gw  # type: ignore[attr-defined]
-
-            pty_link = Path("/tmp/solar_pico_pty")
-            cam_sock = Path("/tmp/solar_sim_cam.sock")
-            if args.camera_backend in ("auto", "mujoco"):
-                try:
-                    from simulation.edge.camera_mujoco import AsyncMujocoCameraProxy
-
-                    orch.daemon.camera = AsyncMujocoCameraProxy(orch.cfg)  # type: ignore[assignment]
-                    print("[INFO] Camera backend: MuJoCo 3D offscreen renderer (process-isolated overhead_camera)")
-                except Exception as exc:
-                    if args.camera_backend == "mujoco":
-                        raise
-                    print(f"[WARN] MuJoCo unavailable ({exc}); falling back to SyntheticOverheadCamera")
-            cam_srv = SimCameraSocketServer(cam_sock, orch.daemon.camera, orch.env, orch.phys, fps=5.0, lock=orch._lock)
-            cam_srv.start()
-            # Wait for camera renderer warm-up (MuJoCo GLFW/OpenGL init) before starting Pico PTY lease loop
-            warm_deadline = time.monotonic() + 5.0
-            while cam_srv.latest_rgb is None and time.monotonic() < warm_deadline:
-                time.sleep(0.05)
-            pty_bridge = SimPicoPtyBridge(orch.pico, symlink_path=pty_link, lock=orch._lock)
-            pty_bridge.start()
-            orch._pty_bridge = pty_bridge  # type: ignore[attr-defined]
-            orch._cam_srv = cam_srv  # type: ignore[attr-defined]
-
-            base_cfg = json.loads((SIM_ROOT / "config" / "daemon.sim.ec01.json").read_text(encoding="utf-8"))
-            base_cfg["mqtt"]["broker_port"] = mqtt_port
-            base_cfg["vision"]["enable_gatekeeper"] = not args.no_gatekeeper
-            base_cfg["vision"]["gatekeeper_threshold"] = float(args.gatekeeper_threshold)
-            tmp_cfg = Path(tempfile.gettempdir()) / f"daemon_sim_ec01_{os.getpid()}.json"
-            tmp_cfg.write_text(json.dumps(base_cfg, indent=2), encoding="utf-8")
-
-            capstone_root = Path(os.environ.get("CAPSTONE_ROOT", "/home/ritwikg/Repository/capstone"))
+        if sid not in SCENARIO_CATALOGUE:
+            parser.error(f"unknown scenario {sid}; use --list-scenarios")
+        if args.daemon_mode == "cpp" and os.name != "posix":
+            parser.error("the native daemon bridge requires POSIX PTY support")
+        native = args.daemon_mode == "cpp"
+        if native:
+            capstone_root = Path(os.environ.get("CAPSTONE_ROOT", "/home/ritwikg/Repository/capstone")).resolve()
             daemon_bin = capstone_root / "build" / "solar_edge_daemon"
-            daemon_proc = subprocess.Popen(
-                [str(daemon_bin), str(tmp_cfg), "--no-console"],
-                cwd=str(capstone_root),
-            )
-            cpp_resources = {
-                "broker": broker,
-                "gw": gw,
-                "pty_bridge": pty_bridge,
-                "cam_srv": cam_srv,
-                "daemon_proc": daemon_proc,
-                "tmp_cfg": tmp_cfg,
-            }
-            print(f"C++ solar_edge_daemon attached (MQTT={broker.backend_kind}:{mqtt_port}, PTY={pty_link})")
+            if not daemon_bin.is_file():
+                parser.error(f"native daemon is missing: {daemon_bin} (set CAPSTONE_ROOT to its build checkout)")
+            spec = SCENARIO_CATALOGUE[sid]
+            if (spec.daemon_freeze_at_s is not None or spec.network_outage_at_s is not None
+                or spec.remote_estop_at_s is not None or spec.packet_error_rate or spec.fleet_stress_nodes > 1):
+                parser.error("this scenario requires the Python host timeline, virtual serial noise, or fleet workload")
 
-        url = f"http://{args.host}:{args.port}/"
-        print(f"SolarSweeper Digital Twin serving at {url} (initial scenario: {sid}, daemon={args.daemon_mode})")
-        print("Press Ctrl+C to stop.")
-        try:
-            server.serve_forever()
-        except KeyboardInterrupt:
-            print("\nShutting down Digital Twin server...")
-        finally:
-            if cpp_resources:
-                dp = cpp_resources["daemon_proc"]
-                dp.terminate()
-                try:
-                    dp.wait(timeout=3.0)
-                except Exception:
-                    dp.kill()
-                cpp_resources["cam_srv"].stop()
-                cpp_resources["pty_bridge"].stop()
-                cpp_resources["gw"].stop()
-                cpp_resources["broker"].stop()
-                cpp_resources["tmp_cfg"].unlink(missing_ok=True)
-            orch.stop_background_loop()
-            server.shutdown()
-            server.server_close()
+        with ExitStack() as resources:
+            server, orch = create_server(
+                host=args.host, port=args.port, initial_scenario=sid, external_daemon=native,
+            )
+            resources.callback(orch.close)
+            resources.callback(server.server_close)
+            if native:
+                start_native_bridge(orch, args, daemon_bin, resources)
+
+            url = f"http://{args.host}:{server.server_address[1]}/"
+            print(f"SolarSweeper Digital Twin serving at {url} (initial scenario: {sid}, daemon={args.daemon_mode})")
+            print("Press Ctrl+C to stop.")
+            try:
+                server.serve_forever()
+            except KeyboardInterrupt:
+                print("\nShutting down Digital Twin server...")
         return 0
 
     parser.print_help()

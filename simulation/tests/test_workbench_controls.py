@@ -1,0 +1,83 @@
+import json
+import threading
+import unittest
+from concurrent.futures import ThreadPoolExecutor
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+
+from simulation.cloud.broker_backend import create_server
+
+
+class WorkbenchControls(unittest.TestCase):
+    def setUp(self):
+        self.server, self.twin = create_server(port=0, initial_scenario="SCN-A02")
+        self.server_thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.server_thread.start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+        self.addCleanup(self.twin.close)
+        self.base = f"http://127.0.0.1:{self.server.server_address[1]}"
+
+    def post(self, action, **data):
+        req = Request(self.base + "/api/control/" + action, method="POST",
+                      data=json.dumps(data).encode(), headers={"Content-Type": "application/json"})
+        try:
+            with urlopen(req, timeout=4) as response:
+                return response.status, json.load(response)
+        except HTTPError as error:
+            with error:
+                return error.code, json.load(error)
+
+    def state(self):
+        return self.twin.get_state_payload(include_camera=False)
+
+    def test_concurrent_starts_and_active_mutations(self):
+        self.assertEqual(self.state()["interaction"]["phase"], "idle")
+        with ThreadPoolExecutor(2) as pool:
+            requests = [pool.submit(self.post, "start") for _ in range(2)]
+            self.assertEqual(sorted(f.result()[0] for f in requests), [200, 409])
+        self.assertEqual(self.post("load_scenario", scenario_id="SCN-A01")[0], 409)
+        self.assertEqual(self.post("panel_image", style="poly")[0], 409)
+        self.assertEqual(self.post("reset")[0], 409)
+
+    def test_emergency_stop_while_paused_advances_world_until_inhibited(self):
+        self.assertEqual(self.post("start")[0], 200)
+        self.assertEqual(self.post("pause")[0], 200)
+        self.assertEqual(self.state()["interaction"]["phase"], "paused")
+        self.assertEqual(self.post("estop")[0], 200)
+        self.twin.stop_background_loop()
+        for _ in range(160):
+            self.twin.step_once()
+        state = self.state()
+        self.assertFalse(state["world_paused"])
+        self.assertEqual(state["interaction"]["phase"], "emergency_stopped")
+        self.assertTrue(state["stop_status"]["outputs_confirmed"])
+        self.assertTrue(state["settling"]["physical_settled"])
+        self.assertFalse(state["hardware"]["k1_energized"])
+        self.assertEqual(self.post("start")[0], 409)
+        self.assertEqual(self.post("reset")[0], 200)
+
+    def test_world_replacement_clears_manual_fault_and_rejects_delayed_start(self):
+        old = self.state()["safety_snapshot"]["world"]
+        self.assertEqual(self.post("panel_image", style="img:soiled")[0], 200)
+        self.assertEqual(self.post("inject_fault", fault="leak")[0], 200)
+        self.assertEqual(self.post("load_scenario", scenario_id="SCN-A03", world=old)[0], 200)
+        self.assertEqual(self.post("start", world=old)[0], 409)
+        self.assertEqual(self.post("load_scenario", scenario_id="unknown")[0], 400)
+        self.assertEqual(self.post("inject_fault", fault="unknown")[0], 400)
+        self.assertEqual(self.post("speed", multiplier="nan")[0], 400)
+        state = self.state()
+        self.assertEqual(state["sim_time_s"], 0)
+        self.assertEqual(state["panel_style"], "mono")
+        self.assertFalse(state["hardware"]["leak_detected"])
+        self.assertEqual(state["latched_faults"], [])
+
+    def test_unbound_stationary_estop_can_observe_inhibition_without_arming(self):
+        self.assertEqual(self.post("estop")[0], 200)
+        self.twin.stop_background_loop()
+        for _ in range(30):
+            self.twin.step_once()
+        state = self.state()
+        self.assertTrue(state["stop_status"]["outputs_confirmed"])
+        self.assertNotEqual(state["safety_snapshot"]["session_id"], "0")
+        self.assertFalse(state["hardware"]["k1_energized"])

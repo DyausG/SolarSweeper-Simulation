@@ -30,7 +30,6 @@ class MqttGateway:
         self._connected = threading.Event()
         self._lock = threading.Lock()
         self._cmd_seq = 0
-        self._active_cmd_by_device: dict[str, str] = {}
 
         if hasattr(mqtt, "CallbackAPIVersion"):
             self._client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=client_id)
@@ -56,7 +55,9 @@ class MqttGateway:
 
         try:
             payload = json.loads(msg.payload.decode("utf-8"))
-        except Exception:
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            return
+        if not isinstance(payload, dict):
             return
 
         self.messages_received += 1
@@ -67,20 +68,15 @@ class MqttGateway:
         if not inserted:
             self.messages_deduped += 1
 
-        cmd_id = payload.get("command_id")
-        if not cmd_id:
-            with self._lock:
-                cmd_id = self._active_cmd_by_device.get(device_uid)
-
-        if cmd_id:
-            cmd_id_str = str(cmd_id)
-            state = str(payload.get("state", ""))
-            estop_latched = bool(payload.get("estop_latched", False))
-            if subtopic == "telemetry/status":
-                if state in ("Error", "DISARMED") or estop_latched:
-                    self.repo.update_command_lifecycle(cmd_id_str, "OUTPUTS_OFF")
-                elif state in ("Inspection", "DryClean", "WetClean", "Sweeping", "Idle"):
-                    self.repo.update_command_lifecycle(cmd_id_str, "DAEMON_ACKED")
+        command_id = payload.get("command_id")
+        if inserted and not msg.retain and command_id and subtopic == "telemetry/status":
+            lifecycle = self.repo.get_command_lifecycle(str(command_id))
+            if lifecycle and lifecycle["device_uid"] == device_uid:
+                active = payload.get("state") in ("Inspection", "DryClean", "WetClean", "Sweeping")
+                if lifecycle["command"] == "START_CYCLE" and active:
+                    self.repo.update_command_lifecycle(str(command_id), "DAEMON_ACKED")
+                # A native state label or estop_latched flag carries no measured
+                # serial inhibition. The browser keeps native stop unconfirmed.
 
     def mark_physically_settled(self, command_id: str) -> None:
         self.repo.update_command_lifecycle(command_id, "PHYSICALLY_SETTLED")
@@ -102,7 +98,6 @@ class MqttGateway:
         with self._lock:
             self._cmd_seq += 1
             cmd_id = str(time.time_ns() + self._cmd_seq)
-            self._active_cmd_by_device[device_uid] = cmd_id
 
         self.repo.create_command_lifecycle(cmd_id, device_uid, command, reason=reason)
         topic = f"solarsweeper/{device_uid}/commands"
@@ -116,6 +111,8 @@ class MqttGateway:
         qos = 2 if command in ("EMERGENCY_HALT", "ABORT") else 1
         info = self._client.publish(topic, json.dumps(payload), qos=qos, retain=False)
         info.wait_for_publish(timeout=2.0)
+        if not info.is_published():
+            raise RuntimeError("MQTT publish did not receive a broker acknowledgement")
         self.repo.update_command_lifecycle(cmd_id, "MQTT_PUBLISHED")
         return cmd_id
 

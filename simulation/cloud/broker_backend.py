@@ -4,10 +4,13 @@ multithreaded HTTP API/Dashboard server for the SolarSweeper Digital Twin.
 from __future__ import annotations
 
 import json
+import math
 import mimetypes
 import sqlite3
+import tempfile
 import threading
 import time
+from collections import deque
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -16,7 +19,7 @@ from urllib.parse import parse_qs, urlparse
 from uuid import uuid4
 
 from simulation.sim.config import SIM_ROOT, load_baseline_config
-from simulation.sim.scenarios import SCENARIO_CATALOGUE, ScenarioSpec, build_simulation_stack
+from simulation.sim.scenarios import FleetLoad, SCENARIO_CATALOGUE, ScenarioTimeline, build_simulation_stack
 
 DASHBOARD_DIR = Path(__file__).resolve().parent / "dashboard"
 CAD_ASSETS_DIR = SIM_ROOT / "cad_assets"
@@ -25,6 +28,15 @@ PANEL_IMAGE_ASSETS: dict[str, Path] = {
     "img:soiled": DASHBOARD_DIR / "assets" / "panels" / "soiled_panel.png",
     "img:bird_droppings": DASHBOARD_DIR / "assets" / "panels" / "bird_droppings_panel.png",
 }
+PANEL_STYLES = frozenset(("mono", "poly", "halfcut", "thinfilm", *PANEL_IMAGE_ASSETS))
+FAULTS = ("stall", "belt_slip", "roller_jam", "low_water", "leak", "watchdog_hang", "crc_noise", "network_outage")
+TERMINAL = ("COMPLETED", "STOPPED", "ERROR", "EMERGENCY_STOP")
+
+
+class ControlError(ValueError):
+    def __init__(self, message: str, status: HTTPStatus = HTTPStatus.CONFLICT):
+        super().__init__(message)
+        self.status = status
 
 
 class InProcessMQTTBroker:
@@ -260,9 +272,13 @@ class TelemetryRepository:
         col = col_map.get(new_state)
         with self._lock:
             if col:
+                progression = ("REQUESTED", *col_map)
+                allowed = progression[:progression.index(new_state)]
+                placeholders = ",".join("?" for _ in allowed)
                 self.conn.execute(
-                    f"UPDATE command_lifecycle SET state = ?, {col} = ?, updated_at_ns = ? WHERE command_id = ?",
-                    (new_state, now_ns, now_ns, command_id),
+                    f"UPDATE command_lifecycle SET state = ?, {col} = ?, updated_at_ns = ? "
+                    f"WHERE command_id = ? AND state IN ({placeholders})",
+                    (new_state, now_ns, now_ns, command_id, *allowed),
                 )
             else:
                 self.conn.execute(
@@ -280,12 +296,11 @@ class TelemetryRepository:
             return None
         d = dict(row)
         state = d["state"]
-        if state not in ("PHYSICALLY_SETTLED", "OUTPUTS_OFF", "DAEMON_ACKED"):
-            age_ms = (time.monotonic_ns() - int(d["updated_at_ns"])) / 1_000_000.0
-            if age_ms > stale_after_ms:
-                d["freshness"] = "STALE"
-                d["state"] = "STALE" if state != "REQUESTED" else "UNKNOWN"
-                return d
+        age_ms = (time.monotonic_ns() - int(d["updated_at_ns"])) / 1_000_000.0
+        if age_ms > stale_after_ms:
+            d["freshness"] = "STALE"
+            d["state"] = "STALE" if state != "REQUESTED" else "UNKNOWN"
+            return d
         d["freshness"] = "FRESH"
         return d
 
@@ -330,7 +345,8 @@ class DigitalTwinOrchestrator:
         self.external_daemon = external_daemon
         self.broker = InProcessMQTTBroker()
         self.repo = TelemetryRepository(db_path)
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()
+        self._cache_dir = tempfile.TemporaryDirectory(prefix="solarsweeper-workbench-")
         self._snapshot_publisher = uuid4().hex
         self._snapshot_revision = 0
         self._world_revision = 0
@@ -345,6 +361,7 @@ class DigitalTwinOrchestrator:
         self._stop_event = threading.Event()
         self._thread: threading.Thread | None = None
         self._job_logged = False
+        self._native_command: tuple[str, int] | None = None
 
         # Companion fleet sites (simulated virtual devices alongside primary twin SS-BOT-01)
         self.companion_fleet = [
@@ -364,10 +381,16 @@ class DigitalTwinOrchestrator:
         self.broker.publish(f"solarsweeper/{rec['device_uid']}/telemetry", rec)
 
     def _load_scenario_locked(self, scenario_id: str) -> None:
+        if scenario_id not in SCENARIO_CATALOGUE:
+            raise ControlError("Unknown scenario.", HTTPStatus.BAD_REQUEST)
+        old_cache = getattr(getattr(self, "daemon", None), "cache_path", None)
+        if old_cache is not None:
+            old_cache.unlink(missing_ok=True)
         self._world_revision += 1
-        spec = SCENARIO_CATALOGUE.get(scenario_id, SCENARIO_CATALOGUE["SCN-A03"])
+        spec = SCENARIO_CATALOGUE[scenario_id]
         self.current_scenario_id = spec.scenario_id
         self.spec = spec
+        self.selected_panel_style = "mono"
         self.running = False
         self._job_logged = False
         self._world_active = False
@@ -375,13 +398,19 @@ class DigitalTwinOrchestrator:
         self._settled_since_s: float | None = None
         self._settled_identity: tuple[int, int] | None = None
         self._sim_s = 0.0
-        self._freeze_fired = False
-        self._estop_fired = False
-        self._outage_started = False
-        self._outage_ended = False
+        self._timeline = ScenarioTimeline(spec)
+        self._fleet_load: FleetLoad | None = None
+        self._fleet_terminal = "COMPLETED"
+        self._fleet_outcome: str | None = None
+        self._events: deque[dict[str, Any]] = deque(maxlen=60)
+        self._last_phase = "IDLE"
+        self._next_camera_wall_s = 0.0
+        self._cached_cam_fid = -1
+        self._cached_cam_b64 = None
 
         _, self.env, self.phys, self.hw, self.pico, self.daemon = build_simulation_stack(
-            spec, cfg=self.cfg, telemetry_callback=self._publish_telemetry
+            spec, cfg=self.cfg, telemetry_callback=self._publish_telemetry,
+            cache_path=Path(self._cache_dir.name) / f"world-{self._world_revision}.jsonl",
         )
 
         if getattr(self, "_pty_bridge", None) is not None:
@@ -398,7 +427,95 @@ class DigitalTwinOrchestrator:
         # Render initial camera frame for dashboard visibility even before start
         rgb = self.daemon.camera.capture(self.env, self.phys)
         self.daemon.last_camera_b64 = self.daemon.camera.frame_to_base64_png(rgb)
+        self._live_camera_b64 = self.daemon.last_camera_b64
         self.daemon.last_vision = self.daemon.vision.inspect(rgb, self.phys.x_mm, 0)
+        self._event("Loaded " + spec.scenario_id)
+
+    def _event(self, message: str) -> None:
+        self._events.append({"time_s": round(self._sim_s, 2), "message": message})
+
+    def _motion_inhibited(self) -> bool:
+        return (not self.pico.arm_cmd and not self.pico.stepper_enabled and not self.hw.k1_energized
+                and self.hw.rail12act_mV < 1000 and self.pico.cmd_roller_rpm == 0
+                and self.pico.cmd_wet_mask == 0 and abs(self.phys.v_mm_s) <= 0.1
+                and abs(self.phys.roller_rpm) <= 0.2 and all(flow == 0 for flow in self.hw.pump_flows_mL_s))
+
+    def _native_status(self) -> tuple[str, int]:
+        for rec in reversed(self.repo.recent_daemon_telemetry("SS-BOT-01", 80)):
+            if rec["topic"].endswith("telemetry/status"):
+                return str(rec["payload"].get("state", "UNKNOWN")), int(rec["received_ns"])
+        return "UNKNOWN", 0
+
+    def _interaction_locked(self) -> dict[str, Any]:
+        fsm = self._fleet_outcome or self.daemon.fsm_state
+        actions = set()
+        explanation = ""
+        if self.external_daemon:
+            native_state, received_ns = self._native_status()
+            phase = "disconnected"
+            if getattr(self, "mqtt_gateway", None) is not None:
+                actions.add("estop")
+            if received_ns and time.monotonic_ns() - received_ns < 1_500_000_000:
+                if self._native_command is not None:
+                    command, since = self._native_command
+                    if command == "START_CYCLE" and received_ns > since and native_state.lower() not in ("idle", "offline_idle"):
+                        self._native_command = None
+                    else:
+                        phase = "stopping" if command == "EMERGENCY_HALT" else "starting"
+                        explanation = "Awaiting native controller evidence. Restart the server to rebuild the native session."
+                        if command == "EMERGENCY_HALT":
+                            actions.discard("estop")
+                        return {"phase": phase, "allowed": sorted(actions), "reason": explanation, "mode": "cpp"}
+                ready = self.pico.state in ("DISARMED", "READY_HOMED") and not self.pico.latched_faults
+                phase = "idle" if native_state.lower() == "idle" and ready else "running"
+                if native_state.lower() in ("error", "hardwarefault", "hardware_fault"):
+                    phase = "faulted"
+                if phase == "idle" and "estop" in actions:
+                    actions.add("start")
+            explanation = ("Native mode uses a fixed scenario and realtime clock. "
+                           "Restart the server to switch profiles or recover its controller session.")
+            return {"phase": phase, "allowed": sorted(actions), "reason": explanation, "mode": "cpp"}
+
+        actions.add("speed")
+        fleet = self._fleet_load
+        if fsm in ("EMERGENCY_STOP_PENDING", "COMPLETING") or (fleet and fleet.finished and not fleet.settled):
+            phase = "stopping"
+            explanation = "Waiting for inhibition and fresh stop evidence."
+            if not self.daemon.remote_estop_requested:
+                actions.add("estop")
+        elif self._world_paused:
+            phase = "paused"
+            actions.update(("resume", "stop", "estop"))
+            explanation = "The virtual clock is frozen. Resume or stop before changing the setup."
+        elif self.running and fsm not in TERMINAL:
+            phase = "running"
+            actions.update(("pause", "stop", "estop"))
+            if not fleet:
+                actions.add("inject_fault")
+            explanation = "Stop the active run before changing its scenario or panel."
+        else:
+            phase = {"IDLE": "idle", "COMPLETED": "completed", "STOPPED": "stopped",
+                     "ERROR": "faulted", "EMERGENCY_STOP": "emergency_stopped"}.get(fsm, "running")
+            if phase != "emergency_stopped":
+                actions.add("estop")
+            quiet_since = self._settled_since_s
+            rest_observed = phase == "idle" or (quiet_since is not None and self._sim_s - quiet_since >= 0.1 - 1e-9)
+            if self._motion_inhibited() and rest_observed and (fleet is None or fleet.settled):
+                actions.update(("reset", "load_scenario", "panel_image"))
+                if phase == "idle":
+                    actions.add("start")
+                    if self.spec.fleet_stress_nodes == 1:
+                        actions.add("inject_fault")
+                else:
+                    explanation = "Reset or load a scenario to create a fresh run."
+            else:
+                explanation = "Waiting for the simulated rail and motion to settle."
+        return {"phase": phase, "allowed": sorted(actions), "reason": explanation, "mode": "python"}
+
+    def _require_locked(self, action: str) -> None:
+        controls = self._interaction_locked()
+        if action not in controls["allowed"]:
+            raise ControlError(controls["reason"] or f"{action} is unavailable in {controls['phase']}.")
 
     def _apply_panel_style_locked(self) -> None:
         img_path = PANEL_IMAGE_ASSETS.get(getattr(self, "selected_panel_style", "mono"))
@@ -409,10 +526,14 @@ class DigitalTwinOrchestrator:
 
     def set_panel_image(self, style_id: str) -> None:
         with self._lock:
+            if style_id not in PANEL_STYLES:
+                raise ControlError("Unknown panel style.", HTTPStatus.BAD_REQUEST)
+            self._require_locked("panel_image")
             self.selected_panel_style = style_id
             self._apply_panel_style_locked()
             rgb = self.daemon.camera.capture(self.env, self.phys)
             self.daemon.last_camera_b64 = self.daemon.camera.frame_to_base64_png(rgb)
+            self._live_camera_b64 = self.daemon.last_camera_b64
             if not self.external_daemon:
                 self.daemon.last_vision = self.daemon.vision.inspect(rgb, self.phys.x_mm, int(self._sim_s * 1000))
             self._cached_cam_b64 = self.daemon.last_camera_b64
@@ -423,67 +544,102 @@ class DigitalTwinOrchestrator:
                 self._cached_cam_fid = cam_srv.latest_frame_id
             else:
                 self._cached_cam_fid = -1
+            self._event("Panel input changed to " + style_id)
 
     def load_scenario(self, scenario_id: str) -> None:
         with self._lock:
+            self._require_locked("load_scenario")
             self._load_scenario_locked(scenario_id)
 
-    def start(self) -> None:
-        gw = getattr(self, "mqtt_gateway", None)
-        if self.external_daemon and gw is not None:
-            with self._lock:
-                self.running = True
-                self._world_active = True
-                self._world_paused = False
-            gw.publish_command("SS-BOT-01", "START_CYCLE", start_sector=0)
-            return
+    def start(self, start_sector: int = 0) -> str | None:
         with self._lock:
-            if self.daemon.fsm_state in ("IDLE", "COMPLETED"):
-                if self.daemon.fsm_state == "COMPLETED":
-                    self._load_scenario_locked(self.current_scenario_id)
-                self.daemon.start_job(
+            self._require_locked("start")
+            self.running = True
+            self._world_active = True
+            if self.external_daemon:
+                return self._send_native_locked("START_CYCLE", start_sector=start_sector)
+            elif self.spec.fleet_stress_nodes > 1:
+                self._fleet_load = FleetLoad(self.spec.fleet_stress_nodes, self.cfg, self._publish_telemetry)
+            else:
+                started = self.daemon.start_job(
                     roller_rpm=self.spec.roller_rpm,
                     speed_mm_s=self.spec.speed_mm_s,
                     max_passes=self.spec.max_passes,
                 )
-            self.running = True
-            self._world_active = True
-            self._world_paused = False
+                if not started:
+                    self._event("Controller rejected start")
+                    raise ControlError(self.daemon._last_error_code or "Controller rejected start.")
+            self._event("Start requested")
+            return None
+
+    def _send_native_locked(self, command: str, start_sector: int = 0) -> str:
+        sent_ns = time.monotonic_ns()
+        try:
+            command_id = self.mqtt_gateway.publish_command("SS-BOT-01", command, start_sector=start_sector)
+        except (OSError, RuntimeError) as exc:
+            if command == "START_CYCLE":
+                self.running = False
+            raise ControlError("Native command delivery is unavailable.", HTTPStatus.SERVICE_UNAVAILABLE) from exc
+        self._native_command = command, sent_ns
+        return command_id
 
     def pause(self) -> None:
         with self._lock:
+            self._require_locked("pause")
             self.running = False
-            # Explicit user debug world-pause is distinct from terminal jobs.
             self._world_paused = True
+            self._event("Virtual clock paused")
+
+    def resume(self) -> None:
+        with self._lock:
+            self._require_locked("resume")
+            self._world_paused = False
+            self.running = True
+            self._event("Virtual clock resumed")
+
+    def stop(self) -> None:
+        with self._lock:
+            self._require_locked("stop")
+            self._world_paused = False
+            if self._fleet_load is not None:
+                self._fleet_load.stop()
+                self._fleet_terminal = "STOPPED"
+            else:
+                self.daemon.request_stop()
+            self._event("Controlled stop requested")
 
     def reset(self) -> None:
-        gw = getattr(self, "mqtt_gateway", None)
         with self._lock:
+            self._require_locked("reset")
             self._load_scenario_locked(self.current_scenario_id)
-        if self.external_daemon and gw is not None:
-            gw.publish_command("SS-BOT-01", "CLEAR_FAULT", reason="dashboard_reset")
 
     def set_speed(self, mult: float) -> None:
         with self._lock:
-            self.speed_multiplier = max(0.5, min(20.0, float(mult)))
+            self._require_locked("speed")
+            if not math.isfinite(mult) or not 0.5 <= mult <= 20.0:
+                raise ControlError("Requested speed must be between 0.5× and 20×.", HTTPStatus.BAD_REQUEST)
+            self.speed_multiplier = mult
 
-    def trigger_estop(self) -> None:
-        gw = getattr(self, "mqtt_gateway", None)
-        if self.external_daemon and gw is not None:
-            with self._lock:
-                self._world_active = True
-                self._world_paused = False
-            gw.publish_command("SS-BOT-01", "EMERGENCY_HALT", reason="dashboard_estop")
-            return
+    def trigger_estop(self) -> str | None:
         with self._lock:
+            self._require_locked("estop")
             self._world_active = True
             self._world_paused = False
+            self._event("Emergency stop requested")
+            if self.external_daemon:
+                return self._send_native_locked("EMERGENCY_HALT")
+            if self._fleet_load is not None:
+                self._fleet_load.stop(emergency=True)
+                self._fleet_terminal = "EMERGENCY_STOP"
             self.daemon.trigger_remote_estop()
-            self.pico.step(0.02)
-            self.daemon.step()
+            self._step_locked(0.02)
+            return None
 
     def inject_fault(self, fault_name: str) -> dict[str, Any]:
         with self._lock:
+            if fault_name not in FAULTS:
+                raise ControlError("Unknown virtual fault.", HTTPStatus.BAD_REQUEST)
+            self._require_locked("inject_fault")
             if fault_name == "stall":
                 self.phys.faults.obstacle_x_mm = self.phys.x_mm + 2.0
             elif fault_name == "belt_slip":
@@ -501,6 +657,7 @@ class DigitalTwinOrchestrator:
                 self.daemon.serial.packet_error_rate = 0.25
             elif fault_name == "network_outage":
                 self.daemon.network_outage = not self.daemon.network_outage
+            self._event("Virtual fault: " + fault_name)
             return {"injected": fault_name, "network_outage": self.daemon.network_outage}
 
     def step_once(self, dt_s: float = 0.02) -> None:
@@ -508,25 +665,30 @@ class DigitalTwinOrchestrator:
             self._step_locked(dt_s)
 
     def _step_locked(self, dt_s: float) -> None:
-        self._sim_s += dt_s
         spec = self.spec
-        if not self._freeze_fired and spec.daemon_freeze_at_s is not None and self._sim_s >= spec.daemon_freeze_at_s:
-            self._freeze_fired = True
-            self.daemon.daemon_frozen_until_ms = self.pico.uptime_ms + spec.daemon_freeze_ms
-        if not self._estop_fired and spec.remote_estop_at_s is not None and self._sim_s >= spec.remote_estop_at_s:
-            self._estop_fired = True
-            self.daemon.trigger_remote_estop()
-        if spec.network_outage_at_s is not None:
-            if not self._outage_started and self._sim_s >= spec.network_outage_at_s:
-                self._outage_started = True
-                self.daemon.network_outage = True
-            if self._outage_started and not self._outage_ended and self._sim_s >= (spec.network_outage_at_s + spec.network_outage_duration_s):
-                self._outage_ended = True
-                self.daemon.network_outage = False
-
-        if not self.external_daemon:
+        if self.external_daemon:
+            # The PTY drives the native plant independently of the browser.
+            self._sim_s = self.phys.sim_time_s
+        else:
+            outage_before = self.daemon.network_outage
+            self._timeline.advance(dt_s, self.daemon)
+            self._sim_s = self._timeline.elapsed_s
+            if outage_before != self.daemon.network_outage:
+                self._event("Telemetry cache active" if self.daemon.network_outage else "Telemetry link restored")
             self.pico.step(dt_s)
             self.daemon.step()
+            if self._fleet_load is not None:
+                fleet = self._fleet_load
+                if not fleet.settled:
+                    fleet.step(dt_s)
+                if fleet.settled and not self._job_logged and not self.daemon.remote_estop_requested:
+                    failed = (self._fleet_terminal == "COMPLETED"
+                              and ((fleet.telemetry_count or 0) < 2000
+                                   or any(node.metrics.schema_validation_errors for node in fleet.nodes)))
+                    self._fleet_outcome = "ERROR" if failed else self._fleet_terminal
+            elif self.running and self._sim_s >= spec.max_sim_s and self.daemon.fsm_state not in TERMINAL:
+                self.daemon.request_stop(timeout=True)
+
         identity = (self.pico.boot_id, self.pico.session_id)
         if identity != self._settled_identity:
             self._settled_since_s = None
@@ -538,20 +700,31 @@ class DigitalTwinOrchestrator:
         elif self._settled_since_s is None:
             self._settled_since_s = self._sim_s
 
-        # Refresh synthetic camera frame at ~5 Hz for live UI inspection (in-process mode only)
-        if not self.external_daemon and int(round(self._sim_s * 50)) % 10 == 0:
+        # The display camera is sampled at wall-clock cadence; accelerated physics
+        # never waits on a burst of PNGs or overwrites the frame used for perception.
+        wall_s = time.monotonic()
+        if not self.external_daemon and wall_s >= self._next_camera_wall_s:
+            self._next_camera_wall_s = wall_s + 0.2
             rgb = self.daemon.camera.capture(self.env, self.phys)
-            self.daemon.last_camera_b64 = self.daemon.camera.frame_to_base64_png(rgb)
+            self._live_camera_b64 = self.daemon.camera.frame_to_base64_png(rgb)
+
+        if self._last_phase != self.daemon.fsm_state:
+            self._last_phase = self.daemon.fsm_state
+            self._event("Controller: " + self._last_phase.replace("_", " ").lower())
+            vision = self.daemon.last_vision
+            if self._last_phase == "PARKING" and vision is not None and vision.lens_occlusion_suspected:
+                self._event("Camera occluded. Cleaning withheld.")
 
         if self.daemon.fsm_state == "EMERGENCY_STOP_PENDING":
             self.running = False  # Request pending; do not log a completed stop.
-        if self.daemon.fsm_state in ("COMPLETED", "ERROR", "EMERGENCY_STOP") and not self._job_logged:
+        job_state = self._fleet_outcome or self.daemon.fsm_state
+        if job_state in TERMINAL and not self._job_logged:
             self._job_logged = True
             m = self.env.metrics()
             self.repo.record_job(
                 device_uid=self.daemon.device_uid,
                 scenario_id=self.current_scenario_id,
-                status=self.daemon.fsm_state,
+                status=job_state,
                 cleanliness=m["cleanliness_pct"],
                 water_mL=m["water_delivered_mL"],
                 pr=m["performance_ratio"],
@@ -570,17 +743,23 @@ class DigitalTwinOrchestrator:
         if self._thread is not None:
             self._thread.join(timeout=2.0)
 
+    def close(self) -> None:
+        self.stop_background_loop()
+        self.repo.conn.close()
+        self._cache_dir.cleanup()
+
     def _run_loop(self) -> None:
+        budget = 0.0
         while not self._stop_event.is_set():
             with self._lock:
-                advance_world = self._world_active and not self._world_paused
-                mult = self.speed_multiplier
-            if advance_world:
-                steps = max(1, int(round(mult)))
+                budget += (1.0 if self.external_daemon else self.speed_multiplier)
+                steps = int(budget)
+                budget -= steps
+            for _ in range(steps):
                 with self._lock:
-                    for _ in range(steps):
-                        if self._world_active and not self._world_paused:
-                            self._step_locked(0.02)
+                    if not (self._world_active and not self._world_paused):
+                        break
+                    self._step_locked(0.02)
             time.sleep(0.02)
 
     def get_state_payload(self, include_camera: bool = True) -> dict[str, Any]:
@@ -595,10 +774,10 @@ class DigitalTwinOrchestrator:
             hw_s = self.hw.snapshot()
             vision_d = self.daemon.last_vision.to_dict() if self.daemon.last_vision else None
             fsm_state = self.daemon.fsm_state
-            fault_code: str | None = None
+            fault_code: str | None = self.daemon._last_error_code
             fault_reason: str | None = None
             sim_time_s = self._sim_s
-            camera_b64 = self.daemon.last_camera_b64 if include_camera else None
+            camera_b64 = self._live_camera_b64 if include_camera else None
             pending_rgb = None
             pending_fid = -1
             pending_cam = None
@@ -620,17 +799,16 @@ class DigitalTwinOrchestrator:
                 recs = self.repo.recent_daemon_telemetry("SS-BOT-01", 30)
                 latest_det: dict[str, Any] | None = None
                 for rec in reversed(recs):
-                    if rec["topic"].endswith("telemetry/status"):
+                    if rec["topic"].endswith("telemetry/status") and time.monotonic_ns() - int(rec["received_ns"]) < 1_500_000_000:
                         fsm_state = str(rec["payload"].get("state", fsm_state))
                         break
                 if fsm_state.lower() in ("error", "hardware_fault"):
-                    for rec in reversed(recs):
-                        if rec["topic"].endswith("telemetry/alerts"):
-                            fault_code = rec["payload"].get("code")
-                            fault_reason = rec["payload"].get("message")
-                            break
+                    alerts = self.repo.recent_daemon_alerts("SS-BOT-01", 1)
+                    if alerts:
+                        fault_code = alerts[0]["code"]
+                        fault_reason = alerts[0]["message"]
                 for rec in reversed(recs):
-                    if rec["topic"].endswith("telemetry/detections"):
+                    if rec["topic"].endswith("telemetry/detections") and time.monotonic_ns() - int(rec["received_ns"]) < 1_500_000_000:
                         latest_det = rec["payload"]
                         break
                     if rec["topic"].endswith("telemetry/clean_result") and not rec["payload"].get("debris_detected", True):
@@ -662,16 +840,26 @@ class DigitalTwinOrchestrator:
                     }
                 else:
                     vision_d = {
-                        "recommended_action": fsm_state.upper(),
-                        "estimated_dust_level": float(env_m.get("mean_soiling", 0.0)),
-                        "glare_fraction": 0.0,
-                        "wet_zone_mask": 0,
-                        "inference_latency_ms": 0.0,
+                        "recommended_action": "NO CURRENT DETECTION",
+                        "estimated_dust_level": None,
+                        "glare_fraction": None,
+                        "wet_zone_mask": None,
+                        "inference_latency_ms": None,
                         "detections": [],
                     }
             payload = {
                 "scenario_id": self.current_scenario_id,
                 "scenario_name": self.spec.name,
+                "scenario_description": self.spec.description,
+                "interaction": self._interaction_locked(),
+                "events": list(self._events),
+                "passes_completed": self.daemon.metrics.passes_completed,
+                "telemetry_replayed": self.daemon.metrics.replayed_telemetry_count,
+                "fleet_workload": ({"nodes": len(self._fleet_load.nodes),
+                    "messages": self._fleet_load.telemetry_count if self._fleet_load.finished
+                        else sum(node.metrics.telemetry_count for node in self._fleet_load.nodes),
+                    "sample_s": min(self._fleet_load.elapsed_s, FleetLoad.WINDOW_S),
+                    "settled": self._fleet_load.settled} if self._fleet_load is not None else None),
                 "running": self.running,
                 "physics_clock_running": self._world_active and not self._world_paused,
                 "world_paused": self._world_paused,
@@ -723,8 +911,11 @@ class DigitalTwinOrchestrator:
             payload["camera_b64"] = encoded
         return payload
 
-    def get_camera_png_bytes(self) -> bytes | None:
+    def get_camera_png_bytes(self, inspection: bool = False, world: int | None = None,
+                             inspected_at: int | None = None) -> bytes | None:
         import base64
+        if world is not None and world != self._world_revision:
+            return None
         encoded: str | None = None
         if self.external_daemon:
             cam_srv = getattr(self, "_cam_srv", None)
@@ -738,7 +929,13 @@ class DigitalTwinOrchestrator:
                     self._cached_cam_fid = fid
         else:
             with self._lock:
-                encoded = self.daemon.last_camera_b64
+                if world is not None and world != self._world_revision:
+                    return None
+                if inspection and inspected_at is not None and (
+                    not self.daemon.last_vision or self.daemon.last_vision.timestamp_ms != inspected_at
+                ):
+                    return None
+                encoded = self.daemon.last_camera_b64 if inspection else self._live_camera_b64
         if not encoded:
             return None
         if "," in encoded:
@@ -759,7 +956,15 @@ class DigitalTwinOrchestrator:
                 "online": not self.daemon.network_outage,
                 "synthetic": True,
             }
-        fleet = [primary] + list(self.companion_fleet)
+            if self._fleet_load is not None:
+                fleet = [{"uid": node.device_uid, "site": "EC01 virtual workload", "state": node.fsm_state,
+                          "pr": node.env.metrics()["performance_ratio"],
+                          "battery_V": round(node.pico.hw.battery_protected_mV / 1000.0, 2),
+                          "water_mL": round(node.pico.hw.reservoir_mL, 1),
+                          "online": not node.network_outage, "synthetic": True}
+                         for node in self._fleet_load.nodes]
+            else:
+                fleet = [primary] + [{**unit, "illustrative": True} for unit in self.companion_fleet]
         online_cnt = sum(1 for u in fleet if u["online"])
         avg_pr = sum(u["pr"] for u in fleet) / max(len(fleet), 1)
         return {
@@ -787,7 +992,7 @@ def make_http_handler(orchestrator: DigitalTwinOrchestrator) -> type[BaseHTTPReq
             self.end_headers()
             try:
                 self.wfile.write(body)
-            except (BrokenPipeError, ConnectionResetError):
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
                 pass
 
         def _read_json_body(self) -> dict[str, Any]:
@@ -795,11 +1000,14 @@ def make_http_handler(orchestrator: DigitalTwinOrchestrator) -> type[BaseHTTPReq
             if length <= 0:
                 return {}
             raw = self.rfile.read(length)
-            return json.loads(raw.decode("utf-8"))
+            body = json.loads(raw.decode("utf-8"))
+            if not isinstance(body, dict):
+                raise ControlError("Expected a JSON object.", HTTPStatus.BAD_REQUEST)
+            return body
 
         def _serve_static(self, base_dir: Path, rel_path: str) -> None:
             target = (base_dir / rel_path.lstrip("/")).resolve()
-            if not str(target).startswith(str(base_dir.resolve())) or not target.is_file():
+            if not target.is_relative_to(base_dir.resolve()) or not target.is_file():
                 self.send_error(HTTPStatus.NOT_FOUND, "File not found")
                 return
             mime, _ = mimetypes.guess_type(str(target))
@@ -808,7 +1016,10 @@ def make_http_handler(orchestrator: DigitalTwinOrchestrator) -> type[BaseHTTPReq
             self.send_header("Content-Type", mime or "application/octet-stream")
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
-            self.wfile.write(data)
+            try:
+                self.wfile.write(data)
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+                pass
 
         def do_GET(self) -> None:
             parsed = urlparse(self.path)
@@ -826,7 +1037,12 @@ def make_http_handler(orchestrator: DigitalTwinOrchestrator) -> type[BaseHTTPReq
                 inc_cam = qs.get("include_camera", [hdr_cam])[0] != "0"
                 self._send_json(orchestrator.get_state_payload(include_camera=inc_cam))
             elif path == "/api/camera":
-                png = orchestrator.get_camera_png_bytes()
+                qs = parse_qs(parsed.query)
+                world = qs.get("world", [""])[0]
+                at = qs.get("at", [""])[0]
+                png = orchestrator.get_camera_png_bytes(inspection=qs.get("view") == ["inspection"],
+                                                        world=int(world) if world.isdecimal() else None,
+                                                        inspected_at=int(at) if at.isdecimal() else None)
                 if png is None:
                     self.send_response(HTTPStatus.NO_CONTENT)
                     self.send_header("Cache-Control", "no-store")
@@ -839,7 +1055,7 @@ def make_http_handler(orchestrator: DigitalTwinOrchestrator) -> type[BaseHTTPReq
                     self.end_headers()
                     try:
                         self.wfile.write(png)
-                    except (BrokenPipeError, ConnectionResetError):
+                    except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
                         pass
             elif path == "/api/scenarios":
                 items = [
@@ -877,55 +1093,61 @@ def make_http_handler(orchestrator: DigitalTwinOrchestrator) -> type[BaseHTTPReq
                 self.send_error(HTTPStatus.NOT_FOUND, "Unknown endpoint")
 
         def do_POST(self) -> None:
-            parsed = urlparse(self.path)
-            path = parsed.path
-            body = self._read_json_body()
+            path = urlparse(self.path).path
+            try:
+                body = self._read_json_body()
+                with orchestrator._lock:
+                    result = self._control(path, body)
+                self._send_json(result)
+            except ControlError as exc:
+                self._send_json({"ok": False, "error": str(exc)}, exc.status)
+            except (ValueError, TypeError, OverflowError, UnicodeDecodeError):
+                self._send_json({"ok": False, "error": "Invalid control request."}, HTTPStatus.BAD_REQUEST)
 
-            if path == "/api/control/load_scenario":
-                sid = str(body.get("scenario_id", "SCN-A03"))
-                orchestrator.load_scenario(sid)
-                self._send_json({"ok": True, "scenario_id": sid})
-            elif path == "/api/control/start":
-                orchestrator.start()
-                self._send_json({"ok": True})
-            elif path == "/api/control/pause":
-                orchestrator.pause()
-                self._send_json({"ok": True})
-            elif path == "/api/control/reset":
-                orchestrator.reset()
-                self._send_json({"ok": True})
-            elif path == "/api/control/speed":
-                orchestrator.set_speed(float(body.get("multiplier", 2.0)))
-                self._send_json({"ok": True, "multiplier": orchestrator.speed_multiplier})
-            elif path == "/api/control/estop":
-                orchestrator.trigger_estop()
-                status = orchestrator.get_state_payload(include_camera=False)
-                self._send_json({"ok": True, "accepted": True, "state": status["fsm_state"],
-                                 "stop_status": status["stop_status"]})
-            elif path == "/api/control/inject_fault":
-                res = orchestrator.inject_fault(str(body.get("fault", "")))
-                self._send_json(res)
-            elif path == "/api/control/panel_image":
-                style = str(body.get("style", "mono"))
-                orchestrator.set_panel_image(style)
-                self._send_json({"ok": True, "panel_style": orchestrator.selected_panel_style})
-            elif path.startswith("/api/robots/") and path.endswith("/commands"):
-                parts = [p for p in path.split("/") if p]
-                if len(parts) == 4:
-                    robot_id = parts[2]
-                    gw = getattr(orchestrator, "mqtt_gateway", None)
-                    if gw is None:
-                        self.send_error(HTTPStatus.SERVICE_UNAVAILABLE, "MQTT gateway not attached")
-                        return
-                    cmd = str(body.get("command", "START_CYCLE"))
-                    start_sector = int(body.get("start_sector", 0))
-                    reason = str(body.get("reason", "http_api"))
-                    cmd_id = gw.publish_command(robot_id, cmd, start_sector=start_sector, reason=reason)
-                    self._send_json({"ok": True, "command_id": cmd_id, "device_uid": robot_id, "command": cmd})
+        def _control(self, path: str, body: dict[str, Any]) -> dict[str, Any]:
+            action = path.removeprefix("/api/control/")
+            if not path.startswith("/api/control/"):
+                if path != "/api/robots/SS-BOT-01/commands":
+                    raise ControlError("Unknown control endpoint.", HTTPStatus.NOT_FOUND)
+                if not orchestrator.external_daemon:
+                    raise ControlError("The native MQTT gateway is unavailable.", HTTPStatus.SERVICE_UNAVAILABLE)
+                command = body.get("command")
+                if command == "START_CYCLE":
+                    sector = body.get("start_sector", 0)
+                    if type(sector) is not int or not 0 <= sector < 6:
+                        raise ControlError("Invalid native start sector.", HTTPStatus.BAD_REQUEST)
+                    command_id = orchestrator.start(start_sector=sector)
+                elif command == "EMERGENCY_HALT":
+                    command_id = orchestrator.trigger_estop()
                 else:
-                    self.send_error(HTTPStatus.NOT_FOUND, "Unknown robot command endpoint")
-            else:
-                self.send_error(HTTPStatus.NOT_FOUND, "Unknown POST endpoint")
+                    raise ControlError("Unsupported native workbench command.", HTTPStatus.BAD_REQUEST)
+                return {"ok": True, "command_id": command_id, "device_uid": "SS-BOT-01", "command": command}
+
+            # A delayed command from an old browser view cannot mutate a new virtual world.
+            if action != "estop" and "world" in body and body["world"] != orchestrator._world_revision:
+                raise ControlError("The scenario changed. Refresh the current state before trying again.")
+
+            simple = {"start": orchestrator.start, "pause": orchestrator.pause, "resume": orchestrator.resume,
+                      "stop": orchestrator.stop, "reset": orchestrator.reset}
+            if action in simple:
+                command_id = simple[action]()
+                return {"ok": True, "command_id": command_id}
+            if action == "load_scenario":
+                orchestrator.load_scenario(str(body.get("scenario_id", "")))
+                return {"ok": True, "scenario_id": orchestrator.current_scenario_id}
+            if action == "speed":
+                orchestrator.set_speed(float(body.get("multiplier")))
+                return {"ok": True, "multiplier": orchestrator.speed_multiplier}
+            if action == "estop":
+                command_id = orchestrator.trigger_estop()
+                return {"ok": True, "accepted": True, "command_id": command_id,
+                        "state": orchestrator.daemon.fsm_state, "stop_status": orchestrator.daemon.stop_status()}
+            if action == "inject_fault":
+                return {"ok": True, **orchestrator.inject_fault(str(body.get("fault", "")))}
+            if action == "panel_image":
+                orchestrator.set_panel_image(str(body.get("style", "")))
+                return {"ok": True, "panel_style": orchestrator.selected_panel_style}
+            raise ControlError("Unknown control endpoint.", HTTPStatus.NOT_FOUND)
 
     return DashboardHandler
 
