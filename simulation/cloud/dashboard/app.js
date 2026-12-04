@@ -141,13 +141,18 @@
   let quadBuffers = null;
   let sprayProgram = null;
   let meshProgram = null;
+  let grid = null;
+  let viewMode = "iso";
+  let needsRender = true;
+  const sceneLayers = {grid: true, surface: true};
+  const axes = document.getElementById("orientation-axes");
   let latestState = null;
 
   const camera = {
-    azimuth: -0.78,
-    elevation: 0.58,
-    distance: 2.35,
-    target: [0.80, 0.0, 0.15],
+    azimuth: -0.86,
+    elevation: 0.53,
+    distance: 3.12,
+    target: [0.78, 0.0, 0.30],
   };
 
   function compileShader(type, src) {
@@ -188,14 +193,26 @@
       uniform vec3 uColor;
       void main() {
         vec3 n = normalize(vNorm);
-        vec3 l1 = normalize(vec3(0.45, -0.35, 0.82));
-        vec3 l2 = normalize(vec3(-0.5, 0.5, 0.4));
-        float diff = max(dot(n, l1), 0.0) * 0.72 + max(dot(n, l2), 0.0) * 0.25;
-        vec3 col = uColor * (0.30 + diff);
+        vec3 l1 = normalize(vec3(0.35, -0.55, 0.82));
+        vec3 l2 = normalize(vec3(-0.64, 0.5, 0.5));
+        float diffuse = max(dot(n, l1), 0.0) * 0.61 + max(dot(n, l2), 0.0) * 0.28;
+        vec3 col = uColor * (0.36 + diffuse);
         gl_FragColor = vec4(col, 1.0);
       }
     `;
     meshProgram = createProgram(vsMesh, fsMesh);
+    const vertices = [];
+    for (let i = -8; i <= 14; i++) {
+      const x = i * 0.18;
+      vertices.push(x, -1.8, -0.32, x, 1.8, -0.32);
+    }
+    for (let i = -10; i <= 10; i++) {
+      const y = i * 0.18;
+      vertices.push(-1.44, y, -0.32, 2.52, y, -0.32);
+    }
+    grid = {buffer: gl.createBuffer(), count: vertices.length / 3};
+    gl.bindBuffer(gl.ARRAY_BUFFER, grid.buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.STATIC_DRAW);
 
     const vsTex = `
       attribute vec3 aPos;
@@ -465,7 +482,7 @@
       totalTris += Math.floor(mesh.count / 3);
     }
     document.getElementById("mesh-status").textContent =
-      `7 OBJ assemblies (${totalTris} tris, watertight)`;
+      `${Object.keys(gpuMeshes).length} CAD meshes · ${totalTris.toLocaleString()} triangles`;
   }
 
   function updatePanelTexture(heatmap) {
@@ -542,19 +559,64 @@
 
     gl.bindTexture(gl.TEXTURE_2D, panelTex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, texCanvas);
+    needsRender = true;
+  }
+
+  function drawOrientation(view) {
+    const ctx = axes?.getContext("2d");
+    if (!ctx) return;
+    const cx = 38, cy = 38;
+    const directions = [
+      {axis: "X", color: "#d89887", offset: 0},
+      {axis: "Y", color: "#a8c093", offset: 4},
+      {axis: "Z", color: "#d4d0be", offset: 8},
+    ].sort((a, b) => view[a.offset + 2] - view[b.offset + 2]);
+    ctx.clearRect(0, 0, axes.width, axes.height);
+    ctx.font = '11px Consolas, monospace';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (const {axis, color, offset} of directions) {
+      const dx = view[offset], dy = -view[offset + 1];
+      const x = cx + dx * 24, y = cy + dy * 24;
+      ctx.lineWidth = 1.65;
+      ctx.strokeStyle = ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+      if (Math.hypot(dx, dy) > 0.18) ctx.fillText(axis, cx + dx * 32, cy + dy * 32);
+    }
+    ctx.fillStyle = "#d4d0be";
+    ctx.fillRect(cx - 1, cy - 1, 2, 2);
   }
 
   function renderFrame() {
-    if (gl && cadManifest && Object.keys(gpuMeshes).length > 0) {
+    if (gl && !canvas.closest("[hidden]") && cadManifest && Object.keys(gpuMeshes).length > 0) {
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+      const width = Math.max(1, Math.round(canvas.clientWidth * ratio));
+      const height = Math.max(1, Math.round(canvas.clientHeight * ratio));
+      if (width !== canvas.width || height !== canvas.height) {
+        canvas.width = width;
+        canvas.height = height;
+        needsRender = true;
+      }
+      if (!needsRender) {
+        requestAnimationFrame(renderFrame);
+        return;
+      }
+      needsRender = false;
       gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.clearColor(0.03, 0.05, 0.08, 1.0);
+      gl.clearColor(0.149, 0.157, 0.141, 1.0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST);
 
-      const ex = camera.target[0] + camera.distance * Math.cos(camera.elevation) * Math.cos(camera.azimuth);
-      const ey = camera.target[1] + camera.distance * Math.cos(camera.elevation) * Math.sin(camera.azimuth);
-      const ez = camera.target[2] + camera.distance * Math.sin(camera.elevation);
+      if (viewMode === "head") camera.target[0] = (latestState?.physics?.x_mm || 0) * 0.001 + 0.15;
+      const distance = camera.distance * Math.max(1, 1.19 / (canvas.width / canvas.height));
+      const ex = camera.target[0] + distance * Math.cos(camera.elevation) * Math.cos(camera.azimuth);
+      const ey = camera.target[1] + distance * Math.cos(camera.elevation) * Math.sin(camera.azimuth);
+      const ez = camera.target[2] + distance * Math.sin(camera.elevation);
       const view = Mat4.lookAt([ex, ey, ez], camera.target, [0, 0, 1]);
+      drawOrientation(view);
       const proj = Mat4.perspective(45 * Math.PI / 180, canvas.width / canvas.height, 0.05, 20.0);
       const vp = Mat4.multiply(proj, view);
 
@@ -598,6 +660,17 @@
       gl.enableVertexAttribArray(aPos);
       gl.enableVertexAttribArray(aNorm);
 
+      if (grid && sceneLayers.grid) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, grid.buffer);
+        gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
+        gl.disableVertexAttribArray(aNorm);
+        gl.vertexAttrib3f(aNorm, 0, 0, 1);
+        gl.uniformMatrix4fv(uMVP, false, vp);
+        gl.uniformMatrix4fv(uModel, false, Mat4.identity());
+        gl.uniform3f(uColor, 0.223, 0.230, 0.202);
+        gl.drawArrays(gl.LINES, 0, grid.count);
+        gl.enableVertexAttribArray(aNorm);
+      }
       for (const [name, mesh] of Object.entries(gpuMeshes)) {
         const model = modelMap[name] || Mat4.identity();
         const mvp = Mat4.multiply(vp, model);
@@ -612,6 +685,7 @@
       }
 
       // Draw live textured PV glass soiling overlay
+      if (sceneLayers.surface) {
       gl.useProgram(sprayProgram);
       const taPos = gl.getAttribLocation(sprayProgram, "aPos");
       const taUV = gl.getAttribLocation(sprayProgram, "aUV");
@@ -626,38 +700,78 @@
       gl.bindTexture(gl.TEXTURE_2D, panelTex);
       gl.uniform1i(gl.getUniformLocation(sprayProgram, "uTex"), 0);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
+      }
     }
     requestAnimationFrame(renderFrame);
   }
 
-  // Orbit mouse interaction
-  let dragging = false, lastMX = 0, lastMY = 0;
-  canvas.addEventListener("mousedown", (e) => { dragging = true; lastMX = e.clientX; lastMY = e.clientY; });
-  window.addEventListener("mouseup", () => { dragging = false; });
-  window.addEventListener("mousemove", (e) => {
-    if (!dragging) return;
-    const dx = e.clientX - lastMX, dy = e.clientY - lastMY;
-    lastMX = e.clientX; lastMY = e.clientY;
+  const viewButtons = document.querySelectorAll("[data-view]");
+  function setViewMode(mode) {
+    viewMode = mode;
+    needsRender = true;
+    for (const button of viewButtons) button.setAttribute("aria-pressed", String(button.dataset.view === mode));
+  }
+
+  let pointer = null;
+  canvas.addEventListener("pointerdown", event => {
+    if (event.button !== 0 || pointer) return;
+    pointer = {id: event.pointerId, x: event.clientX, y: event.clientY};
+    canvas.setPointerCapture(event.pointerId);
+  });
+  function endOrbit(event) {
+    if (pointer?.id === event.pointerId) pointer = null;
+  }
+  canvas.addEventListener("pointerup", endOrbit);
+  canvas.addEventListener("pointercancel", endOrbit);
+  canvas.addEventListener("lostpointercapture", endOrbit);
+  function orbit(dx, dy) {
+    setViewMode("manual");
     camera.azimuth -= dx * 0.008;
     camera.elevation = Math.max(0.05, Math.min(1.52, camera.elevation + dy * 0.008));
+  }
+  canvas.addEventListener("pointermove", event => {
+    if (pointer?.id !== event.pointerId) return;
+    orbit(event.clientX - pointer.x, event.clientY - pointer.y);
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
   });
-  canvas.addEventListener("wheel", (e) => {
-    e.preventDefault();
-    camera.distance = Math.max(0.7, Math.min(5.0, camera.distance + e.deltaY * 0.002));
-  }, { passive: false });
-
-  document.querySelectorAll("[data-view]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const v = btn.getAttribute("data-view");
-      if (v === "iso") { camera.azimuth = -0.78; camera.elevation = 0.58; camera.distance = 2.35; camera.target = [0.80, 0.0, 0.15]; }
-      if (v === "top") { camera.azimuth = -1.57; camera.elevation = 1.50; camera.distance = 2.15; camera.target = [0.75, 0.0, 0.0]; }
-      if (v === "side") { camera.azimuth = -1.57; camera.elevation = 0.12; camera.distance = 2.10; camera.target = [0.75, 0.0, 0.15]; }
-      if (v === "head") {
-        const xm = latestState ? (latestState.physics.x_mm * 0.001 + 0.15) : 0.4;
-        camera.azimuth = -0.65; camera.elevation = 0.35; camera.distance = 0.95; camera.target = [xm, 0.0, 0.05];
-      }
+  function zoom(delta) {
+    camera.distance = Math.max(0.65, Math.min(5, camera.distance + delta));
+    needsRender = true;
+  }
+  canvas.addEventListener("wheel", event => {
+    event.preventDefault();
+    zoom(event.deltaY * 0.002);
+  }, {passive: false});
+  canvas.addEventListener("keydown", event => {
+    const moves = {ArrowLeft: [-15, 0], ArrowRight: [15, 0], ArrowUp: [0, 15], ArrowDown: [0, -15]};
+    if (moves[event.key]) orbit(...moves[event.key]);
+    else if (event.key === "+" || event.key === "=") zoom(-0.15);
+    else if (event.key === "-") zoom(0.15);
+    else if (event.key.toLowerCase() === "f") applyView("iso");
+    else return;
+    event.preventDefault();
+  });
+  function applyView(mode) {
+    const presets = {
+      iso: [-0.86, 0.53, 3.12, [0.78, 0, 0.30]],
+      top: [-1.57, 1.50, 1.95, [0.75, 0, 0]],
+      side: [-1.57, 0.12, 2.32, [0.75, 0, 0.34]],
+      head: [-0.65, 0.35, 0.96, [0.15, 0, 0.05]],
+    };
+    [camera.azimuth, camera.elevation, camera.distance, camera.target] = presets[mode];
+    setViewMode(mode);
+  }
+  for (const button of viewButtons) button.addEventListener("click", () => applyView(button.dataset.view));
+  document.getElementById("btn-fit-view").addEventListener("click", () => applyView("iso"));
+  for (const button of document.querySelectorAll("[data-layer]")) {
+    button.addEventListener("click", () => {
+      const key = button.dataset.layer;
+      sceneLayers[key] = !sceneLayers[key];
+      button.setAttribute("aria-pressed", String(sceneLayers[key]));
+      needsRender = true;
     });
-  });
+  }
 
   // ---------------------------------------------------------------------------
   // Vision Detection Overlay
@@ -720,56 +834,189 @@
   // ---------------------------------------------------------------------------
   // API Control & Live Polling Loop
   // ---------------------------------------------------------------------------
-  async function postJson(url, body) {
-    const r = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body || {}),
-    });
-    return r.json();
-  }
+  const byId = id => document.getElementById(id);
+  const setText = (id, value) => { const element = byId(id); if (element) element.textContent = value; };
+  const phaseLabels = {
+    idle: "Ready", starting: "Starting", running: "Running", paused: "Paused",
+    stopping: "Stopping", completed: "Completed", stopped: "Stopped", faulted: "Faulted",
+    emergency_stopped: "Emergency stopped", loading: "Loading scenario", recovering: "Resetting run",
+    disconnected: "Disconnected",
+  };
+  let requestedAction = null;
+  let stopRequestActive = false;
+  let notice = null;
+  let connectedUntil = 0;
+  let connectionTimer;
+  let attemptedState = false;
+  let selectedPane = "world";
+  let selectedFeed = "live";
+  let selectedDiagnostic = "plant";
+  let cameraKey;
+  let traceWorld;
+  let lastSequence = "";
+  const traverseSamples = [];
 
-  async function initScenarios() {
-    const resp = await fetch("/api/scenarios");
-    const data = await resp.json();
-    const sel = document.getElementById("scenario-select");
-    sel.innerHTML = "";
-    for (const s of data.scenarios) {
-      const opt = document.createElement("option");
-      opt.value = s.id;
-      opt.textContent = `${s.id} — ${s.name}`;
-      if (s.id === "SCN-A03") opt.selected = true;
-      sel.appendChild(opt);
+  function renderControls() {
+    const connected = performance.now() < connectedUntil && latestState?.interaction;
+    const interaction = latestState?.interaction;
+    const isNative = interaction?.mode === "cpp";
+    const phase = requestedAction === "reset" ? "recovering"
+      : requestedAction === "load_scenario" ? "loading"
+      : connected ? interaction.phase : attemptedState ? "disconnected" : "loading";
+    const allowed = new Set(connected ? interaction.allowed : []);
+    const connection = byId("connection");
+    if (connection) {
+      connection.textContent = connected ? (isNative ? "Native bridge" : "Virtual hardware")
+        : attemptedState ? "State link unavailable" : "Connecting";
+      if (connection.dataset) connection.dataset.online = String(Boolean(connected));
+    }
+    const indicator = byId("run-phase");
+    if (indicator) {
+      const stopTerminal = ["completed", "stopped", "emergency_stopped"].includes(phase);
+      const currentEvidence = stopObservation?.label === confirmedStopLabel && performance.now() < stopObservation.expires;
+      indicator.textContent = stopTerminal && !currentEvidence && !latestState?.fleet_workload?.settled
+        ? "Stop evidence unavailable" : phaseLabels[phase] || "Unknown";
+      if (indicator.dataset) indicator.dataset.phase = phase;
+    }
+    for (const control of document.querySelectorAll("[data-action]")) {
+      const action = control.dataset.action;
+      control.disabled = action === "estop"
+        ? stopRequestActive || !(allowed.has(action) || (!connected && latestState?.interaction?.allowed.includes(action)))
+        : Boolean(requestedAction) || !allowed.has(action);
+      control.title = control.disabled
+        ? (connected && interaction.reason) || "Waiting for current simulator state." : "";
+      if (action === "speed") control.setAttribute("aria-pressed", String(Number(control.dataset.speed) === latestState?.speed_multiplier));
+      if (control.dataset.fault === "network_outage") {
+        control.setAttribute("aria-pressed", String(Boolean(latestState?.network_outage)));
+        control.textContent = latestState?.network_outage ? "Restore MQTT" : "MQTT outage";
+      }
+    }
+    if (byId("btn-pause")) byId("btn-pause").hidden = interaction?.phase === "paused";
+    if (byId("btn-resume")) byId("btn-resume").hidden = interaction?.phase !== "paused";
+    if (byId("btn-load") && byId("scenario-select")?.value === latestState?.scenario_id) byId("btn-load").disabled = true;
+    const feedback = byId("control-feedback");
+    if (feedback) {
+      feedback.textContent = stopRequestActive ? "Sending emergency stop request…"
+        : requestedAction ? "Waiting for simulator response…"
+        : connected ? notice?.text || interaction.reason || "Select a scenario or start the loaded run."
+        : attemptedState ? "Telemetry is unavailable. Reconnect or reload this workbench." : "Connecting to the local simulator…";
+      if (feedback.dataset) feedback.dataset.kind = connected ? notice?.kind || "" : "";
     }
   }
 
-  document.getElementById("btn-load").addEventListener("click", () => {
-    postJson("/api/control/load_scenario", { scenario_id: document.getElementById("scenario-select").value });
-  });
-  document.getElementById("btn-start").addEventListener("click", () => postJson("/api/control/start"));
-  document.getElementById("btn-pause").addEventListener("click", () => postJson("/api/control/pause"));
-  document.getElementById("btn-reset").addEventListener("click", () => postJson("/api/control/reset"));
-  document.getElementById("btn-estop").addEventListener("click", () => postJson("/api/control/estop"));
-  const panelStyleSel = document.getElementById("panel-style");
-  if (panelStyleSel) {
-    panelStyleSel.addEventListener("change", (e) => {
-      selectedPanelStyle = e.target.value;
-      if (latestState?.heatmap) updatePanelTexture(latestState.heatmap);
-      postJson("/api/control/panel_image", { style: selectedPanelStyle });
+  async function command(action, body = {}) {
+    const emergency = action === "estop";
+    if (emergency ? stopRequestActive : requestedAction) return;
+    if (emergency) stopRequestActive = true;
+    else requestedAction = action;
+    notice = null;
+    renderControls();
+    try {
+      const result = await fetch("/api/control/" + action, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(6000),
+        body: JSON.stringify({...body, world: latestState?.safety_snapshot?.world}),
+      });
+      const data = await result.json();
+      if (!result.ok || !data.ok) throw new Error(data.error || "The simulator rejected the command.");
+      notice = emergency ? {text: "Emergency stop requested. See Stop evidence below."} : null;
+      if (action === "load_scenario" || action === "reset" || action === "panel_image") {
+        cameraKey = undefined;
+        clearCamera();
+      }
+      await pollState();
+    } catch (error) {
+      notice = {kind: "error", text: error.name === "TimeoutError"
+        ? "The request timed out. Check the run state before retrying." : error.message};
+      if (action === "panel_image" && byId("panel-style")) byId("panel-style").value = selectedPanelStyle;
+    } finally {
+      if (emergency) stopRequestActive = false;
+      else requestedAction = null;
+      renderControls();
+    }
+  }
+
+  async function initScenarios() {
+    try {
+      const resp = await fetch("/api/scenarios");
+      if (!resp.ok) throw new Error("Cannot read the scenario catalogue.");
+      const data = await resp.json();
+      const select = byId("scenario-select");
+      select.innerHTML = "";
+      for (const scenario of data.scenarios) {
+        const option = document.createElement("option");
+        option.value = scenario.id;
+        option.textContent = scenario.id + " · " + scenario.name;
+        select.appendChild(option);
+      }
+      select.value = latestState?.scenario_id || "SCN-A03";
+      renderControls();
+    } catch (error) {
+      notice = {kind: "error", text: error.message};
+      renderControls();
+    }
+  }
+
+  byId("scenario-select")?.addEventListener("change", renderControls);
+  byId("btn-load")?.addEventListener("click", () => command("load_scenario", {scenario_id: byId("scenario-select").value}));
+  for (const action of ["start", "pause", "resume", "stop", "reset", "estop"]) {
+    byId("btn-" + action)?.addEventListener("click", () => command(action));
+  }
+  byId("panel-style")?.addEventListener("change", event => command("panel_image", {style: event.target.value}));
+  for (const button of document.querySelectorAll("[data-speed]")) {
+    button.addEventListener("click", () => command("speed", {multiplier: Number(button.dataset.speed)}));
+  }
+  for (const button of document.querySelectorAll("[data-fault]")) {
+    button.addEventListener("click", () => command("inject_fault", {fault: button.dataset.fault}));
+  }
+  for (const button of document.querySelectorAll("[data-pane]")) {
+    button.addEventListener("click", () => {
+      selectedPane = button.dataset.pane;
+      for (const other of document.querySelectorAll("[data-pane]")) {
+        other.setAttribute("aria-pressed", String(other === button));
+      }
+      byId("world-pane").hidden = byId("world-tools").hidden = selectedPane !== "world";
+      byId("camera-pane").hidden = byId("camera-tools").hidden = selectedPane !== "camera";
+      if (selectedPane === "camera") pollCamera();
     });
   }
-  const speedSel = document.getElementById("speed-select");
-  if (speedSel) {
-    speedSel.addEventListener("change", (e) => {
-      postJson("/api/control/speed", { multiplier: parseFloat(e.target.value) });
+  for (const button of document.querySelectorAll("[data-feed]")) {
+    button.addEventListener("click", () => {
+      selectedFeed = button.dataset.feed;
+      for (const other of document.querySelectorAll("[data-feed]")) {
+        other.setAttribute("aria-pressed", String(other === button));
+      }
+      cameraKey = undefined;
+      clearCamera();
+      pollCamera();
     });
   }
-  document.querySelectorAll(".btn-fault").forEach((btn) => {
-    btn.addEventListener("click", () => postJson("/api/control/inject_fault", { fault: btn.getAttribute("data-fault") }));
+  for (const button of document.querySelectorAll("[data-diagnostic]")) {
+    button.addEventListener("click", () => {
+      selectedDiagnostic = button.dataset.diagnostic;
+      for (const other of document.querySelectorAll("[data-diagnostic]")) {
+        other.setAttribute("aria-pressed", String(other === button));
+      }
+      for (const pane of document.querySelectorAll("[data-diagnostic-pane]")) {
+        pane.hidden = pane.dataset.diagnosticPane !== selectedDiagnostic;
+      }
+      if (selectedDiagnostic === "fleet") pollFleet();
+    });
+  }
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Escape") return;
+    for (const id of ["diagnostics", "viewport-help"]) {
+      const details = byId(id);
+      if (details?.open) {
+        details.open = false;
+        details.querySelector("summary")?.focus();
+        break;
+      }
+    }
   });
 
   const SAFETY_FRESH_MS = 500;
-  const stopStates = new Set(["EMERGENCY_STOP_PENDING", "EMERGENCY_STOP", "COMPLETING", "COMPLETED"]);
+  const stopStates = new Set(["EMERGENCY_STOP_PENDING", "EMERGENCY_STOP", "COMPLETING", "COMPLETED", "STOPPED"]);
   const confirmedStopLabel = "outputs off confirmed by serial";
   let acceptedSnapshot;
   let lastSnapshotTime = -1;
@@ -784,18 +1031,41 @@
   let pollingCamera = false;
   let lastCameraObjectUrl = null;
   let pollingFleet = false;
+  let nextFleetPoll = 0;
 
   function renderSafety() {
     clearTimeout(safetyExpiry);
     const now = performance.now();
     const freshLabel = observation => !observation ? "unknown" :
       now >= observation.expires ? "stale" : observation.label;
-    const stopLabel = freshLabel(stopObservation);
+    const idle = performance.now() < connectedUntil && latestState?.interaction?.phase === "idle"
+      && latestState.stop_status?.requested === false;
+    const stopLabel = idle ? "not requested" : freshLabel(stopObservation);
+    const restLabel = freshLabel(settlingObservation);
+    const faultSource = latestState?.interaction?.mode === "cpp" ? "Native stop evidence unavailable" : "Unconfirmed";
+    const setProof = (id, label, tone = "") => {
+      const proof = byId(id);
+      if (!proof) return;
+      proof.textContent = label;
+      if (proof.dataset) proof.dataset.tone = tone;
+    };
+    const unknown = ["stale", "unknown"].includes(stopLabel);
+    const none = stopLabel === "not requested";
+    const inhibited = stopLabel === confirmedStopLabel;
+    const acknowledged = !unknown && stopObservation?.acknowledged === true;
+    setProof("proof-request", unknown ? (stopLabel === "stale" ? "Stale" : "Unknown") : none ? "None" : "Issued");
+    setProof("proof-ack", unknown || none ? "—" : acknowledged ? "Acknowledged" : inhibited ? "Unobserved" : "Pending",
+             acknowledged ? "known" : unknown || none || inhibited ? "" : "pending");
+    setProof("proof-output", inhibited ? "Confirmed" : none ? "—"
+      : unknown ? (stopLabel === "stale" ? "Stale" : "Unknown") : faultSource, inhibited ? "known" : "");
+    setProof("proof-rest", restLabel === "quiet for 100 ms (synthetic)" ? "Settled (sim)" :
+      restLabel === "not yet established (synthetic)" ? "Unestablished" :
+      restLabel === "stale" ? "Stale" : "Unknown", restLabel.startsWith("quiet") ? "known" : "");
     const faultSuffix = (safetyFsm && safetyFsm.toUpperCase() === "ERROR" && safetyFaultReason)
       ? ` · Fault: ${safetyFaultReason} (Reset to re-home)`
       : "";
     document.getElementById("hud-stop").textContent =
-      `Stop: ${stopLabel} · Model settling: ${freshLabel(settlingObservation)}${faultSuffix}`;
+      `Stop: ${stopLabel} · Model settling: ${restLabel}${faultSuffix}`;
 
     if (safetyFsm) {
       const fsmEl = document.getElementById("val-fsm");
@@ -803,7 +1073,7 @@
       let current = safetyFsm;
       if (stopStates.has(safetyFsm) && (stopLabel === "stale" || stopLabel === "unknown")) {
         current = stopLabel.toUpperCase();
-      } else if ((safetyFsm === "EMERGENCY_STOP" || safetyFsm === "COMPLETED") && stopLabel !== confirmedStopLabel) {
+      } else if (["EMERGENCY_STOP", "STOPPED", "COMPLETED"].includes(safetyFsm) && stopLabel !== confirmedStopLabel) {
         current = "UNCONFIRMED";
       } else if (normFsm === "ERROR") {
         if (safetyFaultCode === "ESTOP_TRIGGERED") {
@@ -821,6 +1091,7 @@
       fsmEl.className = "v tag " + (isErr ? "err" : normCurrent === "COMPLETED" ? "ok" : "");
     }
 
+    renderControls();
     const deadlines = [stopObservation, settlingObservation]
       .map(observation => observation?.expires).filter(expires => expires > now);
     if (deadlines.length) safetyExpiry = setTimeout(renderSafety, Math.ceil(Math.min(...deadlines) - now));
@@ -879,7 +1150,8 @@
       const serialExpires = expires - stop.observation_age_ms;
       if (stop.observed_at_ms > lastSerialTime) {
         lastSerialTime = stop.observed_at_ms;
-        stopObservation = {label: confirmedStopLabel, expires: serialExpires};
+        stopObservation = {label: confirmedStopLabel, expires: serialExpires,
+                           acknowledged: stop.request_acknowledged === true};
       } else if (stop.observed_at_ms === lastSerialTime && stopObservation?.label === confirmedStopLabel) {
         stopObservation.expires = Math.min(stopObservation.expires, serialExpires);
       } else if (stop.observed_at_ms < lastSerialTime) {
@@ -887,12 +1159,56 @@
       }
     } else if (typeof stop?.requested === "boolean" && stop.outputs_confirmed === false &&
         stop.confirmation === (stop.requested ? "REQUESTED" : "NOT_REQUESTED")) {
-      stopObservation = {label: stop.requested ? "requested / UNCONFIRMED" : "not requested", expires};
+      stopObservation = {
+        label: stop.requested ? (stop.request_acknowledged ? "acknowledged / outputs unconfirmed" : "requested / UNCONFIRMED") : "not requested",
+        acknowledged: stop.request_acknowledged === true,
+        expires,
+      };
     } else {
       stopObservation = undefined;
     }
     renderSafety();
     return true;
+  }
+
+  function renderInstruments(st) {
+    const world = st.safety_snapshot.world;
+    if (traceWorld !== world) {
+      traceWorld = world;
+      traverseSamples.length = 0;
+      lastSequence = "";
+    }
+    const line = byId("traverse-line");
+    const t = st.sim_time_s, pos = st.physics.x_mm;
+    if (line?.setAttribute && Number.isFinite(pos) && traverseSamples.at(-1)?.t !== t) {
+      traverseSamples.push({t, pos});
+      const first = Math.max(0, t - 60);
+      while (traverseSamples.length > 72 || traverseSamples[0]?.t < first) traverseSamples.shift();
+      const span = Math.max(10, t - first);
+      line.setAttribute("points", traverseSamples.length < 2 ? "" : traverseSamples.map(sample =>
+        `${((sample.t - first) * 216 / span).toFixed(1)},${(35 - Math.max(0, Math.min(1200, sample.pos)) * 34 / 1200).toFixed(1)}`).join(" "));
+    }
+    const track = byId("sequence-track");
+    if (!track?.replaceChildren || !st.events) return;
+    const events = st.events.filter(event => event.message.startsWith("Controller: ")).slice(-5);
+    const phase = st.interaction?.phase;
+    const fallback = st.fleet_workload ? "Primary gantry idle · fleet workload" :
+      phase === "idle" ? "Awaiting start" : "Awaiting controller transition";
+    const entries = events.length ? events : [{message: fallback}];
+    const signature = JSON.stringify(entries);
+    if (signature === lastSequence) return;
+    lastSequence = signature;
+    track.replaceChildren(...entries.map(event => {
+      const step = document.createElement("li");
+      const label = event.message.replace(/^Controller: /, "");
+      step.textContent = label[0].toUpperCase() + label.slice(1);
+      if (Number.isFinite(event.time_s)) {
+        const time = document.createElement("time");
+        time.textContent = event.time_s.toFixed(2) + " s";
+        step.appendChild(time);
+      }
+      return step;
+    }));
   }
 
   async function pollState() {
@@ -909,18 +1225,57 @@
       const st = await sResp.json();
       if (performance.now() - requestedAt >= SAFETY_FRESH_MS) return;
       if (!observeSafety(st, requestedAt)) return;
+      const oldWorld = latestState?.safety_snapshot?.world;
       latestState = st;
-
+      if (st.interaction) {
+        connectedUntil = requestedAt + 850;
+        clearTimeout(connectionTimer);
+        connectionTimer = setTimeout(renderControls, 850);
+        if (oldWorld !== st.safety_snapshot.world) {
+          if (byId("scenario-select")) byId("scenario-select").value = st.scenario_id;
+          cameraKey = undefined;
+          clearCamera();
+        }
+        if (st.panel_style) {
+          selectedPanelStyle = st.panel_style;
+          if (byId("panel-style") && requestedAction !== "panel_image") byId("panel-style").value = st.panel_style;
+        }
+        for (const button of document.querySelectorAll("[data-feed='inspection']")) {
+          button.disabled = st.interaction.mode === "cpp";
+          button.title = button.disabled ? "The native detection and video streams have independent clocks." : "";
+        }
+        if (st.interaction.mode === "cpp") selectedFeed = "live";
+        const rawTelemetry = byId("raw-telemetry");
+        if (rawTelemetry) rawTelemetry.href = st.interaction.mode === "cpp" ? "/api/robots/SS-BOT-01/telemetry" : "/api/telemetry";
+        renderSafety();
+        renderInstruments(st);
+      }
       updatePanelTexture(st.heatmap);
-
-      const setText = (id, value) => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = value;
-      };
-
+      const numeric = (value, unit = "", digits = 1) => Number.isFinite(value) ? value.toFixed(digits) + unit : "—";
+      setText("serial-noise", numeric(st.serial_noise_rate == null ? NaN : st.serial_noise_rate * 100, "%", 0));
+      setText("serial-retries", st.serial_retries ?? "—");
+      setText("run-name", st.scenario_name || st.scenario_id);
+      setText("run-description", st.scenario_description || "");
+      setText("pass-count", st.passes_completed ?? "—");
+      setText("replay-count", st.telemetry_replayed ?? "—");
+      const workload = st.fleet_workload;
+      const fleetRun = byId("fleet-run");
+      if (fleetRun) {
+        fleetRun.hidden = !workload;
+        fleetRun.textContent = workload ? workload.nodes + " virtual nodes · " + workload.messages + " samples" +
+          (workload.settled ? " · workload settled" : "") : "";
+      }
+      const events = byId("event-list");
+      if (events && events.replaceChildren && st.events) {
+        events.replaceChildren(...st.events.slice().reverse().map(event => {
+          const item = document.createElement("li");
+          item.textContent = numeric(event.time_s, " s", 2) + "  " + event.message;
+          return item;
+        }));
+      }
       setText("val-scenario", st.scenario_id);
       setText("val-pico", st.pico_state);
-      setText("val-time", `${st.sim_time_s.toFixed(1)} s${st.world_paused ? " (world paused)" : ""}`);
+      setText("val-time", numeric(st.sim_time_s, " s"));
       setText("val-x", `${st.physics.x_mm.toFixed(1)} mm`);
       setText("val-clean", `${st.environment.cleanliness_pct.toFixed(1)}%`);
       setText("val-pr", st.environment.performance_ratio.toFixed(3));
@@ -930,19 +1285,15 @@
       const wm = st.cmd_wet_mask || 0;
       setText("hud-zones", `Zones: A[${wm & 1 ? "ON" : "OFF"}] B[${wm & 2 ? "ON" : "OFF"}] C[${wm & 4 ? "ON" : "OFF"}]`);
 
-      if (st.camera_b64) {
-        const camImg = document.getElementById("camera-img");
-        if (camImg) camImg.src = st.camera_b64;
-      }
       if (st.vision) {
-        drawVisionOverlay(st.vision);
-        setText("val-vision-action", st.vision.recommended_action);
-        setText("v-dust", st.vision.estimated_dust_level.toFixed(2));
-        setText("v-glare", `${(st.vision.glare_fraction * 100).toFixed(1)}%`);
-        setText("v-mask", "0b" + st.vision.wet_zone_mask.toString(2).padStart(3, "0"));
-        setText("v-lat", `${st.vision.inference_latency_ms.toFixed(1)} ms`);
-        setText("v-lens", st.vision.lens_occlusion_suspected ? "OCCLUDED" : "OK");
+        setText("val-vision-action", st.vision.abstain ? "Inspection abstained" : st.vision.recommended_action.replaceAll("_", " "));
+        setText("v-dust", numeric(st.vision.estimated_dust_level, "", 2));
+        setText("v-glare", numeric(st.vision.glare_fraction == null ? NaN : st.vision.glare_fraction * 100, "%"));
+        setText("v-mask", Number.isInteger(st.vision.wet_zone_mask) ? "0b" + st.vision.wet_zone_mask.toString(2).padStart(3, "0") : "—");
+        setText("v-lat", numeric(st.vision.inference_latency_ms, " ms"));
+        setText("v-lens", st.vision.lens_occlusion_suspected == null ? "—" : st.vision.lens_occlusion_suspected ? "Occluded" : "Clear");
       }
+      if (byId("coverage-bar")) byId("coverage-bar").value = st.environment.coverage_pct;
 
       setText("m-cov", `${st.environment.coverage_pct.toFixed(1)}%`);
       setText("m-dust-rem", `${st.environment.dust_removed_pct.toFixed(1)}%`);
@@ -971,73 +1322,108 @@
       setText("t-leak", `${h.leak_adc_raw} (${h.leak_detected ? "LEAK!" : "DRY"})`);
       setText("t-cache", `${st.offline_cached} msgs`);
 
-      const fEl = document.getElementById("val-faults");
+      const fEl = byId("val-faults");
       if (fEl) {
-        if (st.latched_faults && st.latched_faults.length > 0) {
-          fEl.textContent = "FAULTS: " + st.latched_faults.join(", ");
-          fEl.className = "fault-pill active";
-        } else {
-          fEl.textContent = "FAULTS: NONE";
-          fEl.className = "fault-pill";
-        }
+        const faults = [...new Set([...(st.latched_faults || []), st.fault_code].filter(Boolean))];
+        const cameraOccluded = st.fsm_state !== "IDLE" && st.vision?.abstain && st.vision?.lens_occlusion_suspected;
+        fEl.hidden = !faults.length && !cameraOccluded;
+        fEl.textContent = faults.length ? "Fault: " + faults.join(", ")
+          : cameraOccluded ? "Camera occluded. Cleaning withheld." : "";
       }
 
     } catch (_) {
       // The safety timer expires the previous observations even if polling fails.
     } finally {
       pollingState = false;
+      attemptedState = true;
+      if (!latestState?.interaction) renderControls();
     }
   }
 
   async function pollFleet() {
-    const tbody = document.getElementById("fleet-tbody");
+    const diagnostics = byId("diagnostics");
+    if (diagnostics?.open === false || (diagnostics?.open && selectedDiagnostic !== "fleet")) return;
+    const tbody = byId("fleet-tbody");
     if (!tbody || pollingFleet) return;
     pollingFleet = true;
     try {
-      const response = await fetch("/api/fleet", {signal: AbortSignal.timeout(SAFETY_FRESH_MS)});
-      if (!response.ok) return;
-      const fl = await response.json();
-      const summaryEl = document.getElementById("val-fleet-summary");
-      if (summaryEl) {
-        summaryEl.textContent = `${fl.online_units}/${fl.total_units} Online · Avg PR ${fl.avg_pr.toFixed(3)}`;
+      const response = await fetch("/api/fleet", {signal: AbortSignal.timeout(1000)});
+      if (!response.ok) throw new Error("Fleet state unavailable");
+      const fleet = await response.json();
+      setText("val-fleet-summary", fleet.online_units + "/" + fleet.total_units + " Online · Avg PR " + fleet.avg_pr.toFixed(3));
+      if (tbody.replaceChildren) {
+        tbody.replaceChildren(...fleet.units.map(unit => {
+          const row = document.createElement("tr");
+          const source = unit.illustrative ? "Illustrative fixture" : unit.site;
+          for (const value of [unit.uid, source, unit.state, unit.pr.toFixed(3), unit.battery_V.toFixed(2) + " V", unit.water_mL + " mL"]) {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+          }
+          return row;
+        }));
       }
-      tbody.innerHTML = fl.units.map((u) => `
-        <tr>
-          <td><strong>${u.uid}</strong></td>
-          <td>${u.site}</td>
-          <td>${u.state}</td>
-          <td>${u.pr.toFixed(3)}</td>
-          <td>${u.battery_V.toFixed(2)}V</td>
-          <td>${u.water_mL} mL</td>
-        </tr>`).join("");
-
-      const jobsDiv = document.getElementById("jobs-list");
-      if (fl.jobs && fl.jobs.length > 0) {
-        jobsDiv.innerHTML = fl.jobs.map((j) =>
-          `<div>#${j.id} [${j.device_uid}] ${j.scenario_id} → <strong>${j.status}</strong> | Clean: ${j.cleanliness_pct.toFixed(1)}% | Water: ${j.water_used_mL.toFixed(1)} mL | PR: ${j.performance_ratio.toFixed(3)}</div>`
-        ).join("");
+      const jobs = byId("jobs-list");
+      if (jobs?.replaceChildren) {
+        jobs.replaceChildren(...(fleet.jobs || []).map(job => {
+          const row = document.createElement("div");
+          row.textContent = "#" + job.id + " · " + job.scenario_id + " · " + job.status + " · " +
+            job.cleanliness_pct.toFixed(1) + "% clean · " + job.water_used_mL.toFixed(1) + " mL";
+          return row;
+        }));
+        if (!fleet.jobs?.length) jobs.textContent = "No run recorded.";
       }
     } catch (_) {
-      // Fleet failures do not affect stop observations.
+      setText("val-fleet-summary", "Fleet state stale");
     } finally {
       pollingFleet = false;
     }
   }
 
+  function clearCamera() {
+    const image = byId("camera-img");
+    if (image) image.hidden = true;
+    if (byId("vision-overlay")) byId("vision-overlay").hidden = true;
+    if (byId("camera-empty")) byId("camera-empty").hidden = false;
+    setText("camera-empty", "Waiting for camera frames…");
+  }
+
   async function pollCamera() {
-    const camImg = document.getElementById("camera-img");
-    if (!camImg || pollingCamera || typeof URL === "undefined" || !URL.createObjectURL) return;
+    const image = byId("camera-img");
+    const world = latestState?.safety_snapshot?.world;
+    if (selectedPane !== "camera" || !world || !image || pollingCamera || !URL.createObjectURL) return;
+    if (performance.now() >= connectedUntil) {
+      clearCamera();
+      cameraKey = undefined;
+      setText("camera-empty", "Camera state unavailable.");
+      return;
+    }
+    const feed = selectedFeed;
+    const inspection = latestState.vision;
+    const key = feed === "inspection" ? world + ":" + inspection?.timestamp_ms : undefined;
+    if (key && cameraKey === key) return;
     pollingCamera = true;
     try {
-      const resp = await fetch("/api/camera", {cache: "no-store", signal: AbortSignal.timeout(1000)});
+      const at = feed === "inspection" && inspection ? "&at=" + inspection.timestamp_ms : "";
+      const resp = await fetch("/api/camera?world=" + world + "&view=" + feed + at,
+                               {cache: "no-store", signal: AbortSignal.timeout(1100)});
       if (resp.status !== 200) return;
       const blob = await resp.blob();
+      if (world !== latestState.safety_snapshot.world || selectedFeed !== feed) return;
       const nextUrl = URL.createObjectURL(blob);
-      camImg.src = nextUrl;
-      if (lastCameraObjectUrl) URL.revokeObjectURL(lastCameraObjectUrl);
+      const previous = lastCameraObjectUrl;
       lastCameraObjectUrl = nextUrl;
+      image.src = nextUrl;
+      image.hidden = false;
+      byId("camera-empty").hidden = true;
+      byId("vision-overlay").hidden = feed !== "inspection";
+      if (feed === "inspection") drawVisionOverlay(inspection);
+      if (previous) URL.revokeObjectURL(previous);
+      cameraKey = key;
     } catch (_) {
-      // Camera poll errors do not affect safety state.
+      clearCamera();
+      cameraKey = undefined;
+      setText("camera-empty", "Camera frame unavailable.");
     } finally {
       pollingCamera = false;
     }
@@ -1045,12 +1431,15 @@
 
   initWebGL();
   initScenarios();
-  loadCadMeshes();
+  Promise.resolve(loadCadMeshes()).catch(() => setText("mesh-status", "CAD data unavailable"));
   renderFrame();
   document.addEventListener("visibilitychange", renderSafety);
   setInterval(() => {
     pollState();
-    pollFleet();
+    if (performance.now() >= nextFleetPoll || byId("diagnostics")?.open == null) {
+      nextFleetPoll = performance.now() + 600;
+      pollFleet();
+    }
     pollCamera();
   }, 160);
 })();

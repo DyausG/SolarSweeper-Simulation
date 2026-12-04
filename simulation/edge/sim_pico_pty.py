@@ -8,11 +8,9 @@ from __future__ import annotations
 
 import contextlib
 import os
-import pty
 import select
 import threading
 import time
-import tty
 from pathlib import Path
 
 from simulation.sim.pico_sil import PicoFirmwareSIL
@@ -45,6 +43,11 @@ class SimPicoPtyBridge:
         self.frames_tx: int = 0
 
     def start(self) -> str:
+        if os.name != "posix":
+            raise RuntimeError("The virtual Pico PTY requires a POSIX host.")
+        import pty
+        import tty
+
         master_fd, slave_fd = pty.openpty()
         tty.setraw(master_fd)
         tty.setraw(slave_fd)

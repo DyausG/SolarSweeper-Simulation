@@ -19,7 +19,6 @@ from simulation.sim.environment import SolarPanelEnvironment
 from simulation.sim.pico_sil import (
     OP_ARM_PREPARE,
     OP_DISARM,
-    OP_FAULT_ACK,
     OP_HELLO,
     OP_HOME,
     OP_KEEPALIVE,
@@ -196,49 +195,60 @@ class EdgeDaemon:
         self._stop_observed_identity = None
         self._stop_acknowledged = False
 
-        # 1. HELLO discovery (boot=0)
-        hello = wire_protocol.encode(OP_HELLO, {}, boot=0, session=0, seq=1, lease=0, kind=0)
-        resp = self.serial.exchange(hello)
-        if not resp or not resp["payload"].get("ok"):
+        if not self._bind_session():
             self.fsm_state = "ERROR"
-            return False
-        self.boot_id = int(resp["payload"]["boot"])
-
-        # 2. SESSION_BIND with fresh random nonzero 64-bit session ID
-        self.session_id = secrets.randbits(63) | 1
-        self.seq = 0
-        bind_resp = self._send_cmd(OP_SESSION_BIND, {}, lease_ms=0)
-        if not bind_resp or not bind_resp["payload"].get("ok"):
-            self.fsm_state = "ERROR"
+            self._last_error_code = "SESSION_BIND_FAILED"
             return False
 
-        # Acknowledge any stale latched fault if recovering
-        if resp["payload"].get("fc", 0) > 0:
-            self._send_cmd(OP_FAULT_ACK, {"fault_id": "ALL"}, lease_ms=0)
-
-        # 3. ARM_PREPARE + physical reset pulse
+        # ARM_PREPARE + virtual reset edge
         arm_resp = self._send_cmd(OP_ARM_PREPARE, {}, lease_ms=200)
-        if not arm_resp or not arm_resp["payload"].get("ok"):
-            self.fsm_state = "ERROR"
+        if not self._matching_reply(arm_resp, OP_ARM_PREPARE):
             self._last_error_code = arm_resp["payload"].get("err", "ARM_FAIL") if arm_resp else "COMM_FAIL"
+            self._request_disarm("ERROR", send_stop=True)
             return False
 
         self.pico.trigger_physical_reset_edge()
 
-        # 4. HOME
         home_resp = self._send_cmd(OP_HOME, {}, lease_ms=200)
-        if not home_resp or not home_resp["payload"].get("ok"):
-            self.fsm_state = "ERROR"
+        if not self._matching_reply(home_resp, OP_HOME):
             self._last_error_code = home_resp["payload"].get("err", "HOME_FAIL") if home_resp else "COMM_FAIL"
+            self._request_disarm("ERROR", send_stop=True)
             return False
 
         self.fsm_state = "HOMING"
         self._last_keepalive_ms = self.pico.uptime_ms
         return True
 
+    def _bind_session(self) -> bool:
+        """Establish a fresh protocol identity without arming any outputs."""
+        hello = wire_protocol.encode(OP_HELLO, {}, boot=0, session=0, seq=1, lease=0, kind=0)
+        resp = self.serial.exchange(hello)
+        if not resp or not resp["payload"].get("ok"):
+            return False
+        self.boot_id = int(resp["payload"]["boot"])
+
+        self.session_id = secrets.randbits(63) | 1
+        self.seq = 0
+        bind_resp = self._send_cmd(OP_SESSION_BIND, {}, lease_ms=0)
+        if not self._matching_reply(bind_resp, OP_SESSION_BIND):
+            self.session_id = 0
+            return False
+        return True
+
+    def request_stop(self, *, timeout: bool = False) -> None:
+        if self._stop_terminal_fsm is not None:
+            return
+        if timeout:
+            self._last_error_code = "SCENARIO_TIMEOUT"
+        self._request_disarm("ERROR" if timeout else "STOPPED", send_stop=True)
+
     def trigger_remote_estop(self) -> None:
         """Request STOP/DISARM. Only matching wire STATUS can confirm outputs off."""
+        if self.remote_estop_requested:
+            return
         self.remote_estop_requested = True
+        if self.session_id == 0:
+            self._bind_session()
         self._request_disarm("EMERGENCY_STOP", send_stop=True)
         if self.metrics.fault_detected_at_ms is None:
             self.metrics.fault_detected_at_ms = self.pico.uptime_ms
@@ -400,6 +410,8 @@ class EdgeDaemon:
                 self.fsm_state = ("EMERGENCY_STOP_PENDING" if self._stop_terminal_fsm == "EMERGENCY_STOP"
                                   else "COMPLETING")
                 if now_ms - self._last_stop_retry_ms >= 100:
+                    if self.session_id == 0:
+                        self._bind_session()
                     reply = self._send_cmd(OP_DISARM, {}, lease_ms=0)
                     self._stop_acknowledged |= self._matching_reply(reply, OP_DISARM)
                     self._last_stop_retry_ms = now_ms
@@ -456,9 +468,11 @@ class EdgeDaemon:
             self._run_vision_inspection()
             assert self.last_vision is not None
             rep = self.last_vision
-            need_more = (rep.estimated_dust_level > 0.14 or len(rep.detections) > 0) and (self._pass_index < self._max_passes)
-            if need_more and self.pico.hw.water_ok:
-                if rep.wet_dose_stations_mm and not self._force_dry_only:
+            can_wet = self.pico.hw.water_ok and not self._force_dry_only and not self.pico.commissioning_mode
+            need_more = (not rep.abstain and self._pass_index < self._max_passes
+                         and (rep.estimated_dust_level > 0.14 or (can_wet and bool(rep.wet_dose_stations_mm))))
+            if need_more:
+                if rep.wet_dose_stations_mm and can_wet:
                     self._wet_stations_queue = list(rep.wet_dose_stations_mm)
                     self._current_wet_target = None
                     self._wet_subphase = "NEXT_STATION"
@@ -471,14 +485,22 @@ class EdgeDaemon:
 
         elif self.fsm_state == "PARKING":
             if self.pico.phys.x_mm > 1.0 and self.pico.state == "READY_HOMED":
-                self._send_cmd(
-                    OP_MOVE_ABS,
-                    {"x_um": 0, "v_um_s": int(round(self._target_speed_mm_s * 1000)), "a_um_s2": 100000},
-                    lease_ms=180,
-                )
+                self._move(0)
             elif self.pico.state == "READY_HOMED" and self.pico.phys.x_mm <= 1.0:
                 self._request_disarm("COMPLETED")
                 self._poll_paginated_telemetry()
+
+    def _move(self, target_um: int) -> bool:
+        reply = self._send_cmd(
+            OP_MOVE_ABS,
+            {"x_um": target_um, "v_um_s": int(round(self._target_speed_mm_s * 1000)), "a_um_s2": 100000},
+            lease_ms=180,
+        )
+        if self._matching_reply(reply, OP_MOVE_ABS):
+            return True
+        self._last_error_code = reply["payload"].get("err", "MOVE_UNCONFIRMED") if reply else "MOVE_UNCONFIRMED"
+        self._request_disarm("ERROR", send_stop=True)
+        return False
 
     def _step_wet_cleaning(self, now_ms: int) -> None:
         if self._wet_subphase == "NEXT_STATION":
@@ -488,12 +510,8 @@ class EdgeDaemon:
                 return
             self._current_wet_target = self._wet_stations_queue.pop(0)
             target_x_um = int(round(self._current_wet_target[0] * 1000.0))
-            self._send_cmd(
-                OP_MOVE_ABS,
-                {"x_um": target_x_um, "v_um_s": int(round(self._target_speed_mm_s * 1000)), "a_um_s2": 100000},
-                lease_ms=180,
-            )
-            self._wet_subphase = "WAIT_ARRIVE"
+            if self._move(target_x_um):
+                self._wet_subphase = "WAIT_ARRIVE"
 
         elif self._wet_subphase == "WAIT_ARRIVE":
             if self.pico.state == "READY_HOMED":
@@ -504,8 +522,13 @@ class EdgeDaemon:
                     {"mask": z_mask, "ms": self._wet_pulse_ms, "cal": 1},
                     lease_ms=180,
                 )
-                if not resp or not resp["payload"].get("ok"):
-                    # Low water or leak -> fall back cleanly to dry sweep
+                if not self._matching_reply(resp, OP_WET_ZONES):
+                    # The qualified low-water case can continue dry. An
+                    # unacknowledged wet command has an unknown applied state.
+                    if self.pico.hw.water_ok:
+                        self._last_error_code = resp["payload"].get("err", "DOSE_UNCONFIRMED") if resp else "DOSE_UNCONFIRMED"
+                        self._request_disarm("ERROR", send_stop=True)
+                        return
                     self._dry_subphase = "START_PASS"
                     self.fsm_state = "DRY_CLEANING"
                     return
@@ -524,24 +547,15 @@ class EdgeDaemon:
                     {"rpm": self._target_roller_rpm, "max_ms": 10000},
                     lease_ms=180,
                 )
-            self._send_cmd(
-                OP_MOVE_ABS,
-                {"x_um": 1_200_000, "v_um_s": int(round(self._target_speed_mm_s * 1000)), "a_um_s2": 100000},
-                lease_ms=180,
-            )
-            self._dry_subphase = "TRAVERSE_OUT"
+            if self._move(round(self.cfg.travel_mm * 1000)):
+                self._dry_subphase = "TRAVERSE_OUT"
 
         elif self._dry_subphase == "TRAVERSE_OUT":
             # Re-arm roller timer before 10s deadline expires during 48s full stroke
             if self.pico.cmd_roller_rpm == 0 and not self.pico.commissioning_mode and not self.pico.phys.head_lifted:
                 if self.pico.state == "MOVING":
                     self._send_cmd(OP_ROLLER, {"rpm": self._target_roller_rpm, "max_ms": 10000}, lease_ms=180)
-            if self.pico.state == "READY_HOMED":
-                self._send_cmd(
-                    OP_MOVE_ABS,
-                    {"x_um": 0, "v_um_s": int(round(self._target_speed_mm_s * 1000)), "a_um_s2": 100000},
-                    lease_ms=180,
-                )
+            if self.pico.state == "READY_HOMED" and self._move(0):
                 self._dry_subphase = "TRAVERSE_BACK"
 
         elif self._dry_subphase == "TRAVERSE_BACK":

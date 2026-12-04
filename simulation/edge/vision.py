@@ -154,15 +154,16 @@ class SolarVisionPipeline:
         stubborn_score = (r - bl) * 0.65 + (r - g) * 0.9 - np.maximum(0.0, bl - 75.0) * 0.5
         brown_mask = (stubborn_score > 34.0) & (rb_ratio > 1.25) & glass_eval
 
-        # Bright achromatic bird-dropping splashes (excluding thin cell gaps and outer aluminum frame rim)
-        interior_mask = np.zeros((h, w), dtype=bool)
-        margin_y, margin_x = min(14, h // 8), min(18, w // 8)
-        interior_mask[margin_y : h - margin_y, margin_x : w - margin_x] = True
-        chroma_span = np.maximum(np.maximum(r, g), bl) - np.minimum(np.minimum(r, g), bl)
-        white_drop_raw = (luma > 130.0) & (chroma_span < 38.0) & glass_eval & (~glare_mask) & interior_mask
-        white_drop_mask = ndimage.binary_opening(white_drop_raw, iterations=2)
-
-        stubborn_mask = ndimage.binary_opening(brown_mask, iterations=1) | white_drop_mask
+        stubborn_mask = ndimage.binary_opening(brown_mask, iterations=1)
+        if self.camera.uses_photo:
+            # The procedural renderer represents deposits with brown pigment.
+            # Its neutral highlights and dust must not trigger the photo-only cue.
+            interior_mask = np.zeros((h, w), dtype=bool)
+            margin_y, margin_x = min(14, h // 8), min(18, w // 8)
+            interior_mask[margin_y : h - margin_y, margin_x : w - margin_x] = True
+            chroma_span = np.maximum(np.maximum(r, g), bl) - np.minimum(np.minimum(r, g), bl)
+            white_drop_raw = (luma > 130.0) & (chroma_span < 38.0) & glass_eval & interior_mask
+            stubborn_mask |= ndimage.binary_opening(white_drop_raw, iterations=2)
         stubborn_mask = ndimage.binary_closing(stubborn_mask, iterations=2)
 
         labeled, n_comp = ndimage.label(stubborn_mask)
@@ -224,12 +225,9 @@ class SolarVisionPipeline:
 
         self._prev_frame = frame_rgb
         latency_ms = (time.perf_counter() - t0) * 1000.0
-        # Reflect realistic Raspberry Pi 5 ONNX INT8 inference latency floor (~18-26 ms)
-        reported_latency_ms = max(latency_ms, 18.5)
-
         return VisionReport(
             timestamp_ms=uptime_ms,
-            inference_latency_ms=reported_latency_ms,
+            inference_latency_ms=latency_ms,
             clean_prob=clean_prob,
             soiled_prob=soiled_prob,
             estimated_dust_level=est_dust,

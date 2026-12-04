@@ -9,6 +9,7 @@ import threading
 import time
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 import paho.mqtt.client as mqtt
 
@@ -30,6 +31,19 @@ DAEMON_BIN = CAPSTONE_ROOT / "build" / "solar_edge_daemon"
 
 
 class TestMqttGatewayDedup(unittest.TestCase):
+    def test_native_state_and_latched_flag_cannot_certify_outputs(self) -> None:
+        repo = TelemetryRepository()
+        self.addCleanup(repo.conn.close)
+        gw = MqttGateway(repo)
+        repo.create_command_lifecycle("42", "SS-BOT-01", "EMERGENCY_HALT")
+        repo.update_command_lifecycle("42", "MQTT_PUBLISHED")
+        status = {"command_id": "42", "state": "DISARMED", "estop_latched": True}
+        gw._on_message(None, None, SimpleNamespace(
+            retain=False, topic="solarsweeper/SS-BOT-01/telemetry/status",
+            payload=json.dumps(status).encode(),
+        ))
+        self.assertEqual(repo.get_command_lifecycle("42")["state"], "MQTT_PUBLISHED")
+
     def test_dedup_non_retained_and_command_freshness(self) -> None:
         broker = ManagedMqttBroker()
         port = broker.start()

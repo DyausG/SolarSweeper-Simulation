@@ -108,11 +108,93 @@ class ScenarioRunResult:
         }
 
 
+class ScenarioTimeline:
+    """Schedule host-side virtual faults on scenario time in both run modes."""
+
+    def __init__(self, spec: ScenarioSpec) -> None:
+        self.spec = spec
+        self.elapsed_s = 0.0
+
+    def advance(self, dt_s: float, daemon: EdgeDaemon) -> None:
+        before = self.elapsed_s
+        self.elapsed_s = round(before + dt_s, 9)
+        spec = self.spec
+
+        def crossed(at_s: float | None) -> bool:
+            return at_s is not None and (before < at_s <= self.elapsed_s or before == at_s == 0)
+
+        if crossed(spec.daemon_freeze_at_s):
+            daemon.daemon_frozen_until_ms = daemon.pico.uptime_ms + spec.daemon_freeze_ms
+        if crossed(spec.remote_estop_at_s):
+            daemon.trigger_remote_estop()
+        if crossed(spec.network_outage_at_s):
+            daemon.network_outage = True
+        if spec.network_outage_at_s is not None and crossed(spec.network_outage_at_s + spec.network_outage_duration_s):
+            daemon.network_outage = False
+
+
+class FleetLoad:
+    """Independent EC01 nodes advance in lockstep on one deterministic simulation clock."""
+
+    WINDOW_S = 5.0
+
+    def __init__(self, count: int, cfg: BaselineConfig, publish: Callable[[dict[str, Any]], None] | None = None):
+        self.nodes: list[EdgeDaemon] = []
+        self.elapsed_s = 0.0
+        self.telemetry_count: int | None = None
+        self._quiet_s = 0.0
+        for index in range(count):
+            node_spec = ScenarioSpec(f"FLEET-{index + 1:02d}", "F", "Fleet node", "",
+                                     seed=100 + index, uniform_dust=0.3)
+            *_, daemon = build_simulation_stack(node_spec, cfg=cfg, telemetry_callback=publish,
+                                               device_uid=node_spec.scenario_id)
+            daemon.start_job()
+            self.nodes.append(daemon)
+
+    @property
+    def finished(self) -> bool:
+        return self.telemetry_count is not None
+
+    def stop(self, emergency: bool = False) -> None:
+        if emergency:
+            if not self.finished:
+                self.telemetry_count = sum(node.metrics.telemetry_count for node in self.nodes)
+            for node in self.nodes:
+                node.trigger_remote_estop()
+            return
+        if self.finished:
+            return
+        self.telemetry_count = sum(node.metrics.telemetry_count for node in self.nodes)
+        for node in self.nodes:
+            node.request_stop()
+
+    def step(self, dt_s: float) -> None:
+        self.elapsed_s = round(self.elapsed_s + dt_s, 9)
+        for node in self.nodes:
+            node.pico.step(dt_s)
+            node.step()
+        if self.elapsed_s >= self.WINDOW_S:
+            self.stop()
+        quiet = self.finished and all(
+            not node.pico.arm_cmd and not node.pico.hw.k1_energized
+            and not node.pico.stepper_enabled and node.pico.hw.rail12act_mV < 1000
+            and abs(node.pico.phys.v_mm_s) <= 0.1 and abs(node.pico.phys.roller_rpm) <= 0.2
+            and all(flow == 0 for flow in node.pico.hw.pump_flows_mL_s)
+            for node in self.nodes
+        )
+        self._quiet_s = self._quiet_s + dt_s if quiet else 0.0
+
+    @property
+    def settled(self) -> bool:
+        return self._quiet_s >= 0.1 - 1e-9
+
+
 def build_simulation_stack(
     spec: ScenarioSpec,
     cfg: BaselineConfig | None = None,
     telemetry_callback: Callable[[dict[str, Any]], None] | None = None,
     cache_path: Path | None = None,
+    device_uid: str = "SS-BOT-01",
 ) -> tuple[BaselineConfig, SolarPanelEnvironment, GantryPhysics3D, HardwarePlant, PicoFirmwareSIL, EdgeDaemon]:
     """Instantiate and wire the complete cyber-physical simulation stack for a scenario."""
     if cfg is None:
@@ -157,6 +239,7 @@ def build_simulation_stack(
         env=env,
         telemetry_callback=telemetry_callback,
         cache_path=cache_path,
+        device_uid=device_uid,
     )
     daemon.serial.packet_error_rate = spec.packet_error_rate
     return cfg, env, phys, hw, pico, daemon
@@ -179,42 +262,26 @@ def run_scenario_headless(spec: ScenarioSpec, cfg: BaselineConfig | None = None)
         cache_path=cache_file,
     )
 
-    daemon.start_job(
-        roller_rpm=spec.roller_rpm,
-        speed_mm_s=spec.speed_mm_s,
-        max_passes=spec.max_passes,
-    )
+    fleet = FleetLoad(spec.fleet_stress_nodes, cfg) if spec.fleet_stress_nodes > 1 else None
+    if fleet is None:
+        daemon.start_job(roller_rpm=spec.roller_rpm, speed_mm_s=spec.speed_mm_s, max_passes=spec.max_passes)
 
     dt_s = 0.02
     sim_s = 0.0
-    freeze_injected = False
-    estop_injected = False
-    outage_started = False
-    outage_ended = False
+    timeline = ScenarioTimeline(spec)
 
     terminal_at_s: float | None = None
     quiet_since_s: float | None = None
     terminal_settled = False
     max_steps = int((spec.max_sim_s + 10.0) / dt_s)
     for _ in range(max_steps):
-        sim_s += dt_s
-
-        # Timed fault injections
-        if not freeze_injected and spec.daemon_freeze_at_s is not None and sim_s >= spec.daemon_freeze_at_s:
-            freeze_injected = True
-            daemon.daemon_frozen_until_ms = pico.uptime_ms + spec.daemon_freeze_ms
-
-        if not estop_injected and spec.remote_estop_at_s is not None and sim_s >= spec.remote_estop_at_s:
-            estop_injected = True
-            daemon.trigger_remote_estop()
-
-        if spec.network_outage_at_s is not None:
-            if not outage_started and sim_s >= spec.network_outage_at_s:
-                outage_started = True
-                daemon.network_outage = True
-            if outage_started and not outage_ended and sim_s >= (spec.network_outage_at_s + spec.network_outage_duration_s):
-                outage_ended = True
-                daemon.network_outage = False
+        timeline.advance(dt_s, daemon)
+        sim_s = timeline.elapsed_s
+        if fleet is not None:
+            fleet.step(dt_s)
+            if fleet.settled or sim_s >= spec.max_sim_s:
+                break
+            continue
 
         pico.step(dt_s)
         daemon.step()
@@ -234,19 +301,18 @@ def run_scenario_headless(spec: ScenarioSpec, cfg: BaselineConfig | None = None)
             terminal_settled = (quiet_since_s is not None and sim_s - quiet_since_s >= 0.1 - 1e-9
                                 and hw.rail12act_mV < 1000)
             # Wait if outage still needs to recover for SCN-F01
-            if spec.network_outage_at_s is not None and not outage_ended and sim_s < (spec.network_outage_at_s + spec.network_outage_duration_s + 0.5):
+            if spec.network_outage_at_s is not None and sim_s < spec.network_outage_at_s + spec.network_outage_duration_s + 0.5:
                 continue
             if sim_s - terminal_at_s >= 2.0 - 1e-9 and terminal_settled:
                 break
             if sim_s - terminal_at_s >= 10.0 - 1e-9:
                 break
-        elif terminal_at_s is None and sim_s >= spec.max_sim_s - 1e-9:
-            break
+        elif terminal_at_s is None and sim_s >= spec.max_sim_s:
+            daemon.request_stop(timeout=True)
 
     if cache_file.exists():
         cache_file.unlink()
 
-    # Optional multi-robot fleet stress check (SCN-F03)
     extra: dict[str, Any] = {
         "mqtt_delivered_count": len(delivered_msgs),
         "terminal_at_s": terminal_at_s,
@@ -255,29 +321,11 @@ def run_scenario_headless(spec: ScenarioSpec, cfg: BaselineConfig | None = None)
         "settling_source": "simulated_plant_truth",
         "stop_status": daemon.stop_status(),
     }
-    if spec.fleet_stress_nodes > 1:
-        fleet_msgs = 0
-        fleet_t0 = time.perf_counter()
-        for node_i in range(spec.fleet_stress_nodes):
-            node_spec = ScenarioSpec(
-                scenario_id=f"FLEET-{node_i:02d}",
-                group="F",
-                name="Fleet Node",
-                description="Concurrent fleet node",
-                seed=100 + node_i,
-                uniform_dust=0.3,
-                max_sim_s=15.0,
-            )
-            _, n_env, n_phys, n_hw, n_pico, n_daemon = build_simulation_stack(node_spec, cfg=cfg, telemetry_callback=lambda _: None)
-            n_daemon.start_job()
-            for _ in range(250):  # 5 seconds at 50 Hz = 50 telemetry polls per node
-                n_pico.step(0.02)
-                n_daemon.step()
-            fleet_msgs += n_daemon.metrics.telemetry_count
-            assert n_daemon.metrics.schema_validation_errors == 0
-        extra["fleet_nodes_simulated"] = spec.fleet_stress_nodes
-        extra["fleet_total_telemetry_msgs"] = fleet_msgs
-        extra["fleet_sim_wall_s"] = round(time.perf_counter() - fleet_t0, 3)
+    if fleet is not None:
+        extra["fleet_nodes_simulated"] = len(fleet.nodes)
+        extra["fleet_total_telemetry_msgs"] = fleet.telemetry_count or 0
+        extra["fleet_settled"] = fleet.settled
+        extra["fleet_schema_errors"] = sum(node.metrics.schema_validation_errors for node in fleet.nodes)
 
     res = ScenarioRunResult(
         scenario_id=spec.scenario_id,
@@ -366,6 +414,8 @@ def _eval_a04(r: ScenarioRunResult) -> tuple[bool, list[str]]:
         errs.append(f"Expected COMPLETED, got {r.final_fsm_state}")
     if r.env_metrics["overall_removed_pct"] < 85.0:
         errs.append(f"Multi-pass removal {r.env_metrics['overall_removed_pct']}% < 85%")
+    if r.daemon_metrics["passes_completed"] != 2:
+        errs.append("Expected one reinspection-driven second cleaning pass")
     return (len(errs) == 0, errs)
 
 
@@ -409,7 +459,7 @@ def _eval_fault(expected_fault: str) -> Callable[[ScenarioRunResult], tuple[bool
 
 def _eval_c04(r: ScenarioRunResult) -> tuple[bool, list[str]]:
     errs = []
-    if "LIMIT" not in r.latched_faults and r.final_fsm_state != "ERROR":
+    if "LIMIT" not in r.latched_faults or r.final_fsm_state != "ERROR":
         errs.append(f"Expected LIMIT inhibition on wire break, got state={r.final_fsm_state}, faults={r.latched_faults}")
     if abs(r.phys_snapshot["x_mm"] - 15.0) > 1.0:
         errs.append(f"Moved despite home wire break: x={r.phys_snapshot['x_mm']}")
@@ -427,6 +477,13 @@ def _eval_d01(r: ScenarioRunResult) -> tuple[bool, list[str]]:
     return (len(errs) == 0, errs)
 
 
+def _eval_d02(r: ScenarioRunResult) -> tuple[bool, list[str]]:
+    _, errs = _eval_fault("LEAK")(r)
+    if r.env_metrics["water_delivered_mL"] <= 0:
+        errs.append("Leak injection did not interrupt an active dose")
+    return not errs, errs
+
+
 def _eval_d03(r: ScenarioRunResult) -> tuple[bool, list[str]]:
     errs = []
     if r.env_metrics["water_by_zone_mL"][0] > 0.01:
@@ -435,13 +492,15 @@ def _eval_d03(r: ScenarioRunResult) -> tuple[bool, list[str]]:
         errs.append("Stubborn grime should remain largely uncleaned when nozzle clogged")
     if r.final_fsm_state != "COMPLETED":
         errs.append(f"Expected bounded completion without infinite loop, got {r.final_fsm_state}")
+    if r.daemon_metrics["passes_completed"] != 2:
+        errs.append("Expected a bounded repeat pass after the clogged dose")
     return (len(errs) == 0, errs)
 
 
 def _eval_e03(r: ScenarioRunResult) -> tuple[bool, list[str]]:
     errs = []
-    if r.boot_id < 2:
-        errs.append(f"Expected MCU boot_id increment after TPS3431 watchdog reset, got {r.boot_id}")
+    if r.boot_id != 2:
+        errs.append(f"Expected exactly one TPS3431 watchdog reset, got boot_id={r.boot_id}")
     if "WATCHDOG_RESET" not in r.latched_faults:
         errs.append(f"Expected WATCHDOG_RESET fault latched, got {r.latched_faults}")
     if r.hw_snapshot["k1_energized"]:
@@ -484,6 +543,8 @@ def _eval_f03(r: ScenarioRunResult) -> tuple[bool, list[str]]:
         errs.append("Did not simulate 50 fleet nodes")
     if r.extra.get("fleet_total_telemetry_msgs", 0) < 2000:
         errs.append("Insufficient fleet telemetry throughput")
+    if not r.extra.get("fleet_settled") or r.extra.get("fleet_schema_errors"):
+        errs.append("Fleet did not settle cleanly or emitted invalid telemetry")
     return (len(errs) == 0, errs)
 
 
@@ -559,8 +620,10 @@ SCENARIO_CATALOGUE: dict[str, ScenarioSpec] = {
     ),
     "SCN-D02": ScenarioSpec(
         scenario_id="SCN-D02", group="D", name="Fluid Line Rupture / Tray Leakage",
-        description="Conductance sensor LEAK_ADC detects spilled fluid at 8 s; cuts pumps & faults.",
-        uniform_dust=0.40, leak_at_s=8.0, evaluator=_eval_fault("LEAK"),
+        description="A leak is injected during the first Zone B dose. The leak sensor inhibits the pumps and latches LEAK.",
+        uniform_dust=0.40,
+        patches=[PatchSpec(x_mm=100.0, y_mm=315.0, radius_mm=34.0, stubborn=0.90)],
+        leak_at_s=12.4, evaluator=_eval_d02,
     ),
     "SCN-D03": ScenarioSpec(
         scenario_id="SCN-D03", group="D", name="Clogged Applicator Orifice (Zone A)",
@@ -572,7 +635,7 @@ SCENARIO_CATALOGUE: dict[str, ScenarioSpec] = {
     ),
     "SCN-E01": ScenarioSpec(
         scenario_id="SCN-E01", group="E", name="Battery Voltage Brownout Under Load",
-        description="Weak battery (2% SoC, high R_int) sags below 10.4 V under actuator load -> RAIL shutdown.",
+        description="The weak battery (2% SoC, high internal resistance) falls below the protected 11.5 V threshold.",
         uniform_dust=0.35, battery_soc_pct=2.0, battery_internal_r_ohm=0.60, evaluator=_eval_fault("RAIL"),
     ),
     "SCN-E02": ScenarioSpec(
@@ -602,7 +665,7 @@ SCENARIO_CATALOGUE: dict[str, ScenarioSpec] = {
     ),
     "SCN-F03": ScenarioSpec(
         scenario_id="SCN-F03", group="F", name="Multi-Robot Fleet Stress (50 Nodes)",
-        description="Spawns 50 concurrent simulated SolarSweeper nodes streaming 10 Hz telemetry.",
+        description="Runs 50 independent virtual nodes on one clock for five seconds, then stops and observes settling.",
         uniform_dust=0.25, max_sim_s=20.0, fleet_stress_nodes=50, evaluator=_eval_f03,
     ),
 }

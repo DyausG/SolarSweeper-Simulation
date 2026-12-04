@@ -556,7 +556,12 @@ class PicoFirmwareSIL:
         """Apply output permissions and trip latched faults on chain/rail/leak violations. Returns True if faulted."""
         self.hw.apply_output_permissions(self.phys, self.arm_cmd, self.cmd_wet_mask)
         if self.arm_cmd and not self.hw.chain_ok:
-            code = "ESTOP" if self.hw.faults.estop_pressed else "LIMIT"
+            if self.hw.faults.estop_pressed:
+                code = "ESTOP"
+            elif self.hw.pico_reset_triggered and not self.hw.wd_health:
+                code = "WATCHDOG_RESET"
+            else:
+                code = "LIMIT"
             self._raise_fault(code)
             return True
         if self.arm_cmd and self.hw.battery_protected_mV < min_batt_mv:
@@ -605,6 +610,9 @@ class PicoFirmwareSIL:
             self.last_fault_time_ms = 0
             self.hw.pico_reset_triggered = False
             self.hw.wd_health = True
+            # The scripted ISR hang belongs to the interrupted firmware boot.
+            # Reboot clears that execution fault, while the latch still blocks rearming.
+            self.hw.faults.watchdog_hang_at_s = None
             self._integrate_plant(dt_s)
             return
 

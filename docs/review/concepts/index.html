@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>SolarSweeper workspace studies</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#222320;color:#efeee8;font:15px/1.45 "Segoe UI",sans-serif}
+a{color:inherit}h1,h2,h3,p{margin:0}small,.dim{color:#aaa99f}.mono,time{font:12px Consolas,monospace;letter-spacing:.025em}
+.hidden{display:none!important}.study{min-height:100vh}.title{height:64px;padding:0 28px;display:flex;align-items:center;gap:20px;border-bottom:1px solid #3d3d35;background:#20211d}.title h1{font-size:19px;letter-spacing:-.03em}.right{margin-left:auto}
+.title nav{display:flex;gap:18px}.title nav a{text-underline-offset:5px;font-size:13px}.title .mono{color:#bab9a8}
+.bar{display:flex;align-items:center;gap:16px;padding:12px 23px;border-bottom:1px solid #3a3c34;background:#292a25}.bar b{font-weight:650}.command{padding:6px 12px;background:#e4d5b2;color:#211f1a;font-size:13px;font-weight:750}.stop{padding:5px 9px;border:1px solid #844d43;color:#f0b0a1;font-size:13px}
+.scene,.camera{position:relative;overflow:hidden;min-height:0;background:#222622}.plate{position:absolute;width:100%;height:100%;inset:0}
+
+
+.scene-tag{position:absolute;top:16px;left:18px;background:#242621dc;padding:7px 10px}
+.stage-a{display:grid;grid-template-rows:64px 55px 1fr 158px 36px;height:900px}
+.stage-a .scene{margin:0}
+.view-tools{position:absolute;right:16px;bottom:15px;display:flex;gap:16px;background:#252721;padding:10px 15px;font-size:12px}
+.instrument{display:grid;grid-template-columns:1fr .95fr .7fr;border-top:1px solid #4b493e;background:#21231f}.instrument section{padding:15px 22px;border-right:1px solid #393b32}.instrument h2,.split-traces h2{font-size:12px;font-weight:650;color:#bdbba8}.sequence{display:flex;gap:6px;margin-top:17px}.sequence span{flex:1;padding-top:9px;border-top:3px solid #514e42;color:#adae9f;font-size:13px}.sequence .on{border-color:#e6c389;color:#e6c389}
+.numbers{display:flex;gap:28px;padding-top:12px}.numbers p{font:19px Consolas,monospace}.numbers small{font:12px "Segoe UI",sans-serif}.footer{display:flex;gap:12px;padding:9px 24px;background:#292b24;font:11px Consolas,monospace;color:#bbb8a4}
+.traces{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;margin-top:8px}.traces svg{width:100%;height:56px}.trace-bg{stroke:#444438;stroke-width:1}.trace{fill:none;stroke:#dac79c;stroke-width:2}
+.stage-b{height:900px;display:grid;grid-template-rows:64px 1fr 35px}.journal-frame{display:grid;grid-template-columns:294px 1fr;min-height:0}.catalog{border-right:1px solid #44453b;background:#252620;padding:18px 14px}.catalog h2{font-size:14px;padding:0 10px 10px}.catalog ul{list-style:none;margin:0;padding:0}.catalog li{padding:11px 12px;border-bottom:1px solid #39392f}.catalog li.active{box-shadow:inset 2px 0 #ddc6a0;background:#333128}.catalog .mono{display:block;color:#c9b691}.catalog .dim{font-size:13px}.journal-main{display:grid;grid-template-rows:auto minmax(0,1fr) 186px;min-width:0}.journal-main .bar h2{font-size:19px}.notes{padding:12px 21px;background:#24251f;border-top:1px solid #4a4a40}.notes h2{font-size:15px;margin-bottom:8px}.notes p{display:grid;grid-template-columns:95px 1fr;padding:5px 0;border-top:1px solid #3c3d34}
+.stage-c{height:900px;display:grid;grid-template-rows:64px 48px 1fr 202px 60px}.split{display:grid;grid-template-columns:1.12fr 1fr;min-height:0}.split .scene{border-right:1px solid #45463c}.split-traces{position:relative;padding:15px 28px;border-top:1px solid #4b493e}.split-traces .traces{grid-template-columns:repeat(3,1fr);gap:30px;padding-top:16px}.split-traces svg{height:95px}.split-traces .mono{display:block;color:#b5b29e}.stage-c .transport{padding:12px 28px;border-top:1px solid #484539;background:#2b2b24;display:flex;gap:18px;align-items:center}
+mark{color:#e6c389;background:none}.demo-label{font-size:11px;color:#aaa99a}
+</style></head>
+<body>
+<svg aria-hidden="true" style="position:absolute" width="0" height="0">
+  <defs>
+    <clipPath id="scene-crop"><rect x="230" y="250" width="675" height="570"/></clipPath>
+    <clipPath id="camera-crop"><rect x="113" y="274" width="900" height="518"/></clipPath>
+    <image id="scene-image" href="../screenshots/interrupted-workbench.jpg" width="1440" height="965" clip-path="url(#scene-crop)"/>
+    <image id="camera-image" href="../screenshots/recovered-inspection.jpg" width="1440" height="965" clip-path="url(#camera-crop)"/>
+  </defs>
+</svg>
+<section class="study stage-a" id="a">
+  <header class="title"><h1>SolarSweeper</h1><span class="mono">EC01 · Workbench</span><nav class="right"><a href="?b">Run Journal</a><a href="?c">Correlation Bench</a></nav><span class="demo-label">Concept study</span></header>
+  <div class="bar"><b>SCN-A03</b><span>Heavy dust and localized Zone B soil</span><span class="dim right">20×</span><span class="command">Start run</span><span>Pause</span><span>Stop</span><span class="stop">Emergency stop</span></div>
+  <div class="scene"><svg class="plate" role="img" aria-label="Recovered view of the EC01 gantry" viewBox="230 250 675 570"><use href="#scene-image"/></svg><div class="scene-tag">World <span class="dim">&nbsp;&nbsp; Camera &nbsp;&nbsp; Inspect</span></div><div class="view-tools">Isometric &nbsp; Top &nbsp; Side &nbsp; Follow head</div></div>
+  <div class="instrument"><section><h2>Run sequence</h2><div class="sequence"><span>Home</span><span>Inspect</span><span class="on">Dose</span><span>Sweep</span><span>Review</span></div></section>
+  <section><h2>Motion and surface</h2><div class="numbers"><div><small>Travel</small><p>38.4 mm</p></div><div><small>Swept area</small><p>4.6%</p></div><div><small>Reservoir</small><p>1,000 mL</p></div></div></section><section><h2>Virtual controller</h2><p><mark>Running</mark> · Wet cleaning</p><small>Stop pending evidence displayed here</small></section></div>
+  <div class="footer">Local simulator <span class="right">Plant · Faults · Events · Fleet</span></div>
+</section>
+<section class="study stage-b hidden" id="b">
+  <header class="title"><h1>SolarSweeper</h1><span class="mono">EC01 · Run Journal</span><nav class="right"><a href="?a">Scene &amp; Instruments</a><a href="?c">Correlation Bench</a></nav><span class="demo-label">Concept study</span></header>
+  <div class="journal-frame"><aside class="catalog"><h2>Scenario library</h2><ul><li><span class="mono">SCN-A01</span>Pristine panel</li><li><span class="mono">SCN-A02</span>Uniform light dust</li><li class="active"><span class="mono">SCN-A03</span>Heavy dust + Zone B soil</li><li><span class="mono">SCN-A04</span>Progressive cleaning</li><li><span class="mono">SCN-B01</span>Sun glare</li><li><span class="mono">SCN-C03</span>Roller jam</li></ul><h2 style="margin-top:24px">Recorded runs</h2><ul><li>Run 12 <span class="dim">· active</span></li><li>Run 11 <span class="dim">· completed</span></li></ul></aside>
+  <div class="journal-main"><div class="bar"><div><small>Run 12 · SCN-A03</small><h2>Heavy dust and Zone B soil</h2></div><span class="right command">Start run</span><span class="stop">Emergency stop</span></div><div class="scene"><svg class="plate" role="img" aria-label="Recovered view of the EC01 gantry" viewBox="230 250 675 570"><use href="#scene-image"/></svg><div class="scene-tag">Run 12 · World</div></div><section class="notes"><h2>Run journal</h2><p><time>8.72 s</time>Zone B target localized</p><p><time>8.70 s</time>Inspection captured</p><p><time>0.04 s</time>Controller started homing</p></section></div></div>
+  <div class="footer">Current run · browser-local view <span class="right">History and current control separated</span></div>
+</section>
+<section class="study stage-c hidden" id="c">
+  <header class="title"><h1>SolarSweeper</h1><span class="mono">EC01 · Correlation Bench</span><nav class="right"><a href="?a">Scene &amp; Instruments</a><a href="?b">Run Journal</a></nav><span class="demo-label">Concept study</span></header>
+  <div class="bar"><b>SCN-A03 · Perception review</b><span class="dim right">World 10.4 s · Inspection 8.7 s</span></div>
+  <div class="split"><div class="scene"><svg class="plate" role="img" aria-label="Recovered view of the EC01 gantry" viewBox="230 250 675 570"><use href="#scene-image"/></svg><div class="scene-tag">3D world · last update</div></div><div class="camera"><svg class="plate" role="img" aria-label="Recovered Zone B inspection frame" viewBox="113 274 900 518"><use href="#camera-image"/></svg><div class="scene-tag">Camera · captured inspection</div></div></div>
+  <section class="split-traces"><h2>Shared simulation clock <small>· illustrative traces</small></h2><div class="traces"><div><span class="mono">Traverse position</span><svg viewBox="0 0 240 65"><path class="trace-bg" d="M0 58H240M0 35H240M0 12H240"/><path class="trace" d="M0 50L28 57L71 38L103 45L175 45L240 6"/></svg></div><div><span class="mono">Roller RPM</span><svg viewBox="0 0 240 65"><path class="trace-bg" d="M0 58H240M0 35H240M0 12H240"/><path class="trace" d="M0 58H150L170 24H240"/></svg></div><div><span class="mono">Zone B flow</span><svg viewBox="0 0 240 65"><path class="trace-bg" d="M0 58H240M0 35H240M0 12H240"/><path class="trace" d="M0 58H93V18H143V58H240"/></svg></div></div></section>
+  <div class="transport"><mark>Paused</mark><span>Resume</span><span>Stop</span><span>Reset</span><span class="dim right">20×</span><span class="stop">Emergency stop</span></div>
+</section>
+<script>const query = location.search.slice(1); const id = ["a", "b", "c"].includes(query) ? query : "a"; for (const scene of document.querySelectorAll(".study")) scene.classList.toggle("hidden", scene.id !== id);</script>
+</body></html>

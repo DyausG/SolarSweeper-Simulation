@@ -1,0 +1,1341 @@
+{
+  "cases": [
+    {
+      "id": "SCN-A01",
+      "phase": "completed",
+      "trace": [
+        {
+          "fsm": "HOMING",
+          "t": 0.4,
+          "x": 13.23
+        },
+        {
+          "fsm": "COMPLETED",
+          "t": 8.8,
+          "x": 0.49
+        }
+      ],
+      "events": [
+        {
+          "time_s": 0,
+          "message": "Loaded SCN-A01"
+        },
+        {
+          "time_s": 0,
+          "message": "Start requested"
+        },
+        {
+          "time_s": 0.02,
+          "message": "Controller: homing"
+        },
+        {
+          "time_s": 8.7,
+          "message": "Controller: inspection"
+        },
+        {
+          "time_s": 8.72,
+          "message": "Controller: parking"
+        },
+        {
+          "time_s": 8.74,
+          "message": "Controller: completing"
+        },
+        {
+          "time_s": 8.76,
+          "message": "Controller: completed"
+        }
+      ],
+      "water": [
+        0,
+        0,
+        0
+      ],
+      "faults": [],
+      "passes": 0,
+      "replayed": 0,
+      "fleet": null
+    },
+    {
+      "id": "SCN-A02",
+      "phase": "completed",
+      "trace": [
+        {
+          "fsm": "HOMING",
+          "t": 0.26,
+          "x": 13.93
+        },
+        {
+          "fsm": "DRY_CLEANING",
+          "t": 8.8,
+          "x": 0.57
+        },
+        {
+          "fsm": "COMPLETED",
+          "t": 106,
+          "x": 0.136
+        }
+      ],
+      "events": [
+        {
+          "time_s": 0,
+          "message": "Loaded SCN-A02"
+        },
+        {
+          "time_s": 0,
+          "message": "Start requested"
+        },
+        {
+          "time_s": 0.02,
+          "message": "Controller: homing"
+        },
+        {
+          "time_s": 8.7,
+          "message": "Controller: inspection"
+        },
+        {
+          "time_s": 8.72,
+          "message": "Controller: dry cleaning"
+        },
+        {
+          "time_s": 105.8,
+          "message": "Controller: reinspection"
+        },
+        {
+          "time_s": 105.82,
+          "message": "Controller: parking"
+        },
+        {
+          "time_s": 105.84,
+          "message": "Controller: completing"
+        },
+        {
+          "time_s": 105.86,
+          "message": "Controller: completed"
+        }
+      ],
+      "water": [
+        0,
+        0,
+        0
+      ],
+      "faults": [],
+      "passes": 1,
+      "replayed": 0,
+      "fleet": null
+    },
+    {
+      "id": "SCN-A03",
+      "phase": "completed",
+      "trace": [
+        {
+          "fsm": "HOMING",
+          "t": 0.4,
+          "x": 13.23
+        },
+        {
+          "fsm": "WET_CLEANING",
+          "t": 8.72,
+          "x": 0.49
+        },
+        {
+          "fsm": "DRY_CLEANING",
+          "t": 31.6,
+          "x": 489.573
+        },
+        {
+          "fsm": "REINSPECTION",
+          "t": 108.8,
+          "x": 0.137
+        },
+        {
+          "fsm": "COMPLETED",
+          "t": 108.88,
+          "x": 0.137
+        }
+      ],
+      "events": [
+        {
+          "time_s": 0,
+          "message": "Loaded SCN-A03"
+        },
+        {
+          "time_s": 0,
+          "message": "Start requested"
+        },
+        {
+          "time_s": 0.02,
+          "message": "Controller: homing"
+        },
+        {
+          "time_s": 8.7,
+          "message": "Controller: inspection"
+        },
+        {
+          "time_s": 8.72,
+          "message": "Controller: wet cleaning"
+        },
+        {
+          "time_s": 31.42,
+          "message": "Controller: dry cleaning"
+        },
+        {
+          "time_s": 108.8,
+          "message": "Controller: reinspection"
+        },
+        {
+          "time_s": 108.82,
+          "message": "Controller: parking"
+        },
+        {
+          "time_s": 108.84,
+          "message": "Controller: completing"
+        },
+        {
+          "time_s": 108.86,
+          "message": "Controller: completed"
+        }
+      ],
+      "water": [
+        0,
+        2.29,
+        0
+      ],
+      "faults": [],
+      "passes": 1,
+      "replayed": 0,
+      "fleet": null
+    },
+    {
+      "id": "SCN-A04",
+      "phase": "completed",
+      "trace": [
+        {
+          "fsm": "HOMING",
+          "t": 0.4,
+          "x": 13.23
+        },
+        {
+          "fsm": "WET_CLEANING",
+          "t": 8.8,
+          "x": 0.57
+        },
+        {
+          "fsm": "DRY_CLEANING",
+          "t": 48.46,
+          "x": 832.813
+        },
+        {
+          "fsm": "WET_CLEANING",
+          "t": 112,
+          "x": 0.137
+        },
+        {
+          "fsm": "DRY_CLEANING",
+          "t": 129.6,
+          "x": 358.856
+        },
+        {
+          "fsm": "COMPLETED",
+          "t": 212.4,
+          "x": 0.136
+        }
+      ],
+      "events": [
+        {
+          "time_s": 0,
+          "message": "Loaded SCN-A04"
+        },
+        {
+          "time_s": 0,
+          "message": "Start requested"
+        },
+        {
+          "time_s": 0.02,
+          "message": "Controller: homing"
+        },
+        {
+          "time_s": 8.7,
+          "message": "Controller: inspection"
+        },
+        {
+          "time_s": 8.72,
+          "message": "Controller: wet cleaning"
+        },
+        {
+          "time_s": 47.76,
+          "message": "Controller: dry cleaning"
+        },
+        {
+          "time_s": 111.96,
+          "message": "Controller: reinspection"
+        },
+        {
+          "time_s": 111.98,
+          "message": "Controller: wet cleaning"
+        },
+        {
+          "time_s": 127.94,
+          "message": "Controller: dry cleaning"
+        },
+        {
+          "time_s": 212.18,
+          "message": "Controller: reinspection"
+        },
+        {
+          "time_s": 212.2,
+          "message": "Controller: parking"
+        },
+        {
+          "time_s": 212.22,
+          "message": "Controller: completing"
+        },
+        {
+          "time_s": 212.24,
+          "message": "Controller: completed"
+        }
+      ],
+      "water": [
+        4.58,
+        0,
+        2.29
+      ],
+      "faults": [],
+      "passes": 2,
+      "replayed": 0,
+      "fleet": null
+    },
+    {
+      "id": "SCN-B01",
+      "phase": "completed",
+      "trace": [
+        {
+          "fsm": "HOMING",
+          "t": 0.4,
+          "x": 13.23
+        },
+        {
+          "fsm": "DRY_CLEANING",
+          "t": 8.8,
+          "x": 0.57
+        },
+        {
+          "fsm": "COMPLETED",
+          "t": 105.96,
+          "x": 0.136
+        }
+      ],
+      "events": [
+        {
+          "time_s": 0,
+          "message": "Loaded SCN-B01"
+        },
+        {
+          "time_s": 0,
+          "message": "Start requested"
+        },
+        {
+          "time_s": 0.02,
+          "message": "Controller: homing"
+        },
+        {
+          "time_s": 8.7,
+          "message": "Controller: inspection"
+        },
+        {
+          "time_s": 8.72,
+          "message": "Controller: dry cleaning"
+        },
+        {
+          "time_s": 105.8,
+          "message": "Controller: reinspection"
+        },
+        {
+          "time_s": 105.82,
+          "message": "Controller: parking"
+        },
+        {
+          "time_s": 105.84,
+          "message": "Controller: completing"
+        },
+        {
+          "time_s": 105.86,
+          "message": "Controller: completed"
+        }
+      ],
+      "water": [
+        0,
+        0,
+        0
+      ],
+      "faults": [],
+      "passes": 1,
+      "replayed": 0,
+      "fleet": null
+    },
+    {
+      "id": "SCN-B02",
+      "phase": "completed",
+      "trace": [
+        {
+          "fsm": "HOMING",
+          "t": 0.4,
+          "x": 13.23
+        },
+        {
+          "fsm": "COMPLETED",
+          "t": 8.8,
+          "x": 0.49
+        }
+      ],
+      "events": [
+        {
+          "time_s": 0,
+          "message": "Loaded SCN-B02"
+        },
+        {
+          "time_s": 0,
+          "message": "Start requested"
+        },
+        {
+          "time_s": 0.02,
+          "message": "Controller: homing"
+        },
+        {
+          "time_s": 8.7,
+          "message": "Controller: inspection"
+        },
+        {
+          "time_s": 8.72,
+          "message": "Controller: parking"
+        },
+        {
+          "time_s": 8.74,
+          "message": "Controller: completing"
+        },
+        {
+          "time_s": 8.76,
+          "message": "Controller: completed"
+        }
+      ],
+      "water": [
+        0,
+        0,
+        0
+      ],
+      "faults": [],
+      "passes": 0,
+      "replayed": 0,
+      "fleet": null
+    },
+    {
+      "id": "SCN-B03",
+      "phase": "completed",
+      "trace": [
+        {
+          "fsm": "HOMING",
+          "t": 0.06,
+          "x": 14.92
+        },
+        {
+          "fsm": "COMPLETED",
+          "t": 8.8,
+          "x": 0.49
+        }
+      ],
+      "events": [
+        {
+          "time_s": 0,
+          "message": "Loaded SCN-B03"
+        },
+        {
+          "time_s": 0,
+          "message": "Start requested"
+        },
+        {
+          "time_s": 0.02,
+          "message": "Controller: homing"
+        },
+        {
+          "time_s": 8.7,
+          "message": "Controller: inspection"
+        },
+        {
+          "time_s": 8.72,
+          "message": "Controller: parking"
+        },
+        {
+          "time_s": 8.72,
+          "message": "Camera occluded. Cleaning withheld."
+        },
+        {
+          "time_s": 8.74,
+          "message": "Controller: completing"
+        },
+        {
+          "time_s": 8.76,
+          "message": "Controller: completed"
+        }
+      ],
+      "water": [
+        0,
+        0,
+        0
+      ],
+      "faults": [],
+      "passes": 0,
+      "replayed": 0,
+      "fleet": null
+    },
+    {
+      "id": "SCN-C01",
+      "phase": "faulted",
+      "trace": [
+        {
+          "fsm": "HOMING",
+          "t": 0.26,
+          "x": 13.93
+        },
+        {
+          "fsm": "DRY_CLEANING",
+          "t": 8.8,
+          "x": 0.57
+        },
+        {
+          "fsm": "ERROR",
+          "t": 33.6,
+          "x": 594.36
+        }
+      ],
+      "events": [
+        {
+          "time_s": 0,
+          "message": "Loaded SCN-C01"
+        },
+        {
+          "time_s": 0,
+          "message": "Start requested"
+        },
+        {
+          "time_s": 0.02,
+          "message": "Controller: homing"
+        },
+        {
+          "time_s": 8.7,
+          "message": "Controller: inspection"
+        },
+        {
+          "time_s": 8.72,
+          "message": "Controller: dry cleaning"
+        },
+        {
+          "time_s": 32.68,
+          "message": "Controller: error"
+        }
+      ],
+      "water": [
+        0,
+        0,
+        0
+      ],
+      "faults": [
+        "DRIVER"
+      ],
+      "passes": 0,
+      "replayed": 0,
+      "fleet": null
+    },
+    {
+      "id": "SCN-C02",
+      "phase": "faulted",
+      "trace": [
+        {
+          "fsm": "HOMING",
+          "t": 0.4,
+          "x": 13.23
+        },
+        {
+          "fsm": "DRY_CLEANING",
+          "t": 8.8,
+          "x": 0.57
+        },
+        {
+          "fsm": "ERROR",
+          "t": 26,
+          "x": 400.964
+        }
+      ],
+      "events": [
+        {
+          "time_s": 0,
+          "message": "Loaded SCN-C02"
+        },
+        {
+          "time_s": 0,
+          "message": "Start requested"
+        },
+        {
+          "time_s": 0.02,
+          "message": "Controller: homing"
+        },
+        {
+          "time_s": 8.7,
+          "message": "Controller: inspection"
+        },
+        {
+          "time_s": 8.72,
+          "message": "Controller: dry cleaning"
+        },
+        {
+          "time_s": 24.9,
+          "message": "Controller: error"
+        }
+      ],
+      "water": [
+        0,
+        0,
+        0
+      ],
+      "faults": [
+        "BELT_SKEW"
+      ],
+      "passes": 0,
+      "replayed": 0,
+      "fleet": null
+    },
+    {
+      "id": "SCN-C03",
+      "phase": "faulted",
+      "trace": [
+        {
+          "fsm": "HOMING",
+          "t": 0.4,
+          "x": 13.23
+        },
+        {
+          "fsm": "DRY_CLEANING",
+          "t": 8.8,
+          "x": 0.57
+        },
+        {
+          "fsm": "ERROR",
+          "t": 12.1,
+          "x": 79.964
+        }
+      ],
+      "events": [
+        {
+          "time_s": 0,
+          "message": "Loaded SCN-C03"
+        },
+        {
+          "time_s": 0,
+          "message": "Start requested"
+        },
+        {
+          "time_s": 0.02,
+          "message": "Controller: homing"
+        },
+        {
+          "time_s": 8.7,
+          "message": "Controller: inspection"
+        },
+        {
+          "time_s": 8.72,
+          "message": "Controller: dry cleaning"
+        },
+        {
+          "time_s": 12.06,
+          "message": "Controller: error"
+        }
+      ],
+      "water": [
+        0,
+        0,
+        0
+      ],
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "passes": 0,
+      "replayed": 0,
+      "fleet": null
+    },
+    {
+      "id": "SCN-C04",
+      "phase": "faulted",
+      "trace": [
+        {
+          "fsm": "ERROR",
+          "t": 0.4,
+          "x": 15
+        }
+      ],
+      "events": [
+        {
+          "time_s": 0,
+          "message": "Loaded SCN-C04"
+        },
+        {
+          "time_s": 0,
+          "message": "Controller rejected start"
+        },
+        {
+          "time_s": 0.02,
+          "message": "Controller: error"
+        }
+      ],
+      "water": [
+        0,
+        0,
+        0
+      ],
+      "faults": [
+        "LIMIT"
+      ],
+      "passes": 0,
+      "replayed": 0,
+      "fleet": null
+    },
+    {
+      "id": "SCN-D01",
+      "phase": "completed",
+      "trace": [
+        {
+          "fsm": "HOMING",
+          "t": 0.4,
+          "x": 13.23
+        },
+        {
+          "fsm": "WET_CLEANING",
+          "t": 8.8,
+          "x": 0.57
+        },
+        {
+          "fsm": "DRY_CLEANING",
+          "t": 31.2,
+          "x": 481.154
+        },
+        {
+          "fsm": "COMPLETED",
+          "t": 109.2,
+          "x": 0.136
+        }
+      ],
+      "events": [
+        {
+          "time_s": 0,
+          "message": "Loaded SCN-D01"
+        },
+        {
+          "time_s": 0,
+          "message": "Start requested"
+        },
+        {
+          "time_s": 0.02,
+          "message": "Controller: homing"
+        },
+        {
+          "time_s": 8.7,
+          "message": "Controller: inspection"
+        },
+        {
+          "time_s": 8.72,
+          "message": "Controller: wet cleaning"
+        },
+        {
+          "time_s": 30.48,
+          "message": "Controller: dry cleaning"
+        },
+        {
+          "time_s": 108.94,
+          "message": "Controller: reinspection"
+        },
+        {
+          "time_s": 108.96,
+          "message": "Controller: parking"
+        },
+        {
+          "time_s": 108.98,
+          "message": "Controller: completing"
+        },
+        {
+          "time_s": 109,
+          "message": "Controller: completed"
+        }
+      ],
+      "water": [
+        0,
+        1.5,
+        0
+      ],
+      "faults": [],
+      "passes": 1,
+      "replayed": 0,
+      "fleet": null
+    },
+    {
+      "id": "SCN-D02",
+      "phase": "faulted",
+      "trace": [
+        {
+          "fsm": "HOMING",
+          "t": 0,
+          "x": 15
+        },
+        {
+          "fsm": "WET_CLEANING",
+          "t": 8.8,
+          "x": 0.57
+        },
+        {
+          "fsm": "ERROR",
+          "t": 14.28,
+          "x": 63.555
+        }
+      ],
+      "events": [
+        {
+          "time_s": 0,
+          "message": "Loaded SCN-D02"
+        },
+        {
+          "time_s": 0,
+          "message": "Start requested"
+        },
+        {
+          "time_s": 0.02,
+          "message": "Controller: homing"
+        },
+        {
+          "time_s": 8.7,
+          "message": "Controller: inspection"
+        },
+        {
+          "time_s": 8.72,
+          "message": "Controller: wet cleaning"
+        },
+        {
+          "time_s": 12.42,
+          "message": "Controller: error"
+        }
+      ],
+      "water": [
+        0,
+        0.53,
+        0
+      ],
+      "faults": [
+        "LEAK"
+      ],
+      "passes": 0,
+      "replayed": 0,
+      "fleet": null
+    },
+    {
+      "id": "SCN-D03",
+      "phase": "completed",
+      "trace": [
+        {
+          "fsm": "HOMING",
+          "t": 0.4,
+          "x": 13.23
+        },
+        {
+          "fsm": "WET_CLEANING",
+          "t": 8.8,
+          "x": 0.57
+        },
+        {
+          "fsm": "DRY_CLEANING",
+          "t": 30.52,
+          "x": 462.353
+        },
+        {
+          "fsm": "WET_CLEANING",
+          "t": 109.2,
+          "x": 1.756
+        },
+        {
+          "fsm": "DRY_CLEANING",
+          "t": 130.4,
+          "x": 451.72
+        },
+        {
+          "fsm": "COMPLETED",
+          "t": 209.6,
+          "x": 0.136
+        }
+      ],
+      "events": [
+        {
+          "time_s": 0,
+          "message": "Loaded SCN-D03"
+        },
+        {
+          "time_s": 0,
+          "message": "Start requested"
+        },
+        {
+          "time_s": 0.02,
+          "message": "Controller: homing"
+        },
+        {
+          "time_s": 8.7,
+          "message": "Controller: inspection"
+        },
+        {
+          "time_s": 8.72,
+          "message": "Controller: wet cleaning"
+        },
+        {
+          "time_s": 29.7,
+          "message": "Controller: dry cleaning"
+        },
+        {
+          "time_s": 108.96,
+          "message": "Controller: reinspection"
+        },
+        {
+          "time_s": 108.98,
+          "message": "Controller: wet cleaning"
+        },
+        {
+          "time_s": 129.96,
+          "message": "Controller: dry cleaning"
+        },
+        {
+          "time_s": 209.3,
+          "message": "Controller: reinspection"
+        },
+        {
+          "time_s": 209.32,
+          "message": "Controller: parking"
+        },
+        {
+          "time_s": 209.34,
+          "message": "Controller: completing"
+        },
+        {
+          "time_s": 209.36,
+          "message": "Controller: completed"
+        }
+      ],
+      "water": [
+        0,
+        0,
+        0
+      ],
+      "faults": [],
+      "passes": 2,
+      "replayed": 0,
+      "fleet": null
+    },
+    {
+      "id": "SCN-E01",
+      "phase": "faulted",
+      "trace": [
+        {
+          "fsm": "ERROR",
+          "t": 0.4,
+          "x": 15
+        }
+      ],
+      "events": [
+        {
+          "time_s": 0,
+          "message": "Loaded SCN-E01"
+        },
+        {
+          "time_s": 0,
+          "message": "Start requested"
+        },
+        {
+          "time_s": 0.02,
+          "message": "Controller: error"
+        }
+      ],
+      "water": [
+        0,
+        0,
+        0
+      ],
+      "faults": [
+        "RAIL"
+      ],
+      "passes": 0,
+      "replayed": 0,
+      "fleet": null
+    },
+    {
+      "id": "SCN-E02",
+      "phase": "faulted",
+      "trace": [
+        {
+          "fsm": "HOMING",
+          "t": 0.4,
+          "x": 13.23
+        },
+        {
+          "fsm": "DRY_CLEANING",
+          "t": 8.8,
+          "x": 0.57
+        },
+        {
+          "fsm": "ERROR",
+          "t": 15.28,
+          "x": 135.99
+        }
+      ],
+      "events": [
+        {
+          "time_s": 0,
+          "message": "Loaded SCN-E02"
+        },
+        {
+          "time_s": 0,
+          "message": "Start requested"
+        },
+        {
+          "time_s": 0.02,
+          "message": "Controller: homing"
+        },
+        {
+          "time_s": 8.7,
+          "message": "Controller: inspection"
+        },
+        {
+          "time_s": 8.72,
+          "message": "Controller: dry cleaning"
+        },
+        {
+          "time_s": 14.44,
+          "message": "Controller: error"
+        }
+      ],
+      "water": [
+        0,
+        0,
+        0
+      ],
+      "faults": [
+        "LEASE"
+      ],
+      "passes": 0,
+      "replayed": 0,
+      "fleet": null
+    },
+    {
+      "id": "SCN-E03",
+      "phase": "faulted",
+      "trace": [
+        {
+          "fsm": "HOMING",
+          "t": 0.4,
+          "x": 13.23
+        },
+        {
+          "fsm": "DRY_CLEANING",
+          "t": 8.8,
+          "x": 0.57
+        },
+        {
+          "fsm": "ERROR",
+          "t": 12.8,
+          "x": 84.464
+        }
+      ],
+      "events": [
+        {
+          "time_s": 0,
+          "message": "Loaded SCN-E03"
+        },
+        {
+          "time_s": 0,
+          "message": "Start requested"
+        },
+        {
+          "time_s": 0.02,
+          "message": "Controller: homing"
+        },
+        {
+          "time_s": 8.7,
+          "message": "Controller: inspection"
+        },
+        {
+          "time_s": 8.72,
+          "message": "Controller: dry cleaning"
+        },
+        {
+          "time_s": 12.24,
+          "message": "Controller: error"
+        }
+      ],
+      "water": [
+        0,
+        0,
+        0
+      ],
+      "faults": [
+        "WATCHDOG_RESET"
+      ],
+      "passes": 0,
+      "replayed": 0,
+      "fleet": null
+    },
+    {
+      "id": "SCN-E04",
+      "phase": "completed",
+      "trace": [
+        {
+          "fsm": "HOMING",
+          "t": 0,
+          "x": 15
+        },
+        {
+          "fsm": "DRY_CLEANING",
+          "t": 8.8,
+          "x": 0.57
+        },
+        {
+          "fsm": "COMPLETED",
+          "t": 106,
+          "x": 0.136
+        }
+      ],
+      "events": [
+        {
+          "time_s": 0,
+          "message": "Loaded SCN-E04"
+        },
+        {
+          "time_s": 0,
+          "message": "Start requested"
+        },
+        {
+          "time_s": 0.02,
+          "message": "Controller: homing"
+        },
+        {
+          "time_s": 8.7,
+          "message": "Controller: inspection"
+        },
+        {
+          "time_s": 8.72,
+          "message": "Controller: dry cleaning"
+        },
+        {
+          "time_s": 105.8,
+          "message": "Controller: reinspection"
+        },
+        {
+          "time_s": 105.82,
+          "message": "Controller: parking"
+        },
+        {
+          "time_s": 105.84,
+          "message": "Controller: completing"
+        },
+        {
+          "time_s": 105.86,
+          "message": "Controller: completed"
+        }
+      ],
+      "water": [
+        0,
+        0,
+        0
+      ],
+      "faults": [],
+      "passes": 1,
+      "replayed": 0,
+      "fleet": null
+    },
+    {
+      "id": "SCN-F01",
+      "phase": "completed",
+      "trace": [
+        {
+          "fsm": "HOMING",
+          "t": 0.4,
+          "x": 13.23
+        },
+        {
+          "fsm": "DRY_CLEANING",
+          "t": 8.8,
+          "x": 0.57
+        },
+        {
+          "fsm": "COMPLETED",
+          "t": 106,
+          "x": 0.136
+        }
+      ],
+      "events": [
+        {
+          "time_s": 0,
+          "message": "Loaded SCN-F01"
+        },
+        {
+          "time_s": 0,
+          "message": "Start requested"
+        },
+        {
+          "time_s": 0.02,
+          "message": "Controller: homing"
+        },
+        {
+          "time_s": 8.7,
+          "message": "Controller: inspection"
+        },
+        {
+          "time_s": 8.72,
+          "message": "Controller: dry cleaning"
+        },
+        {
+          "time_s": 10,
+          "message": "Telemetry cache active"
+        },
+        {
+          "time_s": 22,
+          "message": "Telemetry link restored"
+        },
+        {
+          "time_s": 105.8,
+          "message": "Controller: reinspection"
+        },
+        {
+          "time_s": 105.82,
+          "message": "Controller: parking"
+        },
+        {
+          "time_s": 105.84,
+          "message": "Controller: completing"
+        },
+        {
+          "time_s": 105.86,
+          "message": "Controller: completed"
+        }
+      ],
+      "water": [
+        0,
+        0,
+        0
+      ],
+      "faults": [],
+      "passes": 1,
+      "replayed": 120,
+      "fleet": null
+    },
+    {
+      "id": "SCN-F02",
+      "phase": "emergency_stopped",
+      "trace": [
+        {
+          "fsm": "HOMING",
+          "t": 0.4,
+          "x": 13.23
+        },
+        {
+          "fsm": "DRY_CLEANING",
+          "t": 8.8,
+          "x": 0.57
+        },
+        {
+          "fsm": "EMERGENCY_STOP",
+          "t": 15.28,
+          "x": 130.99
+        }
+      ],
+      "events": [
+        {
+          "time_s": 0,
+          "message": "Loaded SCN-F02"
+        },
+        {
+          "time_s": 0,
+          "message": "Start requested"
+        },
+        {
+          "time_s": 0.02,
+          "message": "Controller: homing"
+        },
+        {
+          "time_s": 8.7,
+          "message": "Controller: inspection"
+        },
+        {
+          "time_s": 8.72,
+          "message": "Controller: dry cleaning"
+        },
+        {
+          "time_s": 14,
+          "message": "Controller: emergency stop pending"
+        },
+        {
+          "time_s": 14.32,
+          "message": "Controller: emergency stop"
+        }
+      ],
+      "water": [
+        0,
+        0,
+        0
+      ],
+      "faults": [],
+      "passes": 0,
+      "replayed": 0,
+      "fleet": null
+    },
+    {
+      "id": "SCN-F03",
+      "phase": "completed",
+      "trace": [
+        {
+          "fsm": "IDLE",
+          "t": 0.4,
+          "x": 15
+        }
+      ],
+      "events": [
+        {
+          "time_s": 0,
+          "message": "Loaded SCN-F03"
+        },
+        {
+          "time_s": 0,
+          "message": "Start requested"
+        }
+      ],
+      "water": [
+        0,
+        0,
+        0
+      ],
+      "faults": [],
+      "passes": 0,
+      "replayed": 0,
+      "fleet": {
+        "nodes": 50,
+        "messages": 2500,
+        "sample_s": 5,
+        "settled": true
+      }
+    }
+  ],
+  "controls": [
+    "Four view presets, pointer orbit, scroll zoom, keyboard, frame, grid/surface visibility and shortcut help",
+    "All seven panel inputs and all five speed settings",
+    "Real Start, Pause, Resume, Stop, Reset, Live/Inspection toggle and stale command rejection",
+    "Concurrent start serialized, emergency stop accepted and separately confirmed",
+    "All eight virtual faults, restore MQTT, event stream, fleet fixtures, job history and telemetry endpoint",
+    "Startup disconnect, state and safety expiry, and recovery during actual browser request outages",
+    "Desktop and compact viewport fit"
+  ],
+  "errors": [],
+  "network": [
+    {
+      "status": 409,
+      "url": "http://127.0.0.1:8783/api/control/start"
+    }
+  ]
+}

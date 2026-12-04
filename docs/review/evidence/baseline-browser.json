@@ -1,0 +1,463 @@
+{
+  "results": [
+    {
+      "id": "SCN-A01",
+      "phases": [
+        {
+          "state": "HOMING",
+          "time": 0.4,
+          "x": 13.23
+        },
+        {
+          "state": "COMPLETED",
+          "time": 8.8,
+          "x": 0.49
+        }
+      ],
+      "state": "COMPLETED",
+      "time": 8.8,
+      "faults": [],
+      "visible": "HOMING"
+    },
+    {
+      "id": "SCN-A02",
+      "phases": [
+        {
+          "state": "HOMING",
+          "time": 0.4,
+          "x": 13.23
+        },
+        {
+          "state": "DRY_CLEANING",
+          "time": 8.8,
+          "x": 0.57
+        }
+      ],
+      "state": "DRY_CLEANING",
+      "time": 85.6,
+      "faults": [],
+      "visible": "DRY_CLEANING"
+    },
+    {
+      "id": "SCN-A03",
+      "phases": [
+        {
+          "state": "HOMING",
+          "time": 0.4,
+          "x": 13.23
+        },
+        {
+          "state": "WET_CLEANING",
+          "time": 8.8,
+          "x": 0.57
+        },
+        {
+          "state": "DRY_CLEANING",
+          "time": 56,
+          "x": 1101.664
+        }
+      ],
+      "state": "DRY_CLEANING",
+      "time": 82.4,
+      "faults": [],
+      "visible": "DRY_CLEANING"
+    },
+    {
+      "id": "SCN-A04",
+      "phases": [
+        {
+          "state": "HOMING",
+          "time": 0.4,
+          "x": 13.23
+        },
+        {
+          "state": "WET_CLEANING",
+          "time": 8.8,
+          "x": 0.57
+        },
+        {
+          "state": "DRY_CLEANING",
+          "time": 54.4,
+          "x": 827.227
+        }
+      ],
+      "state": "DRY_CLEANING",
+      "time": 84.4,
+      "faults": [],
+      "visible": "DRY_CLEANING"
+    },
+    {
+      "id": "SCN-B01",
+      "phases": [
+        {
+          "state": "HOMING",
+          "time": 0,
+          "x": 15
+        },
+        {
+          "state": "WET_CLEANING",
+          "time": 8.8,
+          "x": 0.57
+        }
+      ],
+      "state": "WET_CLEANING",
+      "time": 73.2,
+      "faults": [],
+      "visible": "WET_CLEANING"
+    },
+    {
+      "id": "SCN-B02",
+      "phases": [
+        {
+          "state": "HOMING",
+          "time": 0.4,
+          "x": 13.23
+        },
+        {
+          "state": "COMPLETED",
+          "time": 8.8,
+          "x": 0.49
+        }
+      ],
+      "state": "COMPLETED",
+      "time": 8.8,
+      "faults": [],
+      "visible": "HOMING"
+    },
+    {
+      "id": "SCN-B03",
+      "phases": [
+        {
+          "state": "HOMING",
+          "time": 0.4,
+          "x": 13.23
+        },
+        {
+          "state": "COMPLETED",
+          "time": 8.8,
+          "x": 0.49
+        }
+      ],
+      "state": "COMPLETED",
+      "time": 8.8,
+      "faults": [],
+      "visible": "HOMING"
+    },
+    {
+      "id": "SCN-C01",
+      "phases": [
+        {
+          "state": "HOMING",
+          "time": 0.4,
+          "x": 13.23
+        },
+        {
+          "state": "DRY_CLEANING",
+          "time": 8.8,
+          "x": 0.57
+        },
+        {
+          "state": "ERROR",
+          "time": 32.8,
+          "x": 594.36
+        }
+      ],
+      "state": "ERROR",
+      "time": 32.8,
+      "faults": [
+        "DRIVER"
+      ],
+      "visible": "ERROR"
+    },
+    {
+      "id": "SCN-C02",
+      "phases": [
+        {
+          "state": "HOMING",
+          "time": 0,
+          "x": 15
+        },
+        {
+          "state": "DRY_CLEANING",
+          "time": 8.8,
+          "x": 0.57
+        },
+        {
+          "state": "ERROR",
+          "time": 25.2,
+          "x": 400.964
+        }
+      ],
+      "state": "ERROR",
+      "time": 25.2,
+      "faults": [
+        "BELT_SKEW"
+      ],
+      "visible": "ERROR"
+    },
+    {
+      "id": "SCN-C03",
+      "phases": [
+        {
+          "state": "HOMING",
+          "time": 0.4,
+          "x": 13.23
+        },
+        {
+          "state": "DRY_CLEANING",
+          "time": 8.8,
+          "x": 0.57
+        },
+        {
+          "state": "ERROR",
+          "time": 12.4,
+          "x": 79.964
+        }
+      ],
+      "state": "ERROR",
+      "time": 12.4,
+      "faults": [
+        "ROLLER_JAM"
+      ],
+      "visible": "ERROR"
+    },
+    {
+      "id": "SCN-C04",
+      "phases": [
+        {
+          "state": "ERROR",
+          "time": 0.4,
+          "x": 15
+        }
+      ],
+      "state": "ERROR",
+      "time": 0.4,
+      "faults": [
+        "LIMIT"
+      ],
+      "visible": "ERROR"
+    },
+    {
+      "id": "SCN-D01",
+      "phases": [
+        {
+          "state": "HOMING",
+          "time": 0.4,
+          "x": 13.23
+        },
+        {
+          "state": "WET_CLEANING",
+          "time": 8.8,
+          "x": 0.57
+        },
+        {
+          "state": "DRY_CLEANING",
+          "time": 30.8,
+          "x": 468.921
+        }
+      ],
+      "state": "DRY_CLEANING",
+      "time": 80.8,
+      "faults": [],
+      "visible": "DRY_CLEANING"
+    },
+    {
+      "id": "SCN-D02",
+      "phases": [
+        {
+          "state": "HOMING",
+          "time": 0,
+          "x": 15
+        },
+        {
+          "state": "ERROR",
+          "time": 8.4,
+          "x": 1.17
+        }
+      ],
+      "state": "ERROR",
+      "time": 8.4,
+      "faults": [
+        "LEAK"
+      ],
+      "visible": "ERROR"
+    },
+    {
+      "id": "SCN-D03",
+      "phases": [
+        {
+          "state": "HOMING",
+          "time": 0.4,
+          "x": 13.23
+        },
+        {
+          "state": "WET_CLEANING",
+          "time": 8.8,
+          "x": 0.57
+        },
+        {
+          "state": "DRY_CLEANING",
+          "time": 30,
+          "x": 449.353
+        }
+      ],
+      "state": "DRY_CLEANING",
+      "time": 88.8,
+      "faults": [],
+      "visible": "DRY_CLEANING"
+    },
+    {
+      "id": "SCN-E01",
+      "phases": [
+        {
+          "state": "ERROR",
+          "time": 0.4,
+          "x": 15
+        }
+      ],
+      "state": "ERROR",
+      "time": 0.4,
+      "faults": [
+        "RAIL"
+      ],
+      "visible": "IDLE"
+    },
+    {
+      "id": "SCN-E02",
+      "phases": [
+        {
+          "state": "HOMING",
+          "time": 0.4,
+          "x": 13.23
+        },
+        {
+          "state": "DRY_CLEANING",
+          "time": 8.8,
+          "x": 0.57
+        },
+        {
+          "state": "ERROR",
+          "time": 14.8,
+          "x": 135.99
+        }
+      ],
+      "state": "ERROR",
+      "time": 14.8,
+      "faults": [
+        "LEASE"
+      ],
+      "visible": "ERROR"
+    },
+    {
+      "id": "SCN-E03",
+      "phases": [
+        {
+          "state": "HOMING",
+          "time": 0,
+          "x": 15
+        },
+        {
+          "state": "DRY_CLEANING",
+          "time": 8.8,
+          "x": 0.57
+        },
+        {
+          "state": "ERROR",
+          "time": 12.4,
+          "x": 84.464
+        }
+      ],
+      "state": "ERROR",
+      "time": 12.4,
+      "faults": [
+        "LIMIT",
+        "WATCHDOG_RESET"
+      ],
+      "visible": "ERROR"
+    },
+    {
+      "id": "SCN-E04",
+      "phases": [
+        {
+          "state": "HOMING",
+          "time": 0.4,
+          "x": 13.23
+        },
+        {
+          "state": "DRY_CLEANING",
+          "time": 8.8,
+          "x": 0.57
+        }
+      ],
+      "state": "DRY_CLEANING",
+      "time": 88,
+      "faults": [],
+      "visible": "DRY_CLEANING"
+    },
+    {
+      "id": "SCN-F01",
+      "phases": [
+        {
+          "state": "HOMING",
+          "time": 0.4,
+          "x": 13.23
+        },
+        {
+          "state": "DRY_CLEANING",
+          "time": 8.8,
+          "x": 0.57
+        }
+      ],
+      "state": "DRY_CLEANING",
+      "time": 81.2,
+      "faults": [],
+      "visible": "DRY_CLEANING"
+    },
+    {
+      "id": "SCN-F02",
+      "phases": [
+        {
+          "state": "HOMING",
+          "time": 0.4,
+          "x": 13.23
+        },
+        {
+          "state": "DRY_CLEANING",
+          "time": 8.8,
+          "x": 0.57
+        },
+        {
+          "state": "EMERGENCY_STOP",
+          "time": 14.4,
+          "x": 131.49
+        }
+      ],
+      "state": "EMERGENCY_STOP",
+      "time": 14.4,
+      "faults": [],
+      "visible": "EMERGENCY_STOP"
+    },
+    {
+      "id": "SCN-F03",
+      "phases": [
+        {
+          "state": "HOMING",
+          "time": 0.4,
+          "x": 13.23
+        },
+        {
+          "state": "DRY_CLEANING",
+          "time": 8.8,
+          "x": 0.57
+        }
+      ],
+      "state": "DRY_CLEANING",
+      "time": 84.4,
+      "faults": [],
+      "visible": "DRY_CLEANING"
+    }
+  ],
+  "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Unknown endpoint)"
+  ]
+}
