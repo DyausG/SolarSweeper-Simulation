@@ -12,9 +12,10 @@
   <header class="masthead">
     <div class="brand">
       <img src="/static/mark.svg" alt="" width="34" height="34">
-      <div><h1>SolarSweeper</h1><p>Simulation workbench</p></div>
+      <h1>SolarSweeper</h1>
+      <span class="workspace-name">Simulation</span>
     </div>
-    <div class="profile"><span>HW-V1-A / EC01</span><span id="connection">Connecting</span></div>
+    <div class="profile"><span>EC01 reference gantry</span><span id="connection">Connecting</span></div>
   </header>
 
   <main>
@@ -27,7 +28,7 @@
         </div>
       </div>
       <div class="run-controls">
-        <button id="btn-start" class="primary" data-action="start" disabled>Start run</button>
+        <button id="btn-start" class="primary" data-action="start" disabled><span class="play-icon" aria-hidden="true"></span>Start run</button>
         <button id="btn-pause" data-action="pause" disabled>Pause</button>
         <button id="btn-resume" data-action="resume" hidden disabled>Resume</button>
         <button id="btn-stop" data-action="stop" disabled>Stop</button>
@@ -41,16 +42,16 @@
           <button data-action="speed" data-speed="5" aria-pressed="false" disabled>5×</button>
           <button data-action="speed" data-speed="20" aria-pressed="false" disabled>20×</button>
         </div>
-        <button id="btn-estop" class="danger" data-action="estop" disabled>Emergency stop</button>
+        <button id="btn-estop" class="danger" data-action="estop" disabled><span class="stop-icon" aria-hidden="true"></span>Emergency stop</button>
       </div>
     </section>
-    <p class="control-feedback" id="control-feedback" role="status">Connecting to the local simulator…</p>
+    <div class="command-notice"><p id="control-feedback" role="status">Connecting to the local simulator…</p></div>
 
     <section class="workbench">
       <section class="viewport" aria-label="Simulation viewport">
         <div class="viewport-toolbar">
           <div class="segment" aria-label="Viewport">
-            <button data-pane="world" aria-pressed="true">3D view</button>
+            <button data-pane="world" aria-pressed="true">World</button>
             <button data-pane="camera" aria-pressed="false">Camera</button>
           </div>
           <div class="view-options" id="world-tools" aria-label="3D camera presets">
@@ -63,13 +64,94 @@
             <button data-feed="live" aria-pressed="true">Live</button>
             <button data-feed="inspection" aria-pressed="false">Inspection</button>
           </div>
+          <details class="diagnostics" id="diagnostics">
+            <summary title="Plant setup, fault injection, events and fleet"><span class="inspector-icon" aria-hidden="true"></span>Inspector</summary>
+            <div class="diagnostics-inner">
+              <div class="diagnostics-tabbar" role="group" aria-label="Diagnostic views">
+                <button data-diagnostic="plant" aria-pressed="true">Plant &amp; setup</button>
+                <button data-diagnostic="faults" aria-pressed="false">Fault injection</button>
+                <button data-diagnostic="events" aria-pressed="false">Event log</button>
+                <button data-diagnostic="fleet" aria-pressed="false">Fleet &amp; jobs</button>
+              </div>
+              <section data-diagnostic-pane="plant" class="diagnostic-pane">
+                <div class="setup">
+                  <label for="panel-style">Panel input</label>
+                  <select id="panel-style" data-action="panel_image" disabled>
+                    <optgroup label="Procedural surfaces (same camera model)">
+                      <option value="mono">Mono-PERC</option><option value="poly">Polycrystalline</option>
+                      <option value="halfcut">Half-cut bifacial</option><option value="thinfilm">Thin-film CdTe</option>
+                    </optgroup>
+                    <optgroup label="Photo inputs (changes camera imagery)">
+                      <option value="img:dirty">Mud / dust photo</option><option value="img:soiled">Soiled panel photo</option>
+                      <option value="img:bird_droppings">Bird droppings photo</option>
+                    </optgroup>
+                  </select>
+                  <p>Photo inputs change the camera and surface. Loading or resetting a scenario restores its procedural input.</p>
+                  <p class="scenario-description" id="run-description"></p>
+                </div>
+                <dl class="engineering-values">
+                  <dt>Torque</dt><dd id="t-torque">—</dd><dt>Belt tight / slack</dt><dd id="t-belt">—</dd>
+                  <dt>Yaw skew</dt><dd id="t-skew">—</dd><dt>Brush contact</dt><dd id="t-contact">—</dd>
+                  <dt>Battery</dt><dd id="t-batt">—</dd><dt>Battery current</dt><dd id="t-batt-i">—</dd>
+                  <dt>Actuator rail</dt><dd id="t-12act">—</dd><dt>K1 / safety chain</dt><dd id="t-k1">—</dd>
+                  <dt>Watchdog</dt><dd id="t-wd">—</dd><dt>Home L / R</dt><dd id="t-home">—</dd>
+                  <dt>Boot / session</dt><dd id="t-boot">—</dd><dt>Sequence</dt><dd id="t-seq">—</dd>
+                  <dt>Command lease</dt><dd id="t-lease">—</dd><dt>Zone flows</dt><dd id="t-flow">—</dd>
+                  <dt>Leak ADC</dt><dd id="t-leak">—</dd><dt>Dust removal</dt><dd id="m-dust-rem">—</dd>
+                  <dt>Stubborn soil removal</dt><dd id="m-stub-rem">—</dd><dt>Dose delivered</dt><dd id="m-water-used">—</dd>
+                  <dt>Modeled performance ratio</dt><dd id="val-pr">—</dd><dt>Completed passes</dt><dd id="pass-count">—</dd>
+                  <dt>Virtual serial noise</dt><dd id="serial-noise">—</dd><dt>Serial retries</dt><dd id="serial-retries">—</dd>
+                </dl>
+              </section>
+              <section data-diagnostic-pane="faults" class="diagnostic-pane" hidden>
+                <p>Inject faults into the virtual plant. Loading or resetting a scenario clears manual injections.</p>
+                <div class="fault-controls">
+                  <button class="btn-fault" data-action="inject_fault" data-fault="stall" disabled>Rail obstruction</button>
+                  <button class="btn-fault" data-action="inject_fault" data-fault="belt_slip" disabled>Belt slip</button>
+                  <button class="btn-fault" data-action="inject_fault" data-fault="roller_jam" disabled>Roller jam</button>
+                  <button class="btn-fault" data-action="inject_fault" data-fault="low_water" disabled>Low reservoir</button>
+                  <button class="btn-fault" data-action="inject_fault" data-fault="leak" disabled>Leak</button>
+                  <button class="btn-fault" data-action="inject_fault" data-fault="watchdog_hang" disabled>Watchdog hang</button>
+                  <button class="btn-fault" data-action="inject_fault" data-fault="crc_noise" disabled>Serial corruption</button>
+                  <button class="btn-fault" data-action="inject_fault" data-fault="network_outage" aria-pressed="false" disabled>MQTT outage</button>
+                </div>
+              </section>
+              <section data-diagnostic-pane="events" class="diagnostic-pane" hidden>
+                <ol id="event-list" class="event-list"></ol>
+              </section>
+              <section data-diagnostic-pane="fleet" class="diagnostic-pane" hidden>
+                <div class="fleet-status"><strong id="val-fleet-summary">Waiting for telemetry</strong>
+                  <span>MQTT / stored <strong id="val-mqtt">—</strong></span>
+                  <span>Buffered <strong id="t-cache">—</strong></span>
+                  <span>Replayed <strong id="replay-count">—</strong></span>
+                  <a id="raw-telemetry" href="/api/telemetry" target="_blank" rel="noopener">Raw telemetry ↗</a>
+                </div>
+                <div class="table-scroll"><table>
+                  <thead><tr><th>Device</th><th>Source</th><th>State</th><th>PR</th><th>Battery</th><th>Water</th></tr></thead>
+                  <tbody id="fleet-tbody"></tbody>
+                </table></div>
+                <h3>Run history</h3><div id="jobs-list">No run recorded.</div>
+              </section>
+            </div>
+          </details>
         </div>
         <div class="view-stage">
           <div id="world-pane" class="scene">
             <canvas id="gl-canvas" width="960" height="600" tabindex="0"
                     aria-label="EC01 gantry. Drag or use arrow keys to orbit. Scroll or press plus and minus to zoom."></canvas>
-            <span id="mesh-status" class="scene-info">Loading CAD…</span>
-            <span class="scene-help">Drag to orbit · Scroll to zoom</span>
+            <div class="scene-id"><span id="mesh-status">Loading CAD…</span></div>
+            <canvas id="orientation-axes" width="85" height="76" aria-hidden="true"></canvas>
+            <div class="scene-tools" aria-label="Scene display">
+              <button id="btn-fit-view" type="button" title="Frame scene (F when the scene is focused)">
+                <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M7 3H3v4m10-4h4v4M3 13v4h4m10-4v4h-4"/></svg><span>Frame</span>
+              </button>
+              <button data-layer="grid" aria-pressed="true" title="Toggle reference grid">Grid</button>
+              <button data-layer="surface" aria-pressed="true" title="Toggle the panel surface condition overlay">Surface</button>
+              <details id="viewport-help" class="scene-help">
+                <summary aria-label="Viewport shortcuts" title="Viewport shortcuts">?</summary>
+                <p><kbd>↑ ↓ ← →</kbd> Orbit<br><kbd>+</kbd> <kbd>−</kbd> Zoom<br><kbd>F</kbd> Frame the scene<br>Drag to orbit · Scroll to zoom</p>
+              </details>
+            </div>
           </div>
           <div id="camera-pane" class="camera-scene" hidden>
             <div class="camera-surface">
@@ -89,110 +171,49 @@
         </div>
       </section>
 
-      <aside class="run-monitor" aria-labelledby="monitor-title">
-        <div class="monitor-top">
-          <h2 id="monitor-title">Run monitor</h2>
-          <span id="run-time"><span id="val-time">—</span> <small>sim</small></span>
-        </div>
-        <div class="current-run">
-          <p id="val-scenario" class="scenario-id">—</p>
-          <h3 id="run-name">Loading scenario</h3>
-          <p id="run-description">Waiting for the local simulator.</p>
-        </div>
-        <div class="run-state">
-          <span id="run-phase" class="run-phase" data-phase="loading">Loading</span>
-          <span id="val-fsm">—</span>
-        </div>
-        <div class="readout-grid" aria-label="Run measurements">
-          <div><span>Travel</span><strong id="val-x">—</strong></div>
-          <div><span>Speed</span><strong id="t-vel">—</strong></div>
-          <div><span>Roller</span><strong id="t-rpm">—</strong></div>
-          <div><span>Reservoir</span><strong id="val-water">—</strong></div>
-        </div>
-        <div class="coverage">
-          <label for="coverage-bar">Swept area <strong id="m-cov">—</strong></label>
-          <progress id="coverage-bar" max="100" value="0"></progress>
-          <div class="inline-stat"><span>Model cleanliness</span><strong id="val-clean">—</strong></div>
-        </div>
-        <div class="safety">
-          <div class="inline-stat"><span>Pico SIL</span><strong id="val-pico">—</strong></div>
-          <div id="hud-zones">Wetting A · B · C</div>
+      <aside class="instrument-deck" aria-label="Run instruments">
+        <section class="sequence-instrument" aria-labelledby="sequence-heading">
+          <div class="instrument-heading">
+            <h2 id="sequence-heading">Run sequence</h2>
+            <time id="val-time">—</time>
+          </div>
+          <div class="run-state">
+            <strong id="run-phase" class="run-phase" data-phase="loading" role="status">Loading</strong>
+            <span id="val-fsm">—</span>
+          </div>
+          <ol id="sequence-track" class="sequence-track" aria-label="Observed controller transitions"><li>Awaiting start</li></ol>
           <p id="val-faults" hidden></p>
-          <p id="hud-stop">Stop: unknown · Model settling: unknown</p>
           <p id="fleet-run" hidden></p>
-        </div>
+        </section>
+        <section class="motion-instrument" aria-labelledby="motion-heading">
+          <div class="instrument-heading"><h2 id="motion-heading">Traverse</h2><strong id="val-x">—</strong></div>
+          <svg id="traverse-trace" viewBox="0 0 216 36" preserveAspectRatio="none" role="img" aria-label="Recent travel by simulation time">
+            <path class="trace-grid" d="M0 35.5H216M0 17.5H216M0 .5H216"/>
+            <polyline id="traverse-line" points=""/>
+          </svg>
+          <div class="instrument-line"><span>Speed <strong id="t-vel">—</strong></span><span>Roller <strong id="t-rpm">—</strong></span></div>
+        </section>
+        <section class="surface-instrument" aria-labelledby="surface-heading">
+          <div class="instrument-heading"><h2 id="surface-heading">Maintenance</h2></div>
+          <div class="instrument-line"><label for="coverage-bar">Swept area</label><strong id="m-cov">—</strong></div>
+          <progress id="coverage-bar" max="100" value="0"></progress>
+          <div class="instrument-line"><span>Model cleanliness</span><strong id="val-clean">—</strong></div>
+          <div class="instrument-line"><span>Reservoir</span><strong id="val-water">—</strong></div>
+          <div id="hud-zones">Wetting zones · Off</div>
+        </section>
+        <section class="safety-instrument" aria-labelledby="safety-heading">
+          <div class="instrument-heading"><h2 id="safety-heading">Stop evidence</h2><strong id="val-pico">—</strong></div>
+          <dl class="proof-list">
+            <dt>Request</dt><dd id="proof-request">Unknown</dd>
+            <dt>Acknowledgment</dt><dd id="proof-ack">Unknown</dd>
+            <dt>Actuator inhibition</dt><dd id="proof-output">Unknown</dd>
+            <dt>Modeled rest</dt><dd id="proof-rest">Unknown</dd>
+          </dl>
+          <p id="hud-stop" class="sr-only">Stop: unknown · Model settling: unknown</p>
+        </section>
       </aside>
     </section>
 
-    <details class="diagnostics" id="diagnostics">
-      <summary><span>Engineering diagnostics</span><small>Plant, virtual faults, events and fleet</small></summary>
-      <div class="diagnostics-inner">
-        <div class="diagnostics-tabbar" role="group" aria-label="Diagnostic views">
-          <button data-diagnostic="plant" aria-pressed="true">Plant &amp; setup</button>
-          <button data-diagnostic="faults" aria-pressed="false">Fault injection</button>
-          <button data-diagnostic="events" aria-pressed="false">Event log</button>
-          <button data-diagnostic="fleet" aria-pressed="false">Fleet &amp; jobs</button>
-        </div>
-        <section data-diagnostic-pane="plant" class="diagnostic-pane">
-          <div class="setup">
-            <label for="panel-style">Panel input</label>
-            <select id="panel-style" data-action="panel_image" disabled>
-              <optgroup label="Procedural surfaces (same camera model)">
-                <option value="mono">Mono-PERC</option><option value="poly">Polycrystalline</option>
-                <option value="halfcut">Half-cut bifacial</option><option value="thinfilm">Thin-film CdTe</option>
-              </optgroup>
-              <optgroup label="Photo inputs (changes camera imagery)">
-                <option value="img:dirty">Mud / dust photo</option><option value="img:soiled">Soiled panel photo</option>
-                <option value="img:bird_droppings">Bird droppings photo</option>
-              </optgroup>
-            </select>
-            <p>Photo inputs change the camera and the 3D surface. Scenario loads restore the procedural input.</p>
-          </div>
-          <dl class="engineering-values">
-            <dt>Torque</dt><dd id="t-torque">—</dd><dt>Belt tight / slack</dt><dd id="t-belt">—</dd>
-            <dt>Yaw skew</dt><dd id="t-skew">—</dd><dt>Brush contact</dt><dd id="t-contact">—</dd>
-            <dt>Battery</dt><dd id="t-batt">—</dd><dt>Battery current</dt><dd id="t-batt-i">—</dd>
-            <dt>Actuator rail</dt><dd id="t-12act">—</dd><dt>K1 / safety chain</dt><dd id="t-k1">—</dd>
-            <dt>Watchdog</dt><dd id="t-wd">—</dd><dt>Home L / R</dt><dd id="t-home">—</dd>
-            <dt>Boot / session</dt><dd id="t-boot">—</dd><dt>Sequence</dt><dd id="t-seq">—</dd>
-            <dt>Command lease</dt><dd id="t-lease">—</dd><dt>Zone flows</dt><dd id="t-flow">—</dd>
-            <dt>Leak ADC</dt><dd id="t-leak">—</dd><dt>Dust removal</dt><dd id="m-dust-rem">—</dd>
-            <dt>Stubborn soil removal</dt><dd id="m-stub-rem">—</dd><dt>Dose delivered</dt><dd id="m-water-used">—</dd>
-            <dt>Modeled performance ratio</dt><dd id="val-pr">—</dd><dt>Completed passes</dt><dd id="pass-count">—</dd>
-            <dt>Virtual serial noise</dt><dd id="serial-noise">—</dd><dt>Serial retries</dt><dd id="serial-retries">—</dd>
-          </dl>
-        </section>
-        <section data-diagnostic-pane="faults" class="diagnostic-pane" hidden>
-          <p>Inject faults into the virtual plant. Loading or resetting a scenario clears manual injections.</p>
-          <div class="fault-controls">
-            <button class="btn-fault" data-action="inject_fault" data-fault="stall" disabled>Rail obstruction</button>
-            <button class="btn-fault" data-action="inject_fault" data-fault="belt_slip" disabled>Belt slip</button>
-            <button class="btn-fault" data-action="inject_fault" data-fault="roller_jam" disabled>Roller jam</button>
-            <button class="btn-fault" data-action="inject_fault" data-fault="low_water" disabled>Low reservoir</button>
-            <button class="btn-fault" data-action="inject_fault" data-fault="leak" disabled>Leak</button>
-            <button class="btn-fault" data-action="inject_fault" data-fault="watchdog_hang" disabled>Watchdog hang</button>
-            <button class="btn-fault" data-action="inject_fault" data-fault="crc_noise" disabled>Serial corruption</button>
-            <button class="btn-fault" data-action="inject_fault" data-fault="network_outage" aria-pressed="false" disabled>MQTT outage</button>
-          </div>
-        </section>
-        <section data-diagnostic-pane="events" class="diagnostic-pane" hidden>
-          <ol id="event-list" class="event-list"></ol>
-        </section>
-        <section data-diagnostic-pane="fleet" class="diagnostic-pane" hidden>
-          <div class="fleet-status"><strong id="val-fleet-summary">Waiting for telemetry</strong>
-            <span>MQTT / stored <strong id="val-mqtt">—</strong></span>
-            <span>Buffered <strong id="t-cache">—</strong></span>
-            <span>Replayed <strong id="replay-count">—</strong></span>
-            <a id="raw-telemetry" href="/api/telemetry" target="_blank" rel="noopener">Raw telemetry ↗</a>
-          </div>
-          <div class="table-scroll"><table>
-            <thead><tr><th>Device</th><th>Source</th><th>State</th><th>PR</th><th>Battery</th><th>Water</th></tr></thead>
-            <tbody id="fleet-tbody"></tbody>
-          </table></div>
-          <h3>Run history</h3><div id="jobs-list">No run recorded.</div>
-        </section>
-      </div>
-    </details>
   </main>
 </body>
 </html>

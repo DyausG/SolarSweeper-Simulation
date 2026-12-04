@@ -144,12 +144,14 @@
   let grid = null;
   let viewMode = "iso";
   let needsRender = true;
+  const sceneLayers = {grid: true, surface: true};
+  const axes = document.getElementById("orientation-axes");
   let latestState = null;
 
   const camera = {
-    azimuth: -0.78,
-    elevation: 0.58,
-    distance: 2.75,
+    azimuth: -0.86,
+    elevation: 0.53,
+    distance: 3.12,
     target: [0.78, 0.0, 0.30],
   };
 
@@ -191,10 +193,10 @@
       uniform vec3 uColor;
       void main() {
         vec3 n = normalize(vNorm);
-        vec3 l1 = normalize(vec3(0.45, -0.35, 0.82));
-        vec3 l2 = normalize(vec3(-0.5, 0.5, 0.4));
-        float diff = max(dot(n, l1), 0.0) * 0.72 + max(dot(n, l2), 0.0) * 0.25;
-        vec3 col = uColor * (0.30 + diff);
+        vec3 l1 = normalize(vec3(0.35, -0.55, 0.82));
+        vec3 l2 = normalize(vec3(-0.64, 0.5, 0.5));
+        float diffuse = max(dot(n, l1), 0.0) * 0.61 + max(dot(n, l2), 0.0) * 0.28;
+        vec3 col = uColor * (0.36 + diffuse);
         gl_FragColor = vec4(col, 1.0);
       }
     `;
@@ -560,6 +562,34 @@
     needsRender = true;
   }
 
+  function drawOrientation(view) {
+    const ctx = axes?.getContext("2d");
+    if (!ctx) return;
+    const cx = 38, cy = 38;
+    const directions = [
+      {axis: "X", color: "#d89887", offset: 0},
+      {axis: "Y", color: "#a8c093", offset: 4},
+      {axis: "Z", color: "#d4d0be", offset: 8},
+    ].sort((a, b) => view[a.offset + 2] - view[b.offset + 2]);
+    ctx.clearRect(0, 0, axes.width, axes.height);
+    ctx.font = '11px Consolas, monospace';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (const {axis, color, offset} of directions) {
+      const dx = view[offset], dy = -view[offset + 1];
+      const x = cx + dx * 24, y = cy + dy * 24;
+      ctx.lineWidth = 1.65;
+      ctx.strokeStyle = ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+      if (Math.hypot(dx, dy) > 0.18) ctx.fillText(axis, cx + dx * 32, cy + dy * 32);
+    }
+    ctx.fillStyle = "#d4d0be";
+    ctx.fillRect(cx - 1, cy - 1, 2, 2);
+  }
+
   function renderFrame() {
     if (gl && !canvas.closest("[hidden]") && cadManifest && Object.keys(gpuMeshes).length > 0) {
       const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -576,7 +606,7 @@
       }
       needsRender = false;
       gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.clearColor(0.135, 0.152, 0.133, 1.0);
+      gl.clearColor(0.149, 0.157, 0.141, 1.0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST);
 
@@ -586,6 +616,7 @@
       const ey = camera.target[1] + distance * Math.cos(camera.elevation) * Math.sin(camera.azimuth);
       const ez = camera.target[2] + distance * Math.sin(camera.elevation);
       const view = Mat4.lookAt([ex, ey, ez], camera.target, [0, 0, 1]);
+      drawOrientation(view);
       const proj = Mat4.perspective(45 * Math.PI / 180, canvas.width / canvas.height, 0.05, 20.0);
       const vp = Mat4.multiply(proj, view);
 
@@ -629,14 +660,14 @@
       gl.enableVertexAttribArray(aPos);
       gl.enableVertexAttribArray(aNorm);
 
-      if (grid && viewMode !== "top") {
+      if (grid && sceneLayers.grid) {
         gl.bindBuffer(gl.ARRAY_BUFFER, grid.buffer);
         gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
         gl.disableVertexAttribArray(aNorm);
         gl.vertexAttrib3f(aNorm, 0, 0, 1);
         gl.uniformMatrix4fv(uMVP, false, vp);
         gl.uniformMatrix4fv(uModel, false, Mat4.identity());
-        gl.uniform3f(uColor, 0.20, 0.23, 0.194);
+        gl.uniform3f(uColor, 0.223, 0.230, 0.202);
         gl.drawArrays(gl.LINES, 0, grid.count);
         gl.enableVertexAttribArray(aNorm);
       }
@@ -654,6 +685,7 @@
       }
 
       // Draw live textured PV glass soiling overlay
+      if (sceneLayers.surface) {
       gl.useProgram(sprayProgram);
       const taPos = gl.getAttribLocation(sprayProgram, "aPos");
       const taUV = gl.getAttribLocation(sprayProgram, "aUV");
@@ -668,6 +700,7 @@
       gl.bindTexture(gl.TEXTURE_2D, panelTex);
       gl.uniform1i(gl.getUniformLocation(sprayProgram, "uTex"), 0);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
+      }
     }
     requestAnimationFrame(renderFrame);
   }
@@ -715,20 +748,28 @@
     if (moves[event.key]) orbit(...moves[event.key]);
     else if (event.key === "+" || event.key === "=") zoom(-0.15);
     else if (event.key === "-") zoom(0.15);
+    else if (event.key.toLowerCase() === "f") applyView("iso");
     else return;
     event.preventDefault();
   });
-  for (const button of viewButtons) {
+  function applyView(mode) {
+    const presets = {
+      iso: [-0.86, 0.53, 3.12, [0.78, 0, 0.30]],
+      top: [-1.57, 1.50, 1.95, [0.75, 0, 0]],
+      side: [-1.57, 0.12, 2.32, [0.75, 0, 0.34]],
+      head: [-0.65, 0.35, 0.96, [0.15, 0, 0.05]],
+    };
+    [camera.azimuth, camera.elevation, camera.distance, camera.target] = presets[mode];
+    setViewMode(mode);
+  }
+  for (const button of viewButtons) button.addEventListener("click", () => applyView(button.dataset.view));
+  document.getElementById("btn-fit-view").addEventListener("click", () => applyView("iso"));
+  for (const button of document.querySelectorAll("[data-layer]")) {
     button.addEventListener("click", () => {
-      const mode = button.dataset.view;
-      const presets = {
-        iso: [-0.78, 0.58, 2.75, [0.78, 0, 0.30]],
-        top: [-1.57, 1.50, 1.95, [0.75, 0, 0]],
-        side: [-1.57, 0.12, 2.10, [0.75, 0, 0.03]],
-        head: [-0.65, 0.35, 0.96, [0.15, 0, 0.05]],
-      };
-      [camera.azimuth, camera.elevation, camera.distance, camera.target] = presets[mode];
-      setViewMode(mode);
+      const key = button.dataset.layer;
+      sceneLayers[key] = !sceneLayers[key];
+      button.setAttribute("aria-pressed", String(sceneLayers[key]));
+      needsRender = true;
     });
   }
 
@@ -798,7 +839,8 @@
   const phaseLabels = {
     idle: "Ready", starting: "Starting", running: "Running", paused: "Paused",
     stopping: "Stopping", completed: "Completed", stopped: "Stopped", faulted: "Faulted",
-    emergency_stopped: "Emergency stopped", loading: "Loading", disconnected: "Disconnected",
+    emergency_stopped: "Emergency stopped", loading: "Loading scenario", recovering: "Resetting run",
+    disconnected: "Disconnected",
   };
   let requestedAction = null;
   let stopRequestActive = false;
@@ -809,13 +851,17 @@
   let selectedFeed = "live";
   let selectedDiagnostic = "plant";
   let cameraKey;
+  let traceWorld;
+  let lastSequence = "";
+  const traverseSamples = [];
 
   function renderControls() {
     const connected = performance.now() < connectedUntil && latestState?.interaction;
     const interaction = latestState?.interaction;
     const isNative = interaction?.mode === "cpp";
-    const phase = requestedAction === "load_scenario" || requestedAction === "reset"
-      ? "loading" : connected ? interaction.phase : latestState ? "disconnected" : "loading";
+    const phase = requestedAction === "reset" ? "recovering"
+      : requestedAction === "load_scenario" ? "loading"
+      : connected ? interaction.phase : latestState ? "disconnected" : "loading";
     const allowed = new Set(connected ? interaction.allowed : []);
     const connection = byId("connection");
     if (connection) {
@@ -955,6 +1001,17 @@
       if (selectedDiagnostic === "fleet") pollFleet();
     });
   }
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Escape") return;
+    for (const id of ["diagnostics", "viewport-help"]) {
+      const details = byId(id);
+      if (details?.open) {
+        details.open = false;
+        details.querySelector("summary")?.focus();
+        break;
+      }
+    }
+  });
 
   const SAFETY_FRESH_MS = 500;
   const stopStates = new Set(["EMERGENCY_STOP_PENDING", "EMERGENCY_STOP", "COMPLETING", "COMPLETED", "STOPPED"]);
@@ -982,11 +1039,31 @@
     const idle = performance.now() < connectedUntil && latestState?.interaction?.phase === "idle"
       && latestState.stop_status?.requested === false;
     const stopLabel = idle ? "not requested" : freshLabel(stopObservation);
+    const restLabel = freshLabel(settlingObservation);
+    const faultSource = latestState?.interaction?.mode === "cpp" ? "Native stop evidence unavailable" : "Unconfirmed";
+    const setProof = (id, label, tone = "") => {
+      const proof = byId(id);
+      if (!proof) return;
+      proof.textContent = label;
+      if (proof.dataset) proof.dataset.tone = tone;
+    };
+    const unknown = ["stale", "unknown"].includes(stopLabel);
+    const none = stopLabel === "not requested";
+    const inhibited = stopLabel === confirmedStopLabel;
+    const acknowledged = !unknown && stopObservation?.acknowledged === true;
+    setProof("proof-request", unknown ? (stopLabel === "stale" ? "Stale" : "Unknown") : none ? "None" : "Issued");
+    setProof("proof-ack", unknown || none ? "—" : acknowledged ? "Acknowledged" : inhibited ? "Unobserved" : "Pending",
+             acknowledged ? "known" : unknown || none || inhibited ? "" : "pending");
+    setProof("proof-output", inhibited ? "Confirmed" : none ? "—"
+      : unknown ? (stopLabel === "stale" ? "Stale" : "Unknown") : faultSource, inhibited ? "known" : "");
+    setProof("proof-rest", restLabel === "quiet for 100 ms (synthetic)" ? "Settled (sim)" :
+      restLabel === "not yet established (synthetic)" ? "Unestablished" :
+      restLabel === "stale" ? "Stale" : "Unknown", restLabel.startsWith("quiet") ? "known" : "");
     const faultSuffix = (safetyFsm && safetyFsm.toUpperCase() === "ERROR" && safetyFaultReason)
       ? ` · Fault: ${safetyFaultReason} (Reset to re-home)`
       : "";
     document.getElementById("hud-stop").textContent =
-      `Stop: ${stopLabel} · Model settling: ${freshLabel(settlingObservation)}${faultSuffix}`;
+      `Stop: ${stopLabel} · Model settling: ${restLabel}${faultSuffix}`;
 
     if (safetyFsm) {
       const fsmEl = document.getElementById("val-fsm");
@@ -1071,7 +1148,8 @@
       const serialExpires = expires - stop.observation_age_ms;
       if (stop.observed_at_ms > lastSerialTime) {
         lastSerialTime = stop.observed_at_ms;
-        stopObservation = {label: confirmedStopLabel, expires: serialExpires};
+        stopObservation = {label: confirmedStopLabel, expires: serialExpires,
+                           acknowledged: stop.request_acknowledged === true};
       } else if (stop.observed_at_ms === lastSerialTime && stopObservation?.label === confirmedStopLabel) {
         stopObservation.expires = Math.min(stopObservation.expires, serialExpires);
       } else if (stop.observed_at_ms < lastSerialTime) {
@@ -1079,12 +1157,56 @@
       }
     } else if (typeof stop?.requested === "boolean" && stop.outputs_confirmed === false &&
         stop.confirmation === (stop.requested ? "REQUESTED" : "NOT_REQUESTED")) {
-      stopObservation = {label: stop.requested ? (stop.request_acknowledged ? "acknowledged / outputs unconfirmed" : "requested / UNCONFIRMED") : "not requested", expires};
+      stopObservation = {
+        label: stop.requested ? (stop.request_acknowledged ? "acknowledged / outputs unconfirmed" : "requested / UNCONFIRMED") : "not requested",
+        acknowledged: stop.request_acknowledged === true,
+        expires,
+      };
     } else {
       stopObservation = undefined;
     }
     renderSafety();
     return true;
+  }
+
+  function renderInstruments(st) {
+    const world = st.safety_snapshot.world;
+    if (traceWorld !== world) {
+      traceWorld = world;
+      traverseSamples.length = 0;
+      lastSequence = "";
+    }
+    const line = byId("traverse-line");
+    const t = st.sim_time_s, pos = st.physics.x_mm;
+    if (line?.setAttribute && Number.isFinite(pos) && traverseSamples.at(-1)?.t !== t) {
+      traverseSamples.push({t, pos});
+      const first = Math.max(0, t - 60);
+      while (traverseSamples.length > 72 || traverseSamples[0]?.t < first) traverseSamples.shift();
+      const span = Math.max(10, t - first);
+      line.setAttribute("points", traverseSamples.length < 2 ? "" : traverseSamples.map(sample =>
+        `${((sample.t - first) * 216 / span).toFixed(1)},${(35 - Math.max(0, Math.min(1200, sample.pos)) * 34 / 1200).toFixed(1)}`).join(" "));
+    }
+    const track = byId("sequence-track");
+    if (!track?.replaceChildren || !st.events) return;
+    const events = st.events.filter(event => event.message.startsWith("Controller: ")).slice(-5);
+    const phase = st.interaction?.phase;
+    const fallback = st.fleet_workload ? "Primary gantry idle · fleet workload" :
+      phase === "idle" ? "Awaiting start" : "Awaiting controller transition";
+    const entries = events.length ? events : [{message: fallback}];
+    const signature = JSON.stringify(entries);
+    if (signature === lastSequence) return;
+    lastSequence = signature;
+    track.replaceChildren(...entries.map(event => {
+      const step = document.createElement("li");
+      const label = event.message.replace(/^Controller: /, "");
+      step.textContent = label[0].toUpperCase() + label.slice(1);
+      if (Number.isFinite(event.time_s)) {
+        const time = document.createElement("time");
+        time.textContent = event.time_s.toFixed(2) + " s";
+        step.appendChild(time);
+      }
+      return step;
+    }));
   }
 
   async function pollState() {
@@ -1123,7 +1245,8 @@
         if (st.interaction.mode === "cpp") selectedFeed = "live";
         const rawTelemetry = byId("raw-telemetry");
         if (rawTelemetry) rawTelemetry.href = st.interaction.mode === "cpp" ? "/api/robots/SS-BOT-01/telemetry" : "/api/telemetry";
-        renderControls();
+        renderSafety();
+        renderInstruments(st);
       }
       updatePanelTexture(st.heatmap);
       const numeric = (value, unit = "", digits = 1) => Number.isFinite(value) ? value.toFixed(digits) + unit : "—";

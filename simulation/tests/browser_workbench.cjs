@@ -99,8 +99,23 @@ async function main() {
     await page.locator("#gl-canvas").press("ArrowLeft");
     await page.locator("#gl-canvas").press("+");
     assert.equal(await page.locator('[data-view="iso"]').getAttribute("aria-pressed"), "false");
-    await page.locator('[data-view="iso"]').click();
-    controls.push("Four view presets, pointer orbit, scroll zoom and keyboard input");
+    await page.locator("#gl-canvas").press("f");
+    assert.equal(await page.locator('[data-view="iso"]').getAttribute("aria-pressed"), "true");
+    await page.locator('[data-view="side"]').click();
+    await page.locator("#btn-fit-view").click();
+    assert.equal(await page.locator('[data-view="iso"]').getAttribute("aria-pressed"), "true");
+    for (const name of ["grid", "surface"]) {
+      const layer = page.locator('[data-layer="' + name + '"]');
+      await layer.click();
+      assert.equal(await layer.getAttribute("aria-pressed"), "false");
+      await layer.click();
+      assert.equal(await layer.getAttribute("aria-pressed"), "true");
+    }
+    await page.locator("#viewport-help summary").press("Enter");
+    await page.locator("#viewport-help p").waitFor();
+    await page.keyboard.press("Escape");
+    assert.equal(await page.locator("#viewport-help").evaluate(element => element.open), false);
+    controls.push("Four view presets, pointer orbit, scroll zoom, keyboard, frame, grid/surface visibility and shortcut help");
 
     for (const speed of ["0.5", "1", "2", "5", "20"]) {
       await clickAction('[data-speed="' + speed + '"]', "speed");
@@ -163,6 +178,9 @@ async function main() {
       && state.interaction.allowed.includes("reset"), "Emergency stop and rest");
     assert.equal(emergency.stop_status.outputs_confirmed, true);
     assert.equal(emergency.settling.physical_settled, true);
+    await page.waitForFunction(() => document.getElementById("proof-output").textContent === "Confirmed");
+    assert.match(await page.locator("#proof-rest").textContent(), /Settled/);
+    await shot("after-emergency-stop");
     controls.push("Concurrent start serialized, emergency stop accepted and separately confirmed");
 
     await chooseScenario("SCN-A02");
@@ -191,6 +209,10 @@ async function main() {
     await openDiagnostics("fleet");
     await page.locator("#fleet-tbody tr").first().waitFor();
     assert.ok(await page.locator("#jobs-list").textContent());
+    const [rawTab] = await Promise.all([page.waitForEvent("popup"), page.locator("#raw-telemetry").click()]);
+    await rawTab.waitForLoadState("domcontentloaded");
+    assert.ok(rawTab.url().endsWith("/api/telemetry"));
+    await rawTab.close();
     const telemetry = await page.request.get(base + "/api/telemetry");
     assert.ok(telemetry.ok() && (await telemetry.json()).records.length);
     await closeDiagnostics();
@@ -236,12 +258,14 @@ async function main() {
     await shot("after-fleet");
     await closeDiagnostics();
 
+    const stateRoute = url => url.pathname === "/api/state";
     intentionallyOffline = true;
-    await page.route(url => url.pathname === "/api/state", route => route.abort());
+    await page.route(stateRoute, route => route.abort());
     await phaseText("Disconnected");
     assert.equal(await page.locator("#btn-start").isDisabled(), true);
     assert.doesNotMatch(await page.locator("#hud-stop").textContent(), /outputs off confirmed by serial/);
-    await page.unroute(url => url.pathname === "/api/state");
+    await shot("after-disconnected");
+    await page.unroute(stateRoute);
     await phaseText("Completed");
     intentionallyOffline = false;
     controls.push("State and safety freshness expire during an actual browser request outage");
