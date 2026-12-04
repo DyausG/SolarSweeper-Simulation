@@ -499,8 +499,8 @@ def _eval_d03(r: ScenarioRunResult) -> tuple[bool, list[str]]:
 
 def _eval_e03(r: ScenarioRunResult) -> tuple[bool, list[str]]:
     errs = []
-    if r.boot_id < 2:
-        errs.append(f"Expected MCU boot_id increment after TPS3431 watchdog reset, got {r.boot_id}")
+    if r.boot_id != 2:
+        errs.append(f"Expected exactly one TPS3431 watchdog reset, got boot_id={r.boot_id}")
     if "WATCHDOG_RESET" not in r.latched_faults:
         errs.append(f"Expected WATCHDOG_RESET fault latched, got {r.latched_faults}")
     if r.hw_snapshot["k1_energized"]:

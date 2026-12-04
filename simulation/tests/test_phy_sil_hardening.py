@@ -140,6 +140,14 @@ class TestPhySilHardening(unittest.TestCase):
         self.assertIn("WATCHDOG_RESET", pico.latched_faults)
         self.assertEqual(pico.state, "DISARMED")
         self.assertLess(pico.uptime_ms, 100)
+        for _ in range(100):  # Observe several more watchdog periods.
+            pico.step(0.02)
+        self.assertEqual(pico.boot_id, boot_before + 1)
+        self.assertGreater(pico.uptime_ms, 2000)
+        self.assertIn("WATCHDOG_RESET", pico.latched_faults)
+        self.assertNotIn("LIMIT", pico.latched_faults)
+        self.assertFalse(pico.arm_cmd)
+        self.assertFalse(hw.k1_energized)
 
     def test_sil03_enforces_11_5v_protected_battery_cutoff(self) -> None:
         _, _, hw, _, pico = self._make_stack()
