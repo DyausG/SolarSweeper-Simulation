@@ -1,6 +1,8 @@
 # SolarSweeper Simulation
 
-SolarSweeper is a local, software-in-the-loop simulator for an automated solar panel cleaner. The runnable reference is the locked **HW-V1-A/EC01 gantry**. It exercises homing, image-based inspection, targeted wetting, brush traversal, reinspection and stop handling under nominal and fault conditions. The **Option A crawler** is the separate mechanical profile planned for the final integration.
+SolarSweeper is a local software-in-the-loop simulator for photovoltaic maintenance. The runnable reference is the locked **HW-V1-A/EC01 gantry**. It exercises homing, image-based inspection, targeted wetting, brush traversal, reinspection and stop handling under nominal and fault conditions. The final frame-guided platform is a separate mechanical profile.
+
+[Technical audit and scenario results](TECHNICAL_AUDIT_AND_REMEDIATION.md) · [Plain-English review and quick start](PLAIN_ENGLISH_REVIEW.md) · [Workbench screenshots](docs/review/screenshots/README.md)
 
 [![Recorded example frames from the EC01 demonstration](simulation/demo/integration-preview/contact_sheet.jpg)](simulation/demo/integration-preview/README.md)
 
@@ -9,7 +11,7 @@ SolarSweeper is a local, software-in-the-loop simulator for an automated solar p
 
 ## Run the interactive simulator
 
-Use Python 3.12 and a WebGL-capable browser. Node.js 22 or newer is used for dashboard regression tests. GitHub authentication is needed for the initial clone. No hardware, external broker, model weights, teammate checkout or credentials are needed to run the simulator.
+Use Python 3.12 or 3.13 and a WebGL-capable browser. Node.js 22 or newer is used for dashboard regression tests. The default Python workbench runs locally against virtual hardware and an in-process broker.
 
 ```powershell
 git clone https://github.com/DyausG/SolarSweeper-Simulation.git
@@ -21,7 +23,7 @@ python -m venv .venv
 
 On macOS or Linux, create the environment with `python3.12 -m venv .venv` and run the same Python commands with `.venv/bin/python`. See the [verification record](docs/VERIFICATION.md) for the platforms actually exercised.
 
-Open [localhost:8080](http://127.0.0.1:8080/). Use **Start** to run the default SCN-A03 scenario, or select and load a different scenario in the dashboard. The page provides CAD, telemetry, soil and water visualizations, scenario controls, and a simulated emergency stop. Serve on loopback. The development HTTP server has no authentication.
+Open [localhost:8080](http://127.0.0.1:8080/). Use **Start run** for the default SCN-A03, or select and load another scenario. Use **Camera** for live or captured inspection frames and **Inspector** for panel setup, virtual faults, data, events and fleet. Serve on loopback. The development HTTP server has no authentication.
 
 ## Architecture
 
@@ -39,7 +41,7 @@ flowchart LR
     Backend <-->|HTTP and polling| Dashboard["Local WebGL dashboard"]
 ```
 
-The local dashboard exposes requested stop, serial-confirmed output status and synthetic settling as separate indicators. EC01 firmware behavior is represented by the virtual controller. Cleaning performance, camera geometry and physical stopping behavior are simulation outputs.
+The workbench shows the stop request, acknowledgment, serial-confirmed output inhibition and modeled settling separately. The virtual controller represents EC01 firmware behavior. Cleaning performance, camera geometry and stopping behavior are simulation outputs.
 
 ## Scenarios and tests
 
@@ -51,10 +53,9 @@ python simulation/run_simulation.py --scenario SCN-A03
 python simulation/tests/run_p0_a_verification.py --artifacts-dir simulation/reports/remediation/local-p0a-01
 node --test simulation/tests/test_dashboard_stop_freshness.cjs
 node --test simulation/reports/remediation/P0-A/2026-11-21-identity-correction/review_probe.cjs
-python tools/verify_import.py
 ```
 
-The isolated Python runner covers the 21 scenario subcases and the P0-A suite. Use a new artifact-directory name for subsequent runs. Run `python simulation/run_simulation.py --run-all-scenarios` or `--export-cad` in a scratch checkout when you need regenerated reports or CAD. Those modes write to paths holding tracked artifacts.
+Run `python simulation/run_simulation.py --run-all-scenarios` for fresh JSON and Markdown results in `.artifacts/scenarios`. Use a scratch checkout for `--export-cad`, which regenerates tracked CAD exports. See the technical audit for the browser suite and native prerequisites.
 
 ## Reproduce the mentor video
 
@@ -85,6 +86,6 @@ See [render and decode instructions](simulation/demo/integration-preview/README.
 - [Technical integration plan](simulation/plans/integrated-simulation/SIMULATION_INTEGRATION_TECHNICAL_PLAN.md) Â· [Plain-English integration plan](simulation/plans/integrated-simulation/SIMULATION_INTEGRATION_PLAIN_ENGLISH_PLAN.md)
 - [External dependency pins and licensing](docs/EXTERNAL_DEPENDENCIES.md) Â· [Import scope and preservation](docs/PROVENANCE.md)
 
-The production React dashboard, C++ daemon and trained models remain outside the runnable stack. The realistic camera and crawler physics are planned work. P0-A awaits independent re-review. P0-B is unstarted.
+The experimental C++ bridge runs against virtual hardware on POSIX with an external daemon build and compatible models. It supports an optional offscreen MuJoCo camera. Its full end-to-end acceptance, the production React dashboard and the final frame-guided physical profile remain open.
 
 The owner can grant teammate or mentor access in **Settings â†’ Collaborators â†’ Add people**. Invite their GitHub account and have them accept. Personal private repositories grant collaborators write access, so confirm that role is suitable before inviting someone who only needs to watch the video. [GitHub collaborator instructions](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/repository-access-and-collaboration/inviting-collaborators-to-a-personal-repository)
