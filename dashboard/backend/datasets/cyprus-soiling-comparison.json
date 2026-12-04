@@ -1,0 +1,49 @@
+{
+  "sourceUrl": "https://zenodo.org/records/22960421",
+  "samples": 201,
+  "lossPct": 7.35,
+  "daily": [
+    {
+      "date": "2020-10-28",
+      "untreatedWh": 802.41,
+      "seasonalWh": 823.29,
+      "dailyCleanedWh": 863.67
+    },
+    {
+      "date": "2020-10-29",
+      "untreatedWh": 1040.35,
+      "seasonalWh": 1060.33,
+      "dailyCleanedWh": 1114.44
+    },
+    {
+      "date": "2020-10-30",
+      "untreatedWh": 854.94,
+      "seasonalWh": 875.63,
+      "dailyCleanedWh": 924.21
+    },
+    {
+      "date": "2020-10-31",
+      "untreatedWh": 1000.6,
+      "seasonalWh": 1017.32,
+      "dailyCleanedWh": 1072.02
+    },
+    {
+      "date": "2020-11-01",
+      "untreatedWh": 779.99,
+      "seasonalWh": 798.81,
+      "dailyCleanedWh": 843.02
+    },
+    {
+      "date": "2020-11-02",
+      "untreatedWh": 831.02,
+      "seasonalWh": 851.87,
+      "dailyCleanedWh": 907.95
+    },
+    {
+      "date": "2020-11-03",
+      "untreatedWh": 624.05,
+      "seasonalWh": 639.43,
+      "dailyCleanedWh": 678.96
+    }
+  ]
+}

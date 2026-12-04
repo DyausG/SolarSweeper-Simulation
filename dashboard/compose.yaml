@@ -1,0 +1,62 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        VITE_SITE_URL: ${VITE_SITE_URL:-}
+    ports:
+      - '127.0.0.1:8080:8000'
+    environment:
+      SOLAR_MQTT_HOST: mqtt
+      SOLAR_DB: /data/solar.sqlite3
+    volumes:
+      - dashboard-data:/data
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    depends_on:
+      mqtt:
+        condition: service_healthy
+  mqtt:
+    image: eclipse-mosquitto:2
+    ports:
+      - '127.0.0.1:1883:1883'
+    volumes:
+      - ./backend/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mqtt-data:/mosquitto/data
+    healthcheck:
+      test: [CMD, mosquitto_pub, -h, localhost, -t, healthcheck, -m, ready]
+      interval: 3s
+      timeout: 2s
+      retries: 10
+  edge:
+    build:
+      context: .
+      additional_contexts:
+        daemon: ./Solar-Sweeper-Edge-Daemon
+      dockerfile_inline: |
+        FROM debian:bookworm-slim AS build
+        RUN apt-get update && apt-get install -y --no-install-recommends build-essential ca-certificates cmake curl git libssl-dev pkg-config && rm -rf /var/lib/apt/lists/*
+        COPY --from=daemon . /src
+        COPY backend/edge-mock-vision.patch /tmp/edge-mock-vision.patch
+        RUN cd /src && git apply /tmp/edge-mock-vision.patch
+        RUN cmake -S /src -B /build -DCMAKE_BUILD_TYPE=Release -DENABLE_ONNX_VISION=OFF -DFETCHCONTENT_QUIET=OFF -DCMAKE_INSTALL_PREFIX=/opt/edge
+        RUN cmake --build /build -j4 && ctest --test-dir /build --output-on-failure && cmake --install /build
+        FROM debian:bookworm-slim
+        RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates libssl3 && rm -rf /var/lib/apt/lists/*
+        COPY --from=build /opt/edge /opt/edge
+        ENTRYPOINT ["/opt/edge/bin/solar_edge_daemon"]
+    command: [/config/demo-edge.json]
+    depends_on:
+      mqtt:
+        condition: service_healthy
+    volumes:
+      - ./backend/demo-edge.json:/config/demo-edge.json:ro
+      - edge-data:/var/lib/edge-daemon
+volumes:
+  dashboard-data:
+  mqtt-data:
+  edge-data:

@@ -12,8 +12,9 @@ SolarSweeper is a local software-in-the-loop simulator for photovoltaic maintena
 ## Run the interactive simulator
 
 For the integrated Capstone dashboard, Mosquitto, and ONNX-enabled C++ daemon,
-use [the Docker Compose setup](integration/README.md). It builds the complete
-EC01 stack locally from pinned source revisions.
+use [the Docker Compose setup](integration/README.md). This branch bundles the
+complete codebase (`daemon/`, `dashboard/`, `ml/edge-inference/`, `ml/reference/`,
+`simulation/`, `design-baseline/`, and `integration/`) without Git submodules.
 
 Use Python 3.12 or 3.13 and a WebGL-capable browser. Node.js 22 or newer is used for dashboard regression tests. The default Python workbench runs locally against virtual hardware and an in-process broker.
 

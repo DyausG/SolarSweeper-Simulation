@@ -1,0 +1,9 @@
+# Lightweight dependencies for Raspberry Pi 5 / Edge deployment
+# (Excludes desktop GUI & training tools like tensorboard)
+ultralytics
+opencv-python-headless
+torch
+torchvision
+Pillow
+numpy
+pyserial

@@ -1,0 +1,59 @@
+{
+  "sites": [
+    {
+      "id": "nist-canopy",
+      "name": "NIST Parking Lot Canopy",
+      "shortName": "Canopy",
+      "location": "Gaithersburg, Maryland, USA",
+      "capacityMw": 0.24252,
+      "panels": 1032
+    },
+    {
+      "id": "nist-ground",
+      "name": "NIST Ground Mount",
+      "shortName": "Ground",
+      "location": "Gaithersburg, Maryland, USA",
+      "capacityMw": 0.27072,
+      "panels": 1152
+    },
+    {
+      "id": "nist-roof",
+      "name": "NIST Tilted Roof",
+      "shortName": "Roof",
+      "location": "Gaithersburg, Maryland, USA",
+      "capacityMw": 0.07332,
+      "panels": 312
+    },
+    {
+      "id": "gamma",
+      "name": "Robot Demo Rig",
+      "shortName": "Demo Rig",
+      "location": "Local test bench",
+      "capacityMw": 0,
+      "panels": 0
+    }
+  ],
+  "recording": {
+    "id": "nist-2016-07",
+    "name": "NIST Campus PV Arrays",
+    "url": "https://doi.org/10.18434/M3S67G",
+    "file": "nist-campus-pv-2016-07.csv.gz",
+    "start": "2016-07-01T00:00:00-05:00",
+    "end": "2016-07-30T12:00:00-05:00",
+    "meters": [
+      {"id": "NIST-CANOPY", "siteId": "nist-canopy"},
+      {"id": "NIST-GROUND", "siteId": "nist-ground"},
+      {"id": "NIST-ROOF", "siteId": "nist-roof"}
+    ],
+    "soilingStudy": "cyprus-soiling-comparison.json"
+  },
+  "robots": [
+    {
+      "id": "SWEEPER-01",
+      "name": "Sweeper-01",
+      "siteId": "gamma",
+      "topicPrefix": "solarsweeper/robot01",
+      "deviceId": "edge-daemon-01"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "sites": [
+    {
+      "id": "site-a",
+      "name": "Solar Site A",
+      "shortName": "Site A",
+      "location": "Jaipur, Rajasthan",
+      "weatherQuery": "Jaipur",
+      "capacityMw": 0.72,
+      "panels": 1560
+    }
+  ],
+  "robots": [
+    {
+      "id": "SWEEPER-01",
+      "name": "Sweeper-01",
+      "siteId": "site-a",
+      "topicPrefix": "solarsweeper/robot01",
+      "deviceId": "edge-daemon-01"
+    }
+  ],
+  "meters": [
+    {
+      "id": "METER-A",
+      "siteId": "site-a",
+      "topicPrefix": "solarsweeper/meters/meter-a",
+      "deviceId": "meter-a"
+    }
+  ]
+}

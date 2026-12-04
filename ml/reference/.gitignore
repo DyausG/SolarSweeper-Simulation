@@ -1,0 +1,24 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+data/
+runs/
+demo_output/
+Ultralytics/
+.ultralytics/
+*.pt
+*.pth
+*.log
+
+# Track only the final production model weights for handoff
+!best_nano.pt
+!best_nano.torchscript
+!mobilenet_binary_best.pth
+!mobilenet_binary_traced.pt
+
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db

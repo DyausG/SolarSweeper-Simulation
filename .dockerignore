@@ -12,3 +12,8 @@ simulation/demo
 simulation/plans
 simulation/reports
 design-baseline/hardware-v1/verification
+daemon/build
+dashboard/dist
+ml/reference/runs
+ml/reference/demo_output
+ml/reference/.ultralytics

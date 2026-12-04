@@ -8,7 +8,6 @@ images and dependencies. The project images are built locally.
 From the root of this repository:
 
 ```sh
-git submodule update --init --recursive
 docker compose up --build --wait
 ```
 
@@ -39,9 +38,9 @@ SCN-A03. The dashboard database is a named volume and survives
 
 Run the same build and smoke test on Windows x64 with Docker Desktop, Intel
 and Apple Silicon macOS with Docker Desktop, and x64 Linux with Docker
-Engine. Record the outputs of `git rev-parse HEAD`, `git submodule status`,
+Engine. Record the outputs of `git rev-parse HEAD`,
 `docker compose images`, and the smoke test for each host. Both image
-architectures use the same upstream revisions and model checksums.
+architectures use the same source revisions and model checksums.
 
 To check clean, glare, and occlusion profiles, set `SOLAR_SIM_SCENARIO` to
 `SCN-A01`, `SCN-B01`, or `SCN-B03` on the host, then run:
@@ -58,16 +57,24 @@ can be run with `docker compose restart mqtt` and
 `docker compose restart dashboard`. Verify that the dashboard reconnects and
 the run history persists.
 
-## Dependency changes
+## Unified layout and dependency changes
 
-Gitlinks in `integration/vendor/` pin the upstream sources. Integration
-patches are applied during builds and can be checked with `git apply --check`
-from the respective submodule. The Dockerfile pins the image manifests, the
-Debian source file pins its package snapshot, and `integration/locks/` pins
-Python distributions by hash. After changing a native dependency, update the
-corresponding commit in the daemon patch. The NumPy, Pillow, and ONNX
-inference used to generate the gate profile are separate from the C++
-daemon's pinned ONNX Runtime SDK. Inspect the generated profile with
+This branch vendors all Solar Sweeper components directly into the repository
+with integration adjustments applied in place (no Git submodules or build-time
+patches):
+
+- `daemon/` — C++ Edge Daemon (`https://github.com/RitwikGupta-0501/Solar-Sweeper-Edge-Daemon.git` @ `dfe057c6a0bfb2bdfab7b12c6acec62eca76d223`)
+- `dashboard/` — Capstone React + FastAPI dashboard (`https://github.com/rohanmalhotracodes/Capstone.git` @ `0eea7ff0501badd5e571c1d49b0d0d5974c4062f`)
+- `ml/edge-inference/` — INT8 ONNX weights & export package (`https://github.com/MiffyTheHuman/solar-panel-edge-inference.git` @ `6b7777d54606762770145577eac303ceca059214`)
+- `ml/reference/` — PyTorch reference pipeline, source weights, and test clips (`https://github.com/vanshbhasin100/autonomous-solar-panel-cleaning-module.git` @ `f95d2c3ab15147f5768264a77bae119330bcb5d2`)
+- `simulation/` — EC01 physics, virtual Pico SIL, SIM2 camera, and engineering workbench
+- `design-baseline/` — HW-V1-A/EC01 mechanical, electrical, and telemetry baseline
+
+The Dockerfile pins the base image manifests, the Debian source file pins its
+package snapshot, and `integration/locks/` pins Python distributions by hash.
+Native C++ dependencies are pinned by commit in `daemon/CMakeLists.txt`. The
+NumPy, Pillow, and ONNX inference used to generate the gate profile are separate
+from the C++ daemon's pinned ONNX Runtime SDK. Inspect the generated profile with
 `docker compose exec -T sim-edge cat /opt/edge/vision-profile.json`.
 
 The packaged desktop stack uses EC01 sector-stepped operation so the daemon
