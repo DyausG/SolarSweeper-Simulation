@@ -57,6 +57,7 @@ WORKDIR /app
 COPY integration/locks/dashboard.txt /tmp/dashboard.txt
 RUN python -m pip install --no-cache-dir --require-hashes -r /tmp/dashboard.txt
 COPY integration/vendor/dashboard/backend/*.py integration/vendor/dashboard/backend/demo.json ./backend/
+COPY integration/vendor/dashboard/backend/datasets ./backend/datasets/
 COPY --from=dashboard-build /app/dist ./dist/
 COPY integration/ec01-registry.json integration/smoke.py ./
 CMD ["python", "-m", "uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]

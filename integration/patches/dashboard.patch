@@ -1,6 +1,6 @@
 --- a/src/hooks/useSolarData.tsx
 +++ b/src/hooks/useSolarData.tsx
-@@ -140,7 +140,7 @@
+@@ -147,7 +147,7 @@
      try {
        const result = await api<RobotCommand>(`/robots/${encodeURIComponent(id)}/commands/${action}`, { method: "POST" });
        if (result.status === "Confirmed") {
