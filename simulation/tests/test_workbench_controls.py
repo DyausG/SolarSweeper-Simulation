@@ -5,7 +5,10 @@ from concurrent.futures import ThreadPoolExecutor
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
+import numpy as np
+
 from simulation.cloud.broker_backend import create_server
+from simulation.edge.camera_synth import SyntheticOverheadCamera
 
 
 class WorkbenchControls(unittest.TestCase):
@@ -81,3 +84,10 @@ class WorkbenchControls(unittest.TestCase):
         self.assertTrue(state["stop_status"]["outputs_confirmed"])
         self.assertNotEqual(state["safety_snapshot"]["session_id"], "0")
         self.assertFalse(state["hardware"]["k1_energized"])
+
+    def test_viewer_capture_does_not_advance_perception_rng(self):
+        reference = SyntheticOverheadCamera(self.twin.cfg, self.twin.spec.seed)
+        self.twin.step_once()
+        self.assertIsNone(self.twin.daemon.last_vision)
+        env, phys = self.twin.env, self.twin.phys
+        np.testing.assert_array_equal(reference.capture(env, phys), self.twin.daemon.camera.capture(env, phys))

@@ -18,6 +18,8 @@ from typing import Any, Callable
 from urllib.parse import parse_qs, urlparse
 from uuid import uuid4
 
+from simulation.edge.camera_synth import SyntheticOverheadCamera
+from simulation.edge.vision import SolarVisionPipeline
 from simulation.sim.config import SIM_ROOT, load_baseline_config
 from simulation.sim.scenarios import FleetLoad, SCENARIO_CATALOGUE, ScenarioTimeline, build_simulation_stack
 
@@ -412,6 +414,8 @@ class DigitalTwinOrchestrator:
             spec, cfg=self.cfg, telemetry_callback=self._publish_telemetry,
             cache_path=Path(self._cache_dir.name) / f"world-{self._world_revision}.jsonl",
         )
+        self._display_camera = SyntheticOverheadCamera(self.cfg, seed=spec.seed)
+        self._preview_vision = SolarVisionPipeline(self.cfg, self._display_camera)
 
         if getattr(self, "_pty_bridge", None) is not None:
             self._pty_bridge.pico = self.pico
@@ -424,12 +428,14 @@ class DigitalTwinOrchestrator:
             self._cam_srv.phys = self.phys
 
         self._apply_panel_style_locked()
-        # Render initial camera frame for dashboard visibility even before start
-        rgb = self.daemon.camera.capture(self.env, self.phys)
-        self.daemon.last_camera_b64 = self.daemon.camera.frame_to_base64_png(rgb)
-        self._live_camera_b64 = self.daemon.last_camera_b64
-        self.daemon.last_vision = self.daemon.vision.inspect(rgb, self.phys.x_mm, 0)
+        self._refresh_preview_locked()
         self._event("Loaded " + spec.scenario_id)
+
+    def _refresh_preview_locked(self) -> None:
+        rgb = self._display_camera.capture(self.env, self.phys)
+        self._preview_camera_b64 = self._display_camera.frame_to_base64_png(rgb)
+        self._live_camera_b64 = self._preview_camera_b64
+        self._preview_report = self._preview_vision.inspect(rgb, self.phys.x_mm, 0)
 
     def _event(self, message: str) -> None:
         self._events.append({"time_s": round(self._sim_s, 2), "message": message})
@@ -501,9 +507,9 @@ class DigitalTwinOrchestrator:
             quiet_since = self._settled_since_s
             rest_observed = phase == "idle" or (quiet_since is not None and self._sim_s - quiet_since >= 0.1 - 1e-9)
             if self._motion_inhibited() and rest_observed and (fleet is None or fleet.settled):
-                actions.update(("reset", "load_scenario", "panel_image"))
+                actions.update(("reset", "load_scenario"))
                 if phase == "idle":
-                    actions.add("start")
+                    actions.update(("start", "panel_image"))
                     if self.spec.fleet_stress_nodes == 1:
                         actions.add("inject_fault")
                 else:
@@ -520,7 +526,7 @@ class DigitalTwinOrchestrator:
     def _apply_panel_style_locked(self) -> None:
         img_path = PANEL_IMAGE_ASSETS.get(getattr(self, "selected_panel_style", "mono"))
         path_str = str(img_path) if (img_path is not None and img_path.exists()) else None
-        for cam in (self.daemon.camera, getattr(getattr(self, "_cam_srv", None), "camera", None)):
+        for cam in (self.daemon.camera, self._display_camera, getattr(getattr(self, "_cam_srv", None), "camera", None)):
             if cam is not None and hasattr(cam, "set_custom_panel_image"):
                 cam.set_custom_panel_image(path_str)
 
@@ -531,19 +537,7 @@ class DigitalTwinOrchestrator:
             self._require_locked("panel_image")
             self.selected_panel_style = style_id
             self._apply_panel_style_locked()
-            rgb = self.daemon.camera.capture(self.env, self.phys)
-            self.daemon.last_camera_b64 = self.daemon.camera.frame_to_base64_png(rgb)
-            self._live_camera_b64 = self.daemon.last_camera_b64
-            if not self.external_daemon:
-                self.daemon.last_vision = self.daemon.vision.inspect(rgb, self.phys.x_mm, int(self._sim_s * 1000))
-            self._cached_cam_b64 = self.daemon.last_camera_b64
-            cam_srv = getattr(self, "_cam_srv", None)
-            if cam_srv is not None:
-                cam_srv.latest_rgb = rgb
-                cam_srv.latest_frame_id = getattr(cam_srv, "latest_frame_id", 0) + 1
-                self._cached_cam_fid = cam_srv.latest_frame_id
-            else:
-                self._cached_cam_fid = -1
+            self._refresh_preview_locked()
             self._event("Panel input changed to " + style_id)
 
     def load_scenario(self, scenario_id: str) -> None:
@@ -705,8 +699,8 @@ class DigitalTwinOrchestrator:
         wall_s = time.monotonic()
         if not self.external_daemon and wall_s >= self._next_camera_wall_s:
             self._next_camera_wall_s = wall_s + 0.2
-            rgb = self.daemon.camera.capture(self.env, self.phys)
-            self._live_camera_b64 = self.daemon.camera.frame_to_base64_png(rgb)
+            rgb = self._display_camera.capture(self.env, self.phys)
+            self._live_camera_b64 = self._display_camera.frame_to_base64_png(rgb)
 
         if self._last_phase != self.daemon.fsm_state:
             self._last_phase = self.daemon.fsm_state
@@ -772,7 +766,7 @@ class DigitalTwinOrchestrator:
             env_m = self.env.metrics()
             phys_s = self.phys.snapshot()
             hw_s = self.hw.snapshot()
-            vision_d = self.daemon.last_vision.to_dict() if self.daemon.last_vision else None
+            vision_d = (self.daemon.last_vision or self._preview_report).to_dict()
             fsm_state = self.daemon.fsm_state
             fault_code: str | None = self.daemon._last_error_code
             fault_reason: str | None = None
@@ -783,6 +777,7 @@ class DigitalTwinOrchestrator:
             pending_cam = None
             if self.external_daemon:
                 sim_time_s = self.phys.sim_time_s
+                fsm_state = "UNOBSERVED"
                 cam_srv = getattr(self, "_cam_srv", None)
                 if include_camera and cam_srv is not None and cam_srv.latest_rgb is not None:
                     fid = cam_srv.latest_frame_id
@@ -855,6 +850,8 @@ class DigitalTwinOrchestrator:
                 "events": list(self._events),
                 "passes_completed": self.daemon.metrics.passes_completed,
                 "telemetry_replayed": self.daemon.metrics.replayed_telemetry_count,
+                "serial_noise_rate": self.daemon.serial.packet_error_rate if not self.external_daemon else None,
+                "serial_retries": self.daemon.serial.retries if not self.external_daemon else None,
                 "fleet_workload": ({"nodes": len(self._fleet_load.nodes),
                     "messages": self._fleet_load.telemetry_count if self._fleet_load.finished
                         else sum(node.metrics.telemetry_count for node in self._fleet_load.nodes),
@@ -932,10 +929,10 @@ class DigitalTwinOrchestrator:
                 if world is not None and world != self._world_revision:
                     return None
                 if inspection and inspected_at is not None and (
-                    not self.daemon.last_vision or self.daemon.last_vision.timestamp_ms != inspected_at
+                    (self.daemon.last_vision or self._preview_report).timestamp_ms != inspected_at
                 ):
                     return None
-                encoded = self.daemon.last_camera_b64 if inspection else self._live_camera_b64
+                encoded = (self.daemon.last_camera_b64 or self._preview_camera_b64) if inspection else self._live_camera_b64
         if not encoded:
             return None
         if "," in encoded:
