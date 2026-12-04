@@ -162,6 +162,7 @@ class SolarPanelEnvironment:
         wet_mask: int,
         pump_flows_mL_s: list[float],
         dt_s: float,
+        gantry_v_mm_s: float = 0.0,
     ) -> None:
         """Advance fluid evaporation, water deposition, and empirical roller scrubbing."""
         # 1. Deposit any active zone spray
@@ -173,6 +174,8 @@ class SolarPanelEnvironment:
 
         # 3. Roller contact scrubbing over contact band [x - 14 mm, x + 14 mm]
         if head_lifted or contact_force_N <= 0.2 or dt_s <= 0.0:
+            return
+        if abs(roller_rpm) <= 0.1 and abs(gantry_v_mm_s) <= 0.1:
             return
         if roller_x_mm < -15.0 or roller_x_mm > self.cfg.travel_mm + 15.0:
             return
@@ -186,7 +189,10 @@ class SolarPanelEnvironment:
 
         # Normalized mechanical contact & rotation factor (empirical assumption requiring coupon validation)
         force_factor = min(max(contact_force_N / max(self.cfg.contact_target_N, 1.0), 0.2), 2.0)
-        spin_factor = 0.25 + 0.95 * (abs(roller_rpm) / 20.0)
+        if abs(roller_rpm) > 0.1:
+            spin_factor = 0.25 + 0.95 * (abs(roller_rpm) / 20.0)
+        else:
+            spin_factor = 0.20 * min(abs(gantry_v_mm_s) / max(self.cfg.speed_mm_s, 1.0), 1.0)
         contact_profile = np.exp(-0.5 * ((self.x_centers[band_mask] - roller_x_mm) / 8.0) ** 2)[:, None]
 
         # Loose dust: effectively removed by dry or wet roller pass (rate ~ 3.8 s^-1 at nominal pass)
@@ -248,10 +254,12 @@ class SolarPanelEnvironment:
         d_sub = self.dust_grid[::4, ::4]
         s_sub = self.stubborn_grid[::4, ::4]
         w_sub = self.water_grid[::4, ::4]
+        v_sub = self.visited_mask[::4, ::4]
         return {
             "nx": int(d_sub.shape[0]),
             "ny": int(d_sub.shape[1]),
             "dust": np.round(d_sub, 3).tolist(),
             "stubborn": np.round(s_sub, 3).tolist(),
             "water": np.round(w_sub, 3).tolist(),
+            "visited": v_sub.astype(int).tolist(),
         }

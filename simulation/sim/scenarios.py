@@ -513,7 +513,7 @@ SCENARIO_CATALOGUE: dict[str, ScenarioSpec] = {
             PatchSpec(x_mm=350.0, y_mm=110.0, radius_mm=45.0, stubborn=0.92),
             PatchSpec(x_mm=850.0, y_mm=520.0, radius_mm=45.0, stubborn=0.92),
         ],
-        max_passes=2, evaluator=_eval_a04,
+        max_passes=2, max_sim_s=220.0, evaluator=_eval_a04,
     ),
     "SCN-B01": ScenarioSpec(
         scenario_id="SCN-B01", group="B", name="Sun Glare & Diagonal Reflection",

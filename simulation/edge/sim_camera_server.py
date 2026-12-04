@@ -65,6 +65,8 @@ class SimCameraSocketServer:
         self._clients: list[socket.socket] = []
         self._clients_lock = threading.Lock()
         self.frame_id: int = 0
+        self.latest_rgb: Any = None
+        self.latest_frame_id: int = 0
 
     def start(self) -> None:
         if self.socket_path.exists():
@@ -85,6 +87,16 @@ class SimCameraSocketServer:
         next_frame = time.monotonic()
         t0_ns = time.monotonic_ns()
 
+        # Warm up renderer (e.g. MuJoCo OpenGL/GLFW context) on this thread before clients connect
+        with (self._lock if self._lock is not None else contextlib.nullcontext()):
+            warm_env = self.env
+            warm_phys = self.phys
+        try:
+            self.latest_rgb = self.camera.capture(warm_env, warm_phys)
+            self.latest_frame_id = 0
+        except Exception:
+            pass
+
         while self._running.is_set() and self._srv_sock is not None:
             try:
                 cli, _ = self._srv_sock.accept()
@@ -102,10 +114,37 @@ class SimCameraSocketServer:
                 with self._clients_lock:
                     clients = list(self._clients)
                 if clients:
+                    from types import SimpleNamespace
+
                     ctx = self._lock if self._lock is not None else contextlib.nullcontext()
                     with ctx:
-                        rgb = self.camera.capture(self.env, self.phys)
+                        env_snap = SimpleNamespace(
+                            NX=self.env.NX,
+                            NY=self.env.NY,
+                            CELL_MM=self.env.CELL_MM,
+                            dust_grid=self.env.dust_grid.copy(),
+                            stubborn_grid=self.env.stubborn_grid.copy(),
+                            water_grid=self.env.water_grid.copy(),
+                            visited_mask=self.env.visited_mask.copy(),
+                            shadow_mask_type=self.env.shadow_mask_type,
+                            glare_enabled=self.env.glare_enabled,
+                            glare_intensity=self.env.glare_intensity,
+                            glare_angle_deg=self.env.glare_angle_deg,
+                            ambient_brightness=self.env.ambient_brightness,
+                            lens_occlusion=self.env.lens_occlusion,
+                            lens_blob_center_px=self.env.lens_blob_center_px,
+                            lens_blob_radius_px=self.env.lens_blob_radius_px,
+                        )
+                        phys_snap = SimpleNamespace(
+                            x_mm=self.phys.x_mm,
+                            head_pivot_deg=self.phys.head_pivot_deg,
+                            roller_angle_rad=self.phys.roller_angle_rad,
+                            shaft_angle_rad=self.phys.shaft_angle_rad,
+                        )
+                    rgb = self.camera.capture(env_snap, phys_snap)  # type: ignore[arg-type]
                     self.frame_id += 1
+                    self.latest_rgb = rgb
+                    self.latest_frame_id = self.frame_id
                     now_ns = time.monotonic_ns()
                     pkt = pack_sim2_frame(
                         rgb.tobytes(),

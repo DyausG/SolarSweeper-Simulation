@@ -2,13 +2,13 @@
   "system": {
     "log_level": "info",
     "simulation_mode": true,
-    "time_scale": 1.0,
+    "time_scale": 0.25,
     "total_sectors": 6,
     "queue_capacity_hint": 1024,
-    "boot_timeout_ms": 30000,
+    "boot_timeout_ms": 60000,
     "boot_max_retries": 3,
-    "clean_timeout_ms": 20000,
-    "operation_mode": "sector_stepped",
+    "clean_timeout_ms": 60000,
+    "operation_mode": "continuous_sweep",
     "inspection_timeout_ms": 5000,
     "sweep_dedup_distance_mm": 150.0,
     "sweep_dedup_cooldown_ms": 1500

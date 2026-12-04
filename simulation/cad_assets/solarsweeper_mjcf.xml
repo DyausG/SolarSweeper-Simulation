@@ -31,7 +31,7 @@
       <geom type="mesh" mesh="applicator_bar" rgba="0.2 0.75 0.95 1" contype="0" conaffinity="0"/>
 
       <body name="cleaning_head" pos="0.060000 0.0 0.024000">
-        <joint name="head_lift" type="hinge" axis="0 1 0" range="-0.20 0.05" stiffness="10.8" damping="0.8"/>
+        <joint name="head_lift" type="hinge" axis="0 1 0" range="-0.05 0.20" stiffness="10.8" damping="0.8"/>
         <geom type="mesh" mesh="cleaning_head" material="alu_mat" contype="0" conaffinity="0"/>
 
         <body name="roller_brush" pos="-0.060000 0.0 0.0">

@@ -14,12 +14,45 @@ from simulation.sim.environment import SolarPanelEnvironment
 from simulation.sim.physics_3d import GantryPhysics3D
 
 
+def load_rgb_image_resized(image_path: str, width: int, height: int) -> np.ndarray:
+    """Load an RGB image (preferring sibling .npy for zero-PIL runtime) and resize to (height, width, 3) float32."""
+    from pathlib import Path
+
+    p = Path(image_path)
+    npy_p = p.with_suffix(".npy")
+    if npy_p.exists():
+        arr = np.load(npy_p).astype(np.float32)
+    elif p.suffix.lower() == ".npy":
+        arr = np.load(p).astype(np.float32)
+    else:
+        from PIL import Image
+
+        img = Image.open(p).convert("RGB").resize((width, height), Image.Resampling.BILINEAR)
+        return np.asarray(img, dtype=np.float32)
+
+    sh, sw, _ = arr.shape
+    if sh == height and sw == width:
+        return arr
+    # Pure-numpy bilinear resize
+    ys = np.linspace(0.0, sh - 1.0, height, dtype=np.float32)
+    xs = np.linspace(0.0, sw - 1.0, width, dtype=np.float32)
+    y0 = np.floor(ys).astype(np.int32)
+    x0 = np.floor(xs).astype(np.int32)
+    y1 = np.minimum(y0 + 1, sh - 1)
+    x1 = np.minimum(x0 + 1, sw - 1)
+    wy = (ys - y0)[:, None, None]
+    wx = (xs - x0)[None, :, None]
+    top = arr[y0[:, None], x0[None, :]] * (1.0 - wx) + arr[y0[:, None], x1[None, :]] * wx
+    bot = arr[y1[:, None], x0[None, :]] * (1.0 - wx) + arr[y1[:, None], x1[None, :]] * wx
+    return (top * (1.0 - wy) + bot * wy).astype(np.float32)
+
+
 def encode_png_rgb(rgb: np.ndarray) -> bytes:
     """Encode a HxWx3 uint8 RGB numpy array into PNG bytes using pure stdlib zlib."""
     h, w, c = rgb.shape
     assert c == 3
     raw = b"".join(b"\x00" + rgb[y].tobytes() for y in range(h))
-    compressed = zlib.compress(raw, level=4)
+    compressed = zlib.compress(raw, level=1)
 
     def chunk(tag: bytes, data: bytes) -> bytes:
         crc = zlib.crc32(tag + data) & 0xFFFFFFFF
@@ -65,7 +98,39 @@ class SyntheticOverheadCamera:
             & (self.wy_grid <= 315.0)
         )
         # Precompute normalized base solar cell background image
-        self._base_frame = self._build_static_background()
+        self._default_base_frame = self._build_static_background()
+        self._base_frame = self._default_base_frame
+        self._custom_clean_frame: np.ndarray | None = None
+        self._custom_panel_image_path: str | None = None
+
+    def set_custom_panel_image(self, image_path: str | None) -> None:
+        """Override the panel ROI in the synthetic overhead frame with a real image, or None to restore default."""
+        from pathlib import Path
+
+        norm = str(image_path) if image_path else None
+        if norm == self._custom_panel_image_path:
+            return
+        self._custom_panel_image_path = norm
+        if not norm:
+            self._base_frame = self._default_base_frame
+            self._custom_clean_frame = None
+            return
+        b = self.panel_roi_bounds_px()
+        roi_w = b["x1"] - b["x0"] + 1
+        roi_h = b["y1"] - b["y0"] + 1
+        resized = load_rgb_image_resized(norm, roi_w, roi_h)
+        base = self._default_base_frame.copy()
+        base[b["y0"] : b["y1"] + 1, b["x0"] : b["x1"] + 1] = resized
+        self._base_frame = base
+
+        clean_p = Path(norm).with_name(Path(norm).stem + "_clean" + Path(norm).suffix)
+        if clean_p.exists() or clean_p.with_suffix(".npy").exists():
+            c_resized = load_rgb_image_resized(str(clean_p), roi_w, roi_h)
+            c_base = self._default_base_frame.copy()
+            c_base[b["y0"] : b["y1"] + 1, b["x0"] : b["x1"] + 1] = c_resized
+            self._custom_clean_frame = c_base
+        else:
+            self._custom_clean_frame = None
 
     def _build_static_background(self) -> np.ndarray:
         img = np.full((self.HEIGHT, self.WIDTH, 3), [34, 38, 46], dtype=np.float32)
@@ -109,17 +174,27 @@ class SyntheticOverheadCamera:
         stub_px = env.stubborn_grid[ix, iy]
         wet_px = env.water_grid[ix, iy]
 
-        # Overlay water sheen (cool cyan tint)
-        w_alpha = np.clip(wet_px * 0.45, 0.0, 0.50)[..., None] * self.panel_mask[..., None]
-        frame = frame * (1.0 - w_alpha) + np.array([56, 189, 248], dtype=np.float32) * w_alpha
+        if self._custom_panel_image_path is not None:
+            visited = getattr(env, "visited_mask", None)
+            if visited is not None and np.any(visited):
+                clean_target = self._custom_clean_frame if self._custom_clean_frame is not None else self._default_base_frame
+                vis_px = visited[ix, iy].astype(np.float32) * self.panel_mask
+                vis_alpha = vis_px[..., None]
+                frame = frame * (1.0 - vis_alpha) + clean_target * vis_alpha
+            w_alpha = np.clip(wet_px * 0.45, 0.0, 0.50)[..., None] * self.panel_mask[..., None]
+            frame = frame * (1.0 - w_alpha) + np.array([56, 189, 248], dtype=np.float32) * w_alpha
+        else:
+            # Overlay water sheen (cool cyan tint)
+            w_alpha = np.clip(wet_px * 0.45, 0.0, 0.50)[..., None] * self.panel_mask[..., None]
+            frame = frame * (1.0 - w_alpha) + np.array([56, 189, 248], dtype=np.float32) * w_alpha
 
-        # Overlay loose atmospheric dust (warm tan/beige haze)
-        d_alpha = np.clip(dust_px * 0.88, 0.0, 0.90)[..., None] * self.panel_mask[..., None]
-        frame = frame * (1.0 - d_alpha) + np.array([194, 174, 138], dtype=np.float32) * d_alpha
+            # Overlay loose atmospheric dust (warm tan/beige haze)
+            d_alpha = np.clip(dust_px * 0.88, 0.0, 0.90)[..., None] * self.panel_mask[..., None]
+            frame = frame * (1.0 - d_alpha) + np.array([194, 174, 138], dtype=np.float32) * d_alpha
 
-        # Overlay stubborn bio-matter / bird drops (high-contrast brownish/ochre spots)
-        s_alpha = np.clip(stub_px * 0.96, 0.0, 0.96)[..., None] * self.panel_mask[..., None]
-        frame = frame * (1.0 - s_alpha) + np.array([128, 86, 44], dtype=np.float32) * s_alpha
+            # Overlay stubborn bio-matter / bird drops (high-contrast brownish/ochre spots)
+            s_alpha = np.clip(stub_px * 0.96, 0.0, 0.96)[..., None] * self.panel_mask[..., None]
+            frame = frame * (1.0 - s_alpha) + np.array([128, 86, 44], dtype=np.float32) * s_alpha
 
         # Render moving gantry bridge (world X = 150 + phys.x_mm)
         bridge_wx = 150.0 + phys.x_mm

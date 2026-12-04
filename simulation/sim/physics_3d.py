@@ -88,7 +88,7 @@ class GantryPhysics3D:
         self.belt_tight_N = self.cfg.belt_pretension_N
         self.belt_slack_N = self.cfg.belt_pretension_N
         self.head_lifted = head_lifted
-        self.head_pivot_deg = -math.degrees(math.asin(self.cfg.roller_manual_lift_mm / self.cfg.head_pivot_arm_mm)) if head_lifted else 0.0
+        self.head_pivot_deg = math.degrees(math.asin(self.cfg.roller_manual_lift_mm / self.cfg.head_pivot_arm_mm)) if head_lifted else 0.0
         self.roller_rpm = 0.0
         self.roller_angle_rad = 0.0
         self.normal_contact_N = 0.0 if head_lifted else self.cfg.contact_target_N
@@ -151,7 +151,7 @@ class GantryPhysics3D:
         self.roller_angle_rad += (self.roller_rpm * 2.0 * math.pi / 60.0) * dt_s
 
         if self.head_lifted:
-            self.head_pivot_deg = -math.degrees(math.asin(cfg.roller_manual_lift_mm / cfg.head_pivot_arm_mm))
+            self.head_pivot_deg = math.degrees(math.asin(cfg.roller_manual_lift_mm / cfg.head_pivot_arm_mm))
             self.normal_contact_N = 0.0
             self.roller_torque_Nm = 0.0
         else:

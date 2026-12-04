@@ -129,16 +129,13 @@ class HardwarePlant:
         if self.faults.leak_at_s is not None and self.sim_time_s >= self.faults.leak_at_s:
             self.faults.leak_detected = True
 
-        # Watchdog freeze simulation (stop servicing WDI after trigger time)
-        if self.faults.watchdog_hang_at_s is None or self.sim_time_s < self.faults.watchdog_hang_at_s:
-            # Normal mainloop WDI pulse every ~20 ms
-            self.wd_timer_ms = min(self.wd_timer_ms, 20.0)
-        else:
-            self.wd_timer_ms += dt_ms
+        # Watchdog timer advances continuously; only real WDI falling edges reset it
+        self.wd_timer_ms += dt_ms
 
         if self.wd_timer_ms >= cfg.external_watchdog_max_ms:
             self.wd_health = False
             self.pico_reset_triggered = True
+            self.wd_timer_ms = 0.0
 
         # Hard safety chain (NC mushroom E-stop + 4 NC hard overtravel switches + WD)
         self.apply_output_permissions(phys, arm_cmd, wet_mask)
