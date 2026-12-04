@@ -153,8 +153,8 @@ def run_all_scenarios(report_dir: Path = Path(".artifacts/scenarios")) -> int:
     return 0 if failed == 0 else 1
 
 
-def start_native_bridge(orch: Any, args: argparse.Namespace, daemon_bin: Path, resources: ExitStack) -> None:
-    """Connect the external daemon to a private virtual controller, camera and broker."""
+def start_native_bridge(orch: Any, args: argparse.Namespace, daemon_bin: Path, resources: ExitStack) -> Any:
+    """Connect the daemon to the virtual controller, camera, and selected broker."""
     import subprocess
     import tempfile
 
@@ -165,10 +165,12 @@ def start_native_bridge(orch: Any, args: argparse.Namespace, daemon_bin: Path, r
 
     # Use short, per-instance paths for AF_UNIX and never reuse a stale PTY.
     ipc = Path(resources.enter_context(tempfile.TemporaryDirectory(prefix="ss-ec01-", dir="/tmp")))
-    broker = ManagedMqttBroker()
-    resources.callback(broker.stop)
-    mqtt_port = broker.start()
-    gateway = MqttGateway(orch.repo, broker_host="127.0.0.1", broker_port=mqtt_port)
+    mqtt_host, mqtt_port = args.mqtt_host, args.mqtt_port
+    if mqtt_host is None:
+        broker = ManagedMqttBroker()
+        resources.callback(broker.stop)
+        mqtt_host, mqtt_port = "127.0.0.1", broker.start()
+    gateway = MqttGateway(orch.repo, broker_host=mqtt_host, broker_port=mqtt_port)
     resources.callback(gateway.stop)
     gateway.start()
     orch.mqtt_gateway = gateway
@@ -201,12 +203,22 @@ def start_native_bridge(orch: Any, args: argparse.Namespace, daemon_bin: Path, r
     orch._cam_srv = cam_srv
 
     config = json.loads((SIM_ROOT / "config" / "daemon.sim.ec01.json").read_text(encoding="utf-8"))
+    if args.native_operation_mode:
+        config["system"]["operation_mode"] = args.native_operation_mode
+        if args.native_operation_mode == "sector_stepped":
+            config["system"]["time_scale"] = 1.0
     config["serial"]["device_path"] = str(pty_link)
     config["camera"]["sim_socket_path"] = str(cam_sock)
-    config["mqtt"]["broker_port"] = mqtt_port
+    config["mqtt"].update(broker_host=mqtt_host, broker_port=mqtt_port)
     config["mqtt"]["cache_path"] = str(ipc / "telemetry.json")
+    profile = {}
+    if args.vision_profile:
+        profile = json.loads(args.vision_profile.read_text(encoding="utf-8"))
     config["vision"]["enable_gatekeeper"] = not args.no_gatekeeper
-    config["vision"]["gatekeeper_threshold"] = args.gatekeeper_threshold
+    config["vision"]["gatekeeper_threshold"] = (
+        args.gatekeeper_threshold if args.gatekeeper_threshold is not None else profile.get("threshold", 0.05)
+    )
+    config["vision"]["gatekeeper_diagnostic_only"] = profile.get("diagnostic_only", False)
     config_path = ipc / "daemon.json"
     config_path.write_text(json.dumps(config, indent=2), encoding="utf-8")
 
@@ -223,7 +235,9 @@ def start_native_bridge(orch: Any, args: argparse.Namespace, daemon_bin: Path, r
             process.wait()
 
     resources.callback(stop_daemon)
-    print(f"Native daemon attached to virtual hardware (MQTT={broker.backend_kind}:{mqtt_port})")
+    orch._native_process = process
+    print(f"Native daemon attached to virtual hardware (MQTT={mqtt_host}:{mqtt_port})")
+    return process
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -239,6 +253,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--serve", action="store_true", help="Start the live Digital Twin WebGL & MQTT/REST backend")
     parser.add_argument("--host", type=str, default="127.0.0.1", help="HTTP bind host for --serve")
     parser.add_argument("--port", type=int, default=8080, help="HTTP bind port for --serve")
+    parser.add_argument("--mqtt-host", help="Use an existing broker in C++ mode")
+    parser.add_argument("--mqtt-port", type=int, default=1883, help="Port of the existing broker")
     parser.add_argument(
         "--daemon-mode",
         choices=["python", "cpp"],
@@ -254,9 +270,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--gatekeeper-threshold",
         type=float,
-        default=0.05,
         help="Stage-1 gatekeeper threshold when --daemon-mode cpp is active",
     )
+    parser.add_argument("--vision-profile", type=Path, help="Calibrated C++ vision profile")
+    parser.add_argument("--native-operation-mode", choices=("sector_stepped", "continuous_sweep"),
+                        help="Override the C++ daemon operation mode")
     parser.add_argument(
         "--no-gatekeeper",
         action="store_true",
@@ -264,6 +282,10 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     args = parser.parse_args(argv)
+    if not 1 <= args.mqtt_port <= 65535:
+        parser.error("--mqtt-port must be between 1 and 65535")
+    if args.gatekeeper_threshold is not None and not 0 <= args.gatekeeper_threshold <= 1:
+        parser.error("--gatekeeper-threshold must be between 0 and 1")
 
     if args.export_cad:
         stats = export_all()
@@ -291,7 +313,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.serve:
         from simulation.cloud.broker_backend import create_server
 
-        sid = (args.scenario or "SCN-A03").strip().upper()
+        sid = (args.scenario or os.environ.get("SOLAR_SIM_SCENARIO", "SCN-A03")).strip().upper()
         if sid not in SCENARIO_CATALOGUE:
             parser.error(f"unknown scenario {sid}; use --list-scenarios")
         if args.daemon_mode == "cpp" and os.name != "posix":
@@ -313,14 +335,27 @@ def main(argv: list[str] | None = None) -> int:
             )
             resources.callback(orch.close)
             resources.callback(server.server_close)
-            if native:
-                start_native_bridge(orch, args, daemon_bin, resources)
+            process = start_native_bridge(orch, args, daemon_bin, resources) if native else None
 
             url = f"http://{args.host}:{server.server_address[1]}/"
             print(f"SolarSweeper Digital Twin serving at {url} (initial scenario: {sid}, daemon={args.daemon_mode})")
             print("Press Ctrl+C to stop.")
             try:
-                server.serve_forever()
+                if process is None:
+                    server.serve_forever()
+                else:
+                    import signal
+
+                    def stop_server(_signum: int, _frame: Any) -> None:
+                        raise KeyboardInterrupt
+
+                    previous_handler = signal.signal(signal.SIGTERM, stop_server)
+                    resources.callback(signal.signal, signal.SIGTERM, previous_handler)
+                    server.timeout = 0.25
+                    while process.poll() is None:
+                        server.handle_request()
+                    print(f"Native daemon exited unexpectedly with code {process.returncode}", file=sys.stderr)
+                    return 1
             except KeyboardInterrupt:
                 print("\nShutting down Digital Twin server...")
         return 0

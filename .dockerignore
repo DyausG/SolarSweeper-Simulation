@@ -1,0 +1,14 @@
+.git
+**/.git
+.venv
+.artifacts
+**/__pycache__
+**/node_modules
+**/.pytest_cache
+**/.env
+**/.env.*
+**/*.sqlite*
+simulation/demo
+simulation/plans
+simulation/reports
+design-baseline/hardware-v1/verification

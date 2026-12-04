@@ -33,6 +33,7 @@ PANEL_IMAGE_ASSETS: dict[str, Path] = {
 PANEL_STYLES = frozenset(("mono", "poly", "halfcut", "thinfilm", *PANEL_IMAGE_ASSETS))
 FAULTS = ("stall", "belt_slip", "roller_jam", "low_water", "leak", "watchdog_hang", "crc_noise", "network_outage")
 TERMINAL = ("COMPLETED", "STOPPED", "ERROR", "EMERGENCY_STOP")
+NATIVE_STATUS_TIMEOUT_NS = 6_000_000_000
 
 
 class ControlError(ValueError):
@@ -252,16 +253,17 @@ class TelemetryRepository:
             self.conn.commit()
             return cur.rowcount > 0
 
-    def create_command_lifecycle(self, command_id: str, device_uid: str, command: str, reason: str = "") -> None:
+    def create_command_lifecycle(self, command_id: str, device_uid: str, command: str, reason: str = "") -> bool:
         now_ns = time.monotonic_ns()
         with self._lock:
-            self.conn.execute(
-                """INSERT OR REPLACE INTO command_lifecycle (
+            cursor = self.conn.execute(
+                """INSERT OR IGNORE INTO command_lifecycle (
                     command_id, device_uid, command, state, requested_at_ns, updated_at_ns, reason
                 ) VALUES (?, ?, ?, 'REQUESTED', ?, ?, ?)""",
                 (command_id, device_uid, command, now_ns, now_ns, reason),
             )
             self.conn.commit()
+            return cursor.rowcount > 0
 
     def update_command_lifecycle(self, command_id: str, new_state: str) -> None:
         now_ns = time.monotonic_ns()
@@ -395,7 +397,7 @@ class DigitalTwinOrchestrator:
         self.selected_panel_style = "mono"
         self.running = False
         self._job_logged = False
-        self._world_active = False
+        self._world_active = self.external_daemon
         self._world_paused = False
         self._settled_since_s: float | None = None
         self._settled_identity: tuple[int, int] | None = None
@@ -448,9 +450,54 @@ class DigitalTwinOrchestrator:
 
     def _native_status(self) -> tuple[str, int]:
         for rec in reversed(self.repo.recent_daemon_telemetry("SS-BOT-01", 80)):
-            if rec["topic"].endswith("telemetry/status"):
+            if (rec["topic"].endswith("telemetry/status")
+                    and rec["payload"].get("device_id") == "SS-BOT-01"):
                 return str(rec["payload"].get("state", "UNKNOWN")), int(rec["received_ns"])
         return "UNKNOWN", 0
+
+    def health(self) -> dict[str, bool]:
+        if not self.external_daemon:
+            return {"ready": self._thread is not None and self._thread.is_alive()}
+        process = getattr(self, "_native_process", None)
+        camera = getattr(self, "_cam_srv", None)
+        gateway = getattr(self, "mqtt_gateway", None)
+        now = time.monotonic_ns()
+        _, status_received = self._native_status()
+        checks = {
+            "daemon": process is not None and process.poll() is None,
+            "camera": bool(camera and camera.latest_capture_ns and now - camera.latest_capture_ns < 1_000_000_000),
+            "mqtt": bool(gateway and gateway.connected),
+            "status": bool(status_received and now - status_received < NATIVE_STATUS_TIMEOUT_NS),
+        }
+        return {"ready": all(checks.values()), **checks}
+
+    def _native_stop_status_locked(self, quiet_s: float) -> dict[str, Any]:
+        gateway = getattr(self, "mqtt_gateway", None)
+        bridge = getattr(self, "_pty_bridge", None)
+        record = gateway.active_stop() if gateway and hasattr(gateway, "active_stop") else None
+        requested = bool(record or (self._native_command and self._native_command[0] == "EMERGENCY_HALT"))
+        acknowledged = bool(record and record["acked_at_ns"] is not None)
+        observation = None
+        if acknowledged and bridge:
+            now = time.monotonic_ns()
+            observation = bridge.stop_observation(record["requested_at_ns"], now)
+            if observation and record["outputs_off_at_ns"] is None:
+                self.repo.update_command_lifecycle(record["command_id"], "OUTPUTS_OFF")
+            if observation and quiet_s >= 0.1 - 1e-9 and record["settled_at_ns"] is None:
+                self.repo.update_command_lifecycle(record["command_id"], "PHYSICALLY_SETTLED")
+        return {
+            "requested": requested,
+            "request_acknowledged": acknowledged,
+            "outputs_confirmed": observation is not None,
+            "confirmation": "OUTPUTS_OFF_CONFIRMED" if observation else ("REQUESTED" if requested else "NOT_REQUESTED"),
+            "source": "validated_serial_status" if observation else "unconfirmed",
+            "observed_at_ms": observation[0] if observation else None,
+            "observation_age_ms": observation[1] if observation else None,
+            "observation_identity": (
+                {"boot_id": str(self.pico.boot_id), "session_id": str(self.pico.session_id)} if observation else None
+            ),
+            "physical_rest_confirmed": False,
+        }
 
     def _interaction_locked(self) -> dict[str, Any]:
         fsm = self._fleet_outcome or self.daemon.fsm_state
@@ -461,10 +508,13 @@ class DigitalTwinOrchestrator:
             phase = "disconnected"
             if getattr(self, "mqtt_gateway", None) is not None:
                 actions.add("estop")
-            if received_ns and time.monotonic_ns() - received_ns < 1_500_000_000:
+            if received_ns and time.monotonic_ns() - received_ns < NATIVE_STATUS_TIMEOUT_NS:
                 if self._native_command is not None:
                     command, since = self._native_command
-                    if command == "START_CYCLE" and received_ns > since and native_state.lower() not in ("idle", "offline_idle"):
+                    if received_ns > since and (
+                        command == "START_CYCLE" and native_state.lower() not in ("idle", "offline_idle")
+                        or command == "EMERGENCY_HALT" and native_state.lower() in ("error", "hardware_fault")
+                    ):
                         self._native_command = None
                     else:
                         phase = "stopping" if command == "EMERGENCY_HALT" else "starting"
@@ -696,6 +746,10 @@ class DigitalTwinOrchestrator:
         elif self._settled_since_s is None:
             self._settled_since_s = self._sim_s
 
+        if self.external_daemon and getattr(self, "_pty_bridge", None) is not None:
+            quiet_s = self._sim_s - self._settled_since_s if self._settled_since_s is not None else 0.0
+            self._native_stop_status_locked(quiet_s)
+
         # The display camera is sampled at wall-clock cadence; accelerated physics
         # never waits on a burst of PNGs or overwrites the frame used for perception.
         wall_s = time.monotonic()
@@ -779,18 +833,7 @@ class DigitalTwinOrchestrator:
             pending_cam = None
             stop_status = self.daemon.stop_status()
             if self.external_daemon:
-                requested = self._native_command is not None and self._native_command[0] == "EMERGENCY_HALT"
-                stop_status = {
-                    **stop_status,
-                    "requested": requested,
-                    "request_acknowledged": False,
-                    "outputs_confirmed": False,
-                    "confirmation": "REQUESTED" if requested else "NOT_REQUESTED",
-                    "source": "unconfirmed",
-                    "observed_at_ms": None,
-                    "observation_age_ms": None,
-                    "observation_identity": None,
-                }
+                stop_status = self._native_stop_status_locked(quiet_s)
                 sim_time_s = self.phys.sim_time_s
                 fsm_state = "UNOBSERVED"
                 cam_srv = getattr(self, "_cam_srv", None)
@@ -809,7 +852,8 @@ class DigitalTwinOrchestrator:
                 recs = self.repo.recent_daemon_telemetry("SS-BOT-01", 30)
                 latest_det: dict[str, Any] | None = None
                 for rec in reversed(recs):
-                    if rec["topic"].endswith("telemetry/status") and time.monotonic_ns() - int(rec["received_ns"]) < 1_500_000_000:
+                    if (rec["topic"].endswith("telemetry/status") and rec["payload"].get("device_id") == "SS-BOT-01"
+                            and time.monotonic_ns() - int(rec["received_ns"]) < NATIVE_STATUS_TIMEOUT_NS):
                         fsm_state = str(rec["payload"].get("state", fsm_state))
                         break
                 if fsm_state.lower() in ("error", "hardware_fault"):
@@ -1043,6 +1087,9 @@ def make_http_handler(orchestrator: DigitalTwinOrchestrator) -> type[BaseHTTPReq
                 self._serve_static(DASHBOARD_DIR, path[len("/static/"):])
             elif path.startswith("/cad_assets/"):
                 self._serve_static(CAD_ASSETS_DIR, path[len("/cad_assets/"):])
+            elif path == "/healthz":
+                health = orchestrator.health()
+                self._send_json(health, HTTPStatus.OK if health["ready"] else HTTPStatus.SERVICE_UNAVAILABLE)
             elif path == "/api/state":
                 qs = parse_qs(parsed.query)
                 hdr_cam = self.headers.get("X-Include-Camera", "1")

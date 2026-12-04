@@ -98,6 +98,7 @@ class WorkbenchControls(unittest.TestCase):
         self.twin.stop_background_loop()
         self.twin.external_daemon = True
         self.twin.mqtt_gateway = Mock()
+        self.twin.mqtt_gateway.active_stop.return_value = None
         self.twin.mqtt_gateway.publish_command.return_value = "command-42"
         self.twin._native_status = lambda: ("running", time.monotonic_ns())
 

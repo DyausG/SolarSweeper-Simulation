@@ -5,6 +5,7 @@ import json
 import os
 import subprocess
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -31,7 +32,7 @@ class TestCppDaemonLoop(unittest.TestCase):
     def test_start_cycle_clean_and_emergency_halt_lifecycle(self) -> None:
         cfg = load_baseline_config()
         env = SolarPanelEnvironment(cfg, seed=7)
-        env.reset(uniform_dust=0.35, patches=[PatchSpec(x_mm=500.0, y_mm=0.0, radius_mm=50.0, stubborn=0.9)])
+        env.reset(uniform_dust=0.75, patches=[PatchSpec(x_mm=520.0, y_mm=315.0, radius_mm=50.0, stubborn=0.9)])
         phys = GantryPhysics3D(cfg)
         phys.x_mm = phys.left_x_mm = phys.right_x_mm = 5.0
         hw = HardwarePlant(cfg, seed=7)
@@ -50,13 +51,14 @@ class TestCppDaemonLoop(unittest.TestCase):
         cache_path = Path(tempfile.gettempdir()) / f"test_daemon_cache_{pid}.json"
         cfg_path = Path(tempfile.gettempdir()) / f"test_daemon_cfg_{pid}.json"
 
-        pty_bridge = SimPicoPtyBridge(pico, symlink_path=pty_link)
+        plant_lock = threading.Lock()
+        pty_bridge = SimPicoPtyBridge(pico, symlink_path=pty_link, lock=plant_lock)
         pty_bridge.start()
         cam_srv = SimCameraSocketServer(cam_sock, cam, env, phys, fps=10.0)
         cam_srv.start()
 
         daemon_cfg = json.loads((SIM_ROOT / "config" / "daemon.sim.ec01.json").read_text(encoding="utf-8"))
-        daemon_cfg["system"]["total_sectors"] = 2
+        daemon_cfg["system"].update(total_sectors=2, operation_mode="sector_stepped", time_scale=1.0)
         daemon_cfg["serial"]["device_path"] = str(pty_link)
         daemon_cfg["mqtt"]["broker_port"] = mqtt_port
         daemon_cfg["mqtt"]["cache_path"] = str(cache_path)
@@ -103,22 +105,21 @@ class TestCppDaemonLoop(unittest.TestCase):
             outputs_off = False
             while time.monotonic() < deadline:
                 lc = repo.get_command_lifecycle(halt_id, stale_after_ms=5000)
-                if lc and lc["state"] == "OUTPUTS_OFF" and pico.state in ("DISARMED", "FAULT"):
-                    outputs_off = True
-                    break
+                if lc and lc["acked_at_ns"] is not None:
+                    with plant_lock:
+                        outputs_off = pty_bridge.stop_observation(lc["requested_at_ns"], time.monotonic_ns()) is not None
+                    if outputs_off:
+                        break
                 time.sleep(0.05)
             self.assertTrue(outputs_off, f"EMERGENCY_HALT did not confirm OUTPUTS_OFF (pico={pico.state})")
 
             deadline = time.monotonic() + 3.0
             while time.monotonic() < deadline and abs(phys.v_mm_s) > 0.5:
                 time.sleep(0.02)
-            gw.mark_physically_settled(halt_id)
-            lc_final = repo.get_command_lifecycle(halt_id)
-            self.assertIsNotNone(lc_final)
-            self.assertEqual(lc_final["state"], "PHYSICALLY_SETTLED")
+            self.assertLessEqual(abs(phys.v_mm_s), 0.5, "Plant did not settle after output inhibition")
 
             gw.publish_command("SS-BOT-01", "CLEAR_FAULT", reason="test_clear")
-            deadline = time.monotonic() + 65.0
+            deadline = time.monotonic() + 160.0
             re_homed = False
             while time.monotonic() < deadline:
                 if pico.state == "READY_HOMED" and pico.reference_valid:

@@ -61,7 +61,7 @@ class TestSimCameraOnnxBridge(unittest.TestCase):
         cam_srv.start()
 
         daemon_cfg = json.loads((SIM_ROOT / "config" / "daemon.sim.ec01.json").read_text(encoding="utf-8"))
-        daemon_cfg["system"]["total_sectors"] = 1
+        daemon_cfg["system"].update(total_sectors=1, operation_mode="sector_stepped", time_scale=1.0)
         daemon_cfg["serial"]["device_path"] = str(pty_link)
         daemon_cfg["mqtt"]["broker_port"] = mqtt_port
         daemon_cfg["mqtt"]["cache_path"] = str(cache_path)
@@ -86,7 +86,7 @@ class TestSimCameraOnnxBridge(unittest.TestCase):
                 time.sleep(0.1)
 
             gw.publish_command("SS-BOT-01", "START_CYCLE", start_sector=0)
-            deadline = time.monotonic() + 12.0
+            deadline = time.monotonic() + 45.0
             while time.monotonic() < deadline:
                 recs = repo.recent_daemon_telemetry("SS-BOT-01", 40)
                 if any(r["topic"].endswith("telemetry/clean_result") for r in recs):

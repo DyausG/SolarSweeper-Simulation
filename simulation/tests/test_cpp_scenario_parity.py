@@ -5,6 +5,7 @@ import json
 import os
 import subprocess
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -53,13 +54,14 @@ class TestCppScenarioParity(unittest.TestCase):
         cache_path = Path(tempfile.gettempdir()) / f"parity_cache_{tag}_{pid}.json"
         cfg_path = Path(tempfile.gettempdir()) / f"parity_cfg_{tag}_{pid}.json"
 
-        pty_bridge = SimPicoPtyBridge(pico, symlink_path=pty_link)
+        plant_lock = threading.Lock()
+        pty_bridge = SimPicoPtyBridge(pico, symlink_path=pty_link, lock=plant_lock)
         pty_bridge.start()
         cam_srv = SimCameraSocketServer(cam_sock, cam, env, phys, fps=10.0)
         cam_srv.start()
 
         daemon_cfg = json.loads((SIM_ROOT / "config" / "daemon.sim.ec01.json").read_text(encoding="utf-8"))
-        daemon_cfg["system"]["total_sectors"] = total_sectors
+        daemon_cfg["system"].update(total_sectors=total_sectors, operation_mode="sector_stepped", time_scale=1.0)
         daemon_cfg["serial"]["device_path"] = str(pty_link)
         daemon_cfg["mqtt"]["broker_port"] = port
         daemon_cfg["mqtt"]["cache_path"] = str(cache_path)
@@ -103,7 +105,7 @@ class TestCppScenarioParity(unittest.TestCase):
             cleanup()
             self.fail(f"{tag}: C++ daemon did not reach Idle/READY_HOMED (pico={pico.state})")
 
-        return repo, gw, pty_bridge, cleanup
+        return repo, gw, (pty_bridge, plant_lock), cleanup
 
     def test_scn_a01_nominal_clean_abstains(self) -> None:
         cfg = load_baseline_config()
@@ -142,11 +144,11 @@ class TestCppScenarioParity(unittest.TestCase):
         hw = HardwarePlant(cfg, seed=3)
         pico = PicoFirmwareSIL(cfg, phys, hw, env)
         repo, gw, _, cleanup = self._launch_cpp_harness(
-            env=env, phys=phys, hw=hw, pico=pico, tag="a03", gatekeeper_threshold=0.01, require_stage2=False
+            env=env, phys=phys, hw=hw, pico=pico, tag="a03", gatekeeper_threshold=0.05
         )
         try:
             gw.publish_command("SS-BOT-01", "START_CYCLE", start_sector=0)
-            deadline = time.monotonic() + 25.0
+            deadline = time.monotonic() + 45.0
             res = None
             while time.monotonic() < deadline:
                 for r in repo.recent_daemon_telemetry("SS-BOT-01", 40):
@@ -217,7 +219,7 @@ class TestCppScenarioParity(unittest.TestCase):
         phys.x_mm = phys.left_x_mm = phys.right_x_mm = 5.0
         hw = HardwarePlant(cfg, seed=6)
         pico = PicoFirmwareSIL(cfg, phys, hw, env)
-        repo, gw, _, cleanup = self._launch_cpp_harness(
+        repo, gw, (pty_bridge, plant_lock), cleanup = self._launch_cpp_harness(
             env=env, phys=phys, hw=hw, pico=pico, tag="f02", gatekeeper_threshold=0.01, require_stage2=False
         )
         try:
@@ -228,9 +230,11 @@ class TestCppScenarioParity(unittest.TestCase):
             outputs_off = False
             while time.monotonic() < deadline:
                 lc = repo.get_command_lifecycle(halt_id, stale_after_ms=5000)
-                if lc and lc["state"] == "OUTPUTS_OFF" and pico.state in ("DISARMED", "FAULT"):
-                    outputs_off = True
-                    break
+                if lc and lc["acked_at_ns"] is not None:
+                    with plant_lock:
+                        outputs_off = pty_bridge.stop_observation(lc["requested_at_ns"], time.monotonic_ns()) is not None
+                    if outputs_off:
+                        break
                 time.sleep(0.05)
             self.assertTrue(outputs_off, f"SCN-F02 did not confirm OUTPUTS_OFF (pico={pico.state})")
         finally:

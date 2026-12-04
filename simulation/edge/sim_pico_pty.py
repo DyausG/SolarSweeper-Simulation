@@ -13,7 +13,8 @@ import threading
 import time
 from pathlib import Path
 
-from simulation.sim.pico_sil import PicoFirmwareSIL
+from simulation.sim.pico_sil import KIND_ACK, OP_STATUS, PicoFirmwareSIL
+import protocol as wire_protocol  # noqa: E402
 
 
 class SimPicoPtyBridge:
@@ -41,6 +42,55 @@ class SimPicoPtyBridge:
         self._rx_buf = bytearray()
         self.frames_rx: int = 0
         self.frames_tx: int = 0
+        self._status_key: tuple[int, int, int, int] | None = None
+        self._status_pages: dict[int, dict] = {}
+        self._status_seen_ns = 0
+
+    def _observe_status(self, request_bytes: bytes, response_bytes: bytes) -> None:
+        """Passively record matching STATUS pages from an actual PTY exchange."""
+        try:
+            request = wire_protocol.decode(request_bytes)
+            if request["opcode"] != OP_STATUS:
+                return
+            response = wire_protocol.decode(response_bytes)
+        except ValueError:
+            return
+        if (response["kind"] != KIND_ACK or response["opcode"] != OP_STATUS
+                or any(request[k] != response[k] for k in ("boot", "session", "sequence"))):
+            return
+        data = response["payload"]
+        page, sample, uptime = data.get("pg"), data.get("id"), data.get("up")
+        if (data.get("ok") != 1 or page not in (0, 1, 2)
+                or page != request["payload"].get("page") or type(sample) is not int or type(uptime) is not int):
+            return
+        key = (response["boot"], response["session"], sample, uptime)
+        if self._status_key != key:
+            self._status_key = key
+            self._status_pages = {}
+            self._status_seen_ns = time.monotonic_ns()
+        self._status_pages[page] = data
+
+    def stop_observation(self, requested_at_ns: int, now_ns: int) -> tuple[int, int] | None:
+        """Return (Pico uptime, observation age) for a current, inhibited sample.
+
+        Called under the plant lock. STATUS is latched for up to 100ms, so
+        observing a page after the request is insufficient on its own.
+        """
+        key, pages = self._status_key, self._status_pages
+        if key is None or len(pages) != 3:
+            return None
+        boot, session, _, uptime = key
+        capture_age_ms = self.pico.uptime_ms - uptime
+        age_ms = max(capture_age_ms, (now_ns - self._status_seen_ns) // 1_000_000)
+        if ((boot, session) != (self.pico.boot_id, self.pico.session_id) or not session
+                or not 0 <= capture_age_ms <= 500 or age_ms > 500
+                or self._status_seen_ns - 100_000_000 < requested_at_ns):
+            return None
+        if (pages[0].get("st") in ("DISARMED", "FAULT") and pages[0].get("ref") == 0
+                and pages[1].get("k1") == 0 and all(pages[2].get(field) == 0 for field in ("wm", "rc", "en"))
+                and not self.pico.stepper_enabled and not self.pico.arm_cmd and not self.pico.hw.k1_energized):
+            return uptime, int(age_ms)
+        return None
 
     def start(self) -> str:
         if os.name != "posix":
@@ -103,6 +153,8 @@ class SimPicoPtyBridge:
             ctx = self._lock if self._lock is not None else contextlib.nullcontext()
             with ctx:
                 resp = self.pico.handle_frame(frame)
+                if resp is not None:
+                    self._observe_status(frame, resp)
                 ev_frames = list(self.pico.event_queue)
                 self.pico.event_queue.clear()
             if resp is not None:

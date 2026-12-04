@@ -1,0 +1,12 @@
+[submodule "dashboard"]
+	path = integration/vendor/dashboard
+	url = https://github.com/rohanmalhotracodes/Capstone.git
+[submodule "daemon"]
+	path = integration/vendor/daemon
+	url = https://github.com/RitwikGupta-0501/Solar-Sweeper-Edge-Daemon.git
+[submodule "edge-inference"]
+	path = integration/vendor/edge-inference
+	url = https://github.com/MiffyTheHuman/solar-panel-edge-inference.git
+[submodule "ml-reference"]
+	path = integration/vendor/ml-reference
+	url = https://github.com/vanshbhasin100/autonomous-solar-panel-cleaning-module.git

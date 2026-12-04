@@ -22,6 +22,10 @@ Total header size: **44 bytes** (little-endian), followed immediately by `payloa
 - **Payload:** `payload_bytes` of tightly packed `RGB24` (`width * height * 3` bytes).
 - **Drain-to-latest:** The consumer (`SimSocketCameraSource`) drains queued complete frames in non-blocking mode so inference always runs on the freshest frame.
 - **Staleness Rejection:** Frames older than `vision.max_frame_age_ms` (default `500 ms` against `capture_monotonic_ns`) are dropped.
+- **Virtual optical faults:** The EC01 simulator reserves the high bit of
+  `calibration_id` for explicitly injected glare or lens occlusion. The
+  patched daemon with the simulator camera enabled treats the frame as
+  unavailable for cleaning. The lower 31 bits still carry the calibration ID.
 
 ## Backward Compatibility (`SIMF` v1, 24-byte header)
 `magic = 0x53494D46`, `width_u32`, `height_u32`, `timestamp_us_u64`, `payload_bytes_u32` + `RGB24`.

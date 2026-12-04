@@ -14,6 +14,7 @@ from simulation.sim.physics_3d import GantryPhysics3D
 
 SIM2_MAGIC = 0x53494D32
 SIM2_HEADER = struct.Struct("<IIIQQQII")  # 44 bytes LE
+SIM2_OPTICAL_FAULT = 1 << 31
 
 
 def pack_sim2_frame(
@@ -62,11 +63,12 @@ class SimCameraSocketServer:
         self._srv_sock: socket.socket | None = None
         self._running = threading.Event()
         self._thread: threading.Thread | None = None
-        self._clients: list[socket.socket] = []
+        self._clients: dict[socket.socket, memoryview | None] = {}
         self._clients_lock = threading.Lock()
         self.frame_id: int = 0
         self.latest_rgb: Any = None
         self.latest_frame_id: int = 0
+        self.latest_capture_ns: int = 0
 
     def start(self) -> None:
         if self.socket_path.exists():
@@ -75,7 +77,7 @@ class SimCameraSocketServer:
         srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         srv.bind(str(self.socket_path))
         srv.listen(4)
-        srv.settimeout(0.1)
+        srv.settimeout(0.01)
         self._srv_sock = srv
 
         self._running.set()
@@ -94,15 +96,16 @@ class SimCameraSocketServer:
         try:
             self.latest_rgb = self.camera.capture(warm_env, warm_phys)
             self.latest_frame_id = 0
+            self.latest_capture_ns = time.monotonic_ns()
         except Exception:
             pass
 
         while self._running.is_set() and self._srv_sock is not None:
             try:
                 cli, _ = self._srv_sock.accept()
-                cli.setblocking(True)
+                cli.setblocking(False)
                 with self._clients_lock:
-                    self._clients.append(cli)
+                    self._clients[cli] = None
             except socket.timeout:
                 pass
             except OSError:
@@ -146,6 +149,7 @@ class SimCameraSocketServer:
                     self.latest_rgb = rgb
                     self.latest_frame_id = self.frame_id
                     now_ns = time.monotonic_ns()
+                    self.latest_capture_ns = now_ns
                     pkt = pack_sim2_frame(
                         rgb.tobytes(),
                         self.camera.WIDTH,
@@ -153,23 +157,31 @@ class SimCameraSocketServer:
                         self.frame_id,
                         now_ns - t0_ns,
                         now_ns,
-                        self.calibration_id,
+                        self.calibration_id | (
+                            SIM2_OPTICAL_FAULT if env_snap.glare_enabled or env_snap.lens_occlusion else 0
+                        ),
                     )
-                    dead: list[socket.socket] = []
-                    for c in clients:
-                        try:
-                            c.sendall(pkt)
-                        except OSError:
-                            dead.append(c)
-                    if dead:
-                        with self._clients_lock:
-                            for d in dead:
-                                if d in self._clients:
-                                    self._clients.remove(d)
-                                try:
-                                    d.close()
-                                except OSError:
-                                    pass
+                    with self._clients_lock:
+                        for client in clients:
+                            if self._clients[client] is None:
+                                self._clients[client] = memoryview(pkt)
+            self._flush_clients()
+
+    def _flush_clients(self) -> None:
+        # An idle daemon may leave the socket unread for a whole cycle.
+        # Keep at most one frame in flight and finish it before sending another.
+        with self._clients_lock:
+            for client, pending in tuple(self._clients.items()):
+                if pending is None:
+                    continue
+                try:
+                    sent = client.send(pending)
+                    self._clients[client] = pending[sent:] if sent < len(pending) else None
+                except BlockingIOError:
+                    continue
+                except OSError:
+                    del self._clients[client]
+                    client.close()
 
     def stop(self) -> None:
         self._running.clear()

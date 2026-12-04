@@ -1,0 +1,24 @@
+{
+  "sites": [
+    {
+      "id": "ec01",
+      "name": "EC01 Simulation",
+      "shortName": "EC01",
+      "location": "Virtual commissioning bench",
+      "capacityMw": 0.72,
+      "panels": 1,
+      "currentProductionMw": 0.41,
+      "expectedProductionMw": 0.52
+    }
+  ],
+  "robots": [
+    {
+      "id": "SS-BOT-01",
+      "name": "EC01 Sweeper",
+      "siteId": "ec01",
+      "deviceId": "SS-BOT-01",
+      "topicPrefix": "solarsweeper/SS-BOT-01"
+    }
+  ],
+  "weather": []
+}

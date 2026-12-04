@@ -1,0 +1,44 @@
+--- a/src/Hardware/PicoCobsHardwareDriver.cpp
++++ b/src/Hardware/PicoCobsHardwareDriver.cpp
+@@ -3,6 +3,7 @@
+ #include <algorithm>
+ #include <cerrno>
+ #include <chrono>
++#include <cmath>
+ #include <cstring>
+ #include <fcntl.h>
+ #include <poll.h>
+@@ -577,7 +578,8 @@
+         }
+     }
+ 
+-    const auto homeDeadline = std::chrono::steady_clock::now() + std::chrono::seconds(60);
++    const auto homeDeadline = std::chrono::steady_clock::now() +
++                              std::chrono::seconds(observeVirtualStops_ ? 275 : 60);
+     while (running_.load() && !abortActiveOp_.load() && std::chrono::steady_clock::now() < homeDeadline) {
+         sendKeepaliveIfArmed();
+         if (queryStatusPage(0, st, ref, fc, wm, rc, rpm)) {
+@@ -603,7 +605,12 @@
+         return;
+     }
+ 
+-    const int64_t xMm = std::clamp(static_cast<int64_t>(250 + cmd.sectorId * 200), int64_t{0}, int64_t{1200});
++    // EC01 vision reports world X. The virtual Pico uses millimeters from
++    // the home reference at world X = 150. Preserve the hardware sector path.
++    const auto requestedX = (observeVirtualStops_ && std::isfinite(cmd.physicalXmm) && cmd.physicalXmm >= 150.0f)
++        ? static_cast<int64_t>(std::lround(cmd.physicalXmm - 150.0f))
++        : static_cast<int64_t>(250 + cmd.sectorId * 200);
++    const auto xMm = std::clamp(requestedX, int64_t{0}, int64_t{1200});
+     const int64_t xUm = xMm * 1000LL;
+ 
+     const std::string movePayload =
+@@ -623,7 +630,8 @@
+     int wm = 0;
+     int rc = 0;
+     int rpm = 0;
+-    const auto moveDeadline = std::chrono::steady_clock::now() + std::chrono::seconds(25);
++    const auto moveDeadline = std::chrono::steady_clock::now() +
++                              std::chrono::seconds(observeVirtualStops_ ? 55 : 25);
+     while (running_.load() && !abortActiveOp_.load() && !core::IsEstopActive() &&
+            std::chrono::steady_clock::now() < moveDeadline) {
+         sendKeepaliveIfArmed();

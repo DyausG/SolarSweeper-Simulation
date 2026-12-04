@@ -5,7 +5,7 @@
     "time_scale": 0.25,
     "total_sectors": 6,
     "queue_capacity_hint": 1024,
-    "boot_timeout_ms": 60000,
+    "boot_timeout_ms": 280000,
     "boot_max_retries": 3,
     "clean_timeout_ms": 60000,
     "operation_mode": "continuous_sweep",
