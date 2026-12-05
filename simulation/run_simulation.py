@@ -153,8 +153,14 @@ def run_all_scenarios(report_dir: Path = Path(".artifacts/scenarios")) -> int:
     return 0 if failed == 0 else 1
 
 
-def start_native_bridge(orch: Any, args: argparse.Namespace, daemon_bin: Path, resources: ExitStack) -> Any:
-    """Connect the daemon to the virtual controller, camera, and selected broker."""
+def start_native_bridge(
+    orch: Any,
+    args: argparse.Namespace,
+    daemon_bin: Path,
+    resources: ExitStack,
+    gateway: Any = None,
+) -> Any:
+    """Connect one daemon to its virtual controller, camera, and shared broker."""
     import subprocess
     import tempfile
 
@@ -164,15 +170,16 @@ def start_native_bridge(orch: Any, args: argparse.Namespace, daemon_bin: Path, r
     from simulation.edge.sim_pico_pty import SimPicoPtyBridge
 
     # Use short, per-instance paths for AF_UNIX and never reuse a stale PTY.
-    ipc = Path(resources.enter_context(tempfile.TemporaryDirectory(prefix="ss-ec01-", dir="/tmp")))
+    ipc = Path(resources.enter_context(tempfile.TemporaryDirectory(prefix=f"ss-{orch.machine_id}-", dir="/tmp")))
     mqtt_host, mqtt_port = args.mqtt_host, args.mqtt_port
-    if mqtt_host is None:
-        broker = ManagedMqttBroker()
-        resources.callback(broker.stop)
-        mqtt_host, mqtt_port = "127.0.0.1", broker.start()
-    gateway = MqttGateway(orch.repo, broker_host=mqtt_host, broker_port=mqtt_port)
-    resources.callback(gateway.stop)
-    gateway.start()
+    if gateway is None:
+        if mqtt_host is None:
+            broker = ManagedMqttBroker()
+            resources.callback(broker.stop)
+            mqtt_host, mqtt_port = "127.0.0.1", broker.start()
+        gateway = MqttGateway(orch.repo, broker_host=mqtt_host, broker_port=mqtt_port)
+        resources.callback(gateway.stop)
+        gateway.start()
     orch.mqtt_gateway = gateway
 
     camera = orch.daemon.camera
@@ -181,21 +188,21 @@ def start_native_bridge(orch: Any, args: argparse.Namespace, daemon_bin: Path, r
             from simulation.edge.camera_mujoco import AsyncMujocoCameraProxy
             camera = AsyncMujocoCameraProxy(orch.cfg)
             resources.callback(camera.close)
-            print("Camera backend: MuJoCo (offscreen)")
+            print(f"[{orch.machine_label}] Camera backend: MuJoCo (offscreen)")
         except Exception as exc:
             if args.camera_backend == "mujoco":
                 raise
-            print(f"MuJoCo unavailable ({exc}). Using the synthetic camera.")
+            print(f"[{orch.machine_label}] MuJoCo unavailable ({exc}). Using the synthetic camera.")
 
     cam_sock, pty_link = ipc / "camera.sock", ipc / "pico"
-    cam_srv = SimCameraSocketServer(cam_sock, camera, orch.env, orch.phys, fps=5.0, lock=orch._lock)
+    cam_srv = SimCameraSocketServer(cam_sock, camera, orch.env, orch.phys, fps=4.0, lock=orch._lock, pico=orch.pico)
     resources.callback(cam_srv.stop)
     cam_srv.start()
     warm_deadline = time.monotonic() + 5.0
     while cam_srv.latest_rgb is None and time.monotonic() < warm_deadline:
         time.sleep(0.05)
     if cam_srv.latest_rgb is None:
-        raise RuntimeError("The selected native camera failed to publish its initial frame.")
+        raise RuntimeError(f"The native camera for {orch.machine_label} failed to publish its initial frame.")
     pty_bridge = SimPicoPtyBridge(orch.pico, symlink_path=pty_link, lock=orch._lock)
     resources.callback(pty_bridge.stop)
     pty_bridge.start()
@@ -209,8 +216,13 @@ def start_native_bridge(orch: Any, args: argparse.Namespace, daemon_bin: Path, r
             config["system"]["time_scale"] = 1.0
     config["serial"]["device_path"] = str(pty_link)
     config["camera"]["sim_socket_path"] = str(cam_sock)
-    config["mqtt"].update(broker_host=mqtt_host, broker_port=mqtt_port)
-    config["mqtt"]["cache_path"] = str(ipc / "telemetry.json")
+    config["mqtt"].update(
+        broker_host=mqtt_host,
+        broker_port=mqtt_port,
+        client_id=orch.device_uid,
+        topic_prefix=f"solarsweeper/{orch.device_uid}",
+        cache_path=str(ipc / "telemetry.json"),
+    )
     profile = {}
     if args.vision_profile:
         profile = json.loads(args.vision_profile.read_text(encoding="utf-8"))
@@ -218,7 +230,14 @@ def start_native_bridge(orch: Any, args: argparse.Namespace, daemon_bin: Path, r
     config["vision"]["gatekeeper_threshold"] = (
         args.gatekeeper_threshold if args.gatekeeper_threshold is not None else profile.get("threshold", 0.05)
     )
-    config["vision"]["gatekeeper_diagnostic_only"] = profile.get("diagnostic_only", False)
+    config["vision"]["intra_op_threads"] = 1
+    if orch.selected_panel_style.startswith("img:"):
+        config["vision"]["gatekeeper_diagnostic_only"] = True
+        config["vision"]["confidence_threshold"] = 0.10
+        if orch.selected_panel_style in ("img:soiled", "img:bird_droppings"):
+            config["vision"]["class_map"]["0"] = {"name": "bird_dropping", "action": "wet_clean"}
+    else:
+        config["vision"]["gatekeeper_diagnostic_only"] = profile.get("diagnostic_only", False)
     config_path = ipc / "daemon.json"
     config_path.write_text(json.dumps(config, indent=2), encoding="utf-8")
 
@@ -236,8 +255,35 @@ def start_native_bridge(orch: Any, args: argparse.Namespace, daemon_bin: Path, r
 
     resources.callback(stop_daemon)
     orch._native_process = process
-    print(f"Native daemon attached to virtual hardware (MQTT={mqtt_host}:{mqtt_port})")
+    orch.publish_maintenance_snapshot(force=True)
+    print(f"[{orch.machine_label}/{orch.device_uid}] Native daemon attached (MQTT={mqtt_host}:{mqtt_port}, panel={orch.selected_panel_style})")
     return process
+
+
+def start_native_bridges(
+    machines: dict[str, Any],
+    args: argparse.Namespace,
+    daemon_bin: Path,
+    resources: ExitStack,
+) -> list[tuple[str, Any]]:
+    """Attach one shared MQTT gateway and per-machine native daemons for all machines."""
+    from simulation.cloud.mqtt_gateway import MqttGateway
+    from simulation.cloud.mqtt_test_broker import ManagedMqttBroker
+
+    primary = next(iter(machines.values()))
+    mqtt_host, mqtt_port = args.mqtt_host, args.mqtt_port
+    if mqtt_host is None:
+        broker = ManagedMqttBroker()
+        resources.callback(broker.stop)
+        mqtt_host, mqtt_port = "127.0.0.1", broker.start()
+        args = argparse.Namespace(**{**vars(args), "mqtt_host": mqtt_host, "mqtt_port": mqtt_port})
+    gateway = MqttGateway(primary.repo, broker_host=mqtt_host, broker_port=mqtt_port)
+    resources.callback(gateway.stop)
+    gateway.start()
+    return [
+        (orch.device_uid, start_native_bridge(orch, args, daemon_bin, resources, gateway=gateway))
+        for orch in machines.values()
+    ]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -311,7 +357,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if res.passed else 1
 
     if args.serve:
-        from simulation.cloud.broker_backend import create_server
+        from simulation.cloud.broker_backend import create_multi_server
 
         sid = (args.scenario or os.environ.get("SOLAR_SIM_SCENARIO", "SCN-A03")).strip().upper()
         if sid not in SCENARIO_CATALOGUE:
@@ -330,18 +376,23 @@ def main(argv: list[str] | None = None) -> int:
                 parser.error("this scenario requires the Python host timeline, virtual serial noise, or fleet workload")
 
         with ExitStack() as resources:
-            server, orch = create_server(
+            server, machines, repo = create_multi_server(
                 host=args.host, port=args.port, initial_scenario=sid, external_daemon=native,
             )
-            resources.callback(orch.close)
+            resources.callback(repo.conn.close)
+            for orch in machines.values():
+                resources.callback(orch.close)
             resources.callback(server.server_close)
-            process = start_native_bridge(orch, args, daemon_bin, resources) if native else None
+            processes = start_native_bridges(machines, args, daemon_bin, resources) if native else []
 
             url = f"http://{args.host}:{server.server_address[1]}/"
-            print(f"SolarSweeper Digital Twin serving at {url} (initial scenario: {sid}, daemon={args.daemon_mode})")
+            print(
+                f"SolarSweeper Digital Twin serving at {url} "
+                f"(machines={','.join(machines.keys())}, initial scenario: {sid}, daemon={args.daemon_mode})"
+            )
             print("Press Ctrl+C to stop.")
             try:
-                if process is None:
+                if not processes:
                     server.serve_forever()
                 else:
                     import signal
@@ -352,9 +403,11 @@ def main(argv: list[str] | None = None) -> int:
                     previous_handler = signal.signal(signal.SIGTERM, stop_server)
                     resources.callback(signal.signal, signal.SIGTERM, previous_handler)
                     server.timeout = 0.25
-                    while process.poll() is None:
+                    while all(proc.poll() is None for _, proc in processes):
                         server.handle_request()
-                    print(f"Native daemon exited unexpectedly with code {process.returncode}", file=sys.stderr)
+                    for uid, proc in processes:
+                        if proc.poll() is not None:
+                            print(f"Native daemon {uid} exited unexpectedly with code {proc.returncode}", file=sys.stderr)
                     return 1
             except KeyboardInterrupt:
                 print("\nShutting down Digital Twin server...")

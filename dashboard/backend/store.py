@@ -81,6 +81,15 @@ class Store:
 
     def ingest(self, entry, kind, payload):
         ts = payload["timestamp_ms"]
+        if kind == "maintenance":
+            encoded = json.dumps(payload, allow_nan=False)
+            with self.transaction() as db:
+                db.execute(
+                    "INSERT INTO events VALUES (?,?,?,?,?,?) "
+                    "ON CONFLICT(id) DO UPDATE SET ts=excluded.ts, received=excluded.received, payload=excluded.payload",
+                    (f"{entry['id']}:maintenance:latest", entry["id"], kind, ts, now_ms(), encoded),
+                )
+            return
         message_id = payload.get("message_id")
         if not message_id:
             message_id = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
@@ -128,6 +137,8 @@ class Store:
         latched = payload.get("estop_latched")
         success = (
             action == "start" and state in config.CLEANING_STATES and payload.get("run_id") == row["id"]
+            or action == "pause" and state == "Paused" and latched is False
+            or action == "resume" and state == "Inspection" and latched is False
             or action == "stop" and latched is True and state in {"Error", "Hardware_Fault"}
             or action == "reset" and latched is False and state == "Idle"
         )

@@ -72,7 +72,18 @@ def run(base):
             command("reset")
         before = {entry["id"] for entry in snapshot["cleaningHistory"]}
         command("start")
-        updated = wait_for(lambda view: any(entry["id"] not in before for entry in view["cleaningHistory"]))
+        if current["supportsPause"]:
+            command("pause")
+            paused = wait_for(lambda view: any(r["id"] == robot and r["status"] == "Paused" for r in view["robots"]))
+            paused_robot = next(r for r in paused["robots"] if r["id"] == robot)
+            assert 0 < paused_robot["progressPct"] < 100
+            sleep(2)
+            # The mock would have left this sector by now if the edge were still running.
+            waiting = next(r for r in request("/dashboard")["robots"] if r["id"] == robot)
+            assert (waiting["status"], waiting["section"]) == ("Paused", paused_robot["section"])
+            request(robot_path + "start", "POST", expected=409)
+            command("resume")
+        updated = wait_for(lambda view: any(entry["id"] not in before for entry in view["cleaningHistory"]), timeout=90)
         cycle = next(entry for entry in updated["cleaningHistory"] if entry["id"] not in before)
         assert cycle["sectorsCleaned"] > 0
         assert any(row["success"] for row in updated["sectorResults"])
@@ -104,7 +115,7 @@ def run(base):
     request("/settings", "PUT", settings)
     request("/auth/logout", "POST", expected=204)
     request("/auth/session", expected=401)
-    print("Passed: login, MQTT start/cycle/stop/reset, WebSocket, alerts, reports, settings, logout")
+    print("Passed: login, MQTT cleaning controls, WebSocket, alerts, reports, settings, logout")
 
 
 if __name__ == "__main__":

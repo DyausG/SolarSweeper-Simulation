@@ -30,7 +30,7 @@ class MqttGateway:
         self._connected = threading.Event()
         self._lock = threading.Lock()
         self._cmd_seq = 0
-        self._active_stop: str | None = None
+        self._active_stops: dict[str, str] = {}
 
         if hasattr(mqtt, "CallbackAPIVersion"):
             self._client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=client_id)
@@ -47,7 +47,7 @@ class MqttGateway:
     def _on_connect(self, client: Any, userdata: Any, flags: Any, rc: Any, properties: Any = None) -> None:
         code = getattr(rc, "value", rc)
         if code == 0:
-            client.subscribe([(self.topic_filter, 1), ("solarsweeper/SS-BOT-01/cmd/abort", 2)])
+            client.subscribe([(self.topic_filter, 1), ("solarsweeper/+/cmd/abort", 2)])
 
     def _on_subscribe(self, client: Any, userdata: Any, mid: int, reasons: Any, properties: Any = None) -> None:
         if not any(getattr(reason, "value", reason) >= 128 for reason in reasons):
@@ -60,9 +60,9 @@ class MqttGateway:
     def connected(self) -> bool:
         return self._connected.is_set()
 
-    def active_stop(self) -> dict[str, Any] | None:
+    def active_stop(self, device_uid: str = "SS-BOT-01") -> dict[str, Any] | None:
         with self._lock:
-            command_id = self._active_stop
+            command_id = self._active_stops.get(device_uid)
         return self.repo.get_command_lifecycle(command_id, stale_after_ms=float("inf")) if command_id else None
 
     def _on_message(self, client: Any, userdata: Any, msg: Any) -> None:
@@ -108,16 +108,16 @@ class MqttGateway:
                 and subtopic == "telemetry/status" and payload.get("state") == "Idle"
                 and payload.get("estop_latched") is False):
             with self._lock:
-                stop = self._active_stop
+                stop = self._active_stops.get(device_uid)
                 if stop and command_id != stop:
                     record = self.repo.get_command_lifecycle(stop, stale_after_ms=float("inf"))
                     if record and record["acked_at_ns"] is not None:
-                        self._active_stop = None
+                        self._active_stops.pop(device_uid, None)
 
     def _record_stop(self, command_id: str, device_uid: str) -> None:
         with self._lock:
             if self.repo.create_command_lifecycle(command_id, device_uid, "EMERGENCY_HALT"):
-                self._active_stop = command_id
+                self._active_stops[device_uid] = command_id
 
     def start(self, timeout_s: float = 5.0) -> None:
         self._client.connect(self.broker_host, self.broker_port, keepalive=15)
@@ -158,6 +158,13 @@ class MqttGateway:
             raise RuntimeError("MQTT publish did not receive a broker acknowledgement")
         self.repo.update_command_lifecycle(cmd_id, "MQTT_PUBLISHED")
         return cmd_id
+
+    def publish_maintenance(self, device_uid: str, payload: dict[str, Any]) -> None:
+        if not self.connected:
+            return
+        topic = f"solarsweeper/{device_uid}/telemetry/maintenance"
+        message = {"device_id": device_uid, "timestamp_ms": int(time.time() * 1000), **payload}
+        self._client.publish(topic, json.dumps(message), qos=1, retain=False)
 
     def stop(self) -> None:
         try:

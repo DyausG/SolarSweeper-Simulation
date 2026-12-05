@@ -240,22 +240,34 @@ async def save_settings(data: Preferences, request: Request):
 
 
 @api.post("/robots/{robot_id}/commands/{action}", dependencies=[Depends(authorized), Depends(same_origin)])
-async def robot_command(robot_id: str, action: Literal["start", "stop", "reset"], request: Request):
+async def robot_command(robot_id: str, action: Literal["start", "pause", "resume", "stop", "reset"], request: Request):
     store = request.app.state.store
     bridge = request.app.state.bridge
     robot = config.ROBOTS.get(robot_id)
     if not robot:
         raise HTTPException(404, "Robot not found")
     command_id = str(uuid4())
+    run_context = {}
     with store.transaction() as db:
         view = robot_view(store, robot, bridge.ready.is_set())
         if not bridge.ready.is_set() or (action != "stop" and not view["online"]):
             raise HTTPException(503, "Robot connection is unavailable. Use the local stop for an emergency.")
-        allowed = {"start": "Idle", "reset": "Emergency Stopped"}
+        allowed = {"start": "Idle", "pause": "Cleaning", "resume": "Paused", "reset": "Emergency Stopped"}
         if action in allowed and view["status"] != allowed[action]:
             raise HTTPException(409, f"Robot state does not allow {action}")
         if action == "reset" and view["edgeState"] != "Error":
             raise HTTPException(409, "This fault requires on-site service")
+        if action in {"pause", "resume"}:
+            if not view["supportsPause"]:
+                raise HTTPException(409, "This robot does not support sector pause and resume")
+            if action == "pause" and not view["canPause"]:
+                raise HTTPException(409, "The robot is finishing the last sector")
+            payload = json.loads(store.latest(robot_id, "status")["payload"])
+            run_context["run_id"] = payload.get("run_id")
+            if action == "resume":
+                run_context["pause_id"] = payload.get("command_id")
+            if not all(isinstance(value, str) and value for value in run_context.values()):
+                raise HTTPException(409, "The edge has not reported the current cleaning run")
         pending = db.execute("SELECT action FROM commands WHERE robot=? AND status='Pending' ORDER BY ts DESC",
                              (robot_id,)).fetchall()
         if pending and (action != "stop" or any(row["action"] == "stop" for row in pending)):
@@ -264,11 +276,12 @@ async def robot_command(robot_id: str, action: Literal["start", "stop", "reset"]
             db.execute("UPDATE commands SET status='Unconfirmed' WHERE robot=? AND status='Pending'", (robot_id,))
         db.execute("INSERT INTO commands VALUES (?,?,?,?,'Pending')", (command_id, robot_id, action, now_ms()))
         store.activity(db, f"{action.capitalize()} requested for {robot['name']}")
-    result = await asyncio.to_thread(bridge.dispatch, robot, action, command_id)
-    deadline = monotonic() + (8 if result else 1)
+    result = await asyncio.to_thread(bridge.dispatch, robot, action, command_id, run_context)
+    timeout = 25 if action == "pause" else 8
+    deadline = monotonic() + (timeout if result else 1)
     while monotonic() < deadline:
         status = store.query("SELECT status FROM commands WHERE id=?", (command_id,))[0]["status"]
-        if status == "Confirmed":
+        if status != "Pending":
             return {"id": command_id, "status": status}
         await asyncio.sleep(0.1)
     with store.transaction() as db:

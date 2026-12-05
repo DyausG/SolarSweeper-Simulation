@@ -108,12 +108,16 @@ class MqttBridge:
             return valid_power(payload)
         if kind == "status":
             return isinstance(payload.get("state"), str) and type(payload.get("estop_latched")) is bool
+        if kind == "maintenance":
+            required_ok = all(finite(payload.get(k)) for k in ("swept_area_pct", "model_cleanliness_pct", "reservoir_ml"))
+            water_used = payload.get("water_used_ml")
+            return required_ok and (water_used is None or finite(water_used))
         return True
 
-    def dispatch(self, robot, action, command_id):
+    def dispatch(self, robot, action, command_id, run_context):
         suffix, qos = config.COMMANDS[action]
         topic = f"{robot['topicPrefix']}/{robot.get('commandTopics', {}).get(action, suffix).lstrip('/')}"
-        content = {"command_id": command_id}
+        content = {"command_id": command_id, **run_context}
         if action == "start":
             content.update(run_id=command_id, start_sector=0)
         if action == "stop":
@@ -124,6 +128,8 @@ class MqttBridge:
             status = self.store.query("SELECT status FROM commands WHERE id=?", (command_id,))[0]["status"]
             if status != "Pending" or not self.ready.is_set():
                 return False
+            if action in {"pause", "resume"}:
+                content["expires_at_ms"] = now_ms() + 10_000
             return self.publish_command(topic, content, qos)
 
     def publish_command(self, topic, content, qos):

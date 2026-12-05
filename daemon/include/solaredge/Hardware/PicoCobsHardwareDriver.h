@@ -57,6 +57,8 @@ public:
     void requestSelfTest() override;
     void beginDryClean(const iface::CleanCommand& cmd) override;
     void beginWetClean(const iface::CleanCommand& cmd) override;
+    void advanceSector(int sectorId) override;
+    void returnHome() override;
     void stopActuators() override;
     void emergencyHalt() override;
     bool getBridgePositionMm(float& outMm) const override;
@@ -76,6 +78,8 @@ private:
         SelfTest,
         DryClean,
         WetClean,
+        AdvanceSector,
+        ReturnHome,
         Stop,
         EmergencyHalt
     };
@@ -94,7 +98,10 @@ private:
     void handleAsyncEventFrame(const PicoFrame& frame);
 
     void executeSelfTest();
+    bool moveAndWait(int64_t targetXmm, bool spinRoller, int timeoutSec);
     void executeClean(const iface::CleanCommand& cmd, bool wet);
+    void executeAdvanceSector(int sectorId);
+    void executeReturnHome();
     void executeStop(bool disarm, bool isEstop);
     void sendKeepaliveIfArmed();
     bool queryStatusPage(int page, std::string& outState, int& outRef, int& outFaultCount,

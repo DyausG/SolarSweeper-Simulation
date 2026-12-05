@@ -1,6 +1,6 @@
 import { BatteryCharging, CloudSun, MapPin, PanelsTopLeft } from "lucide-react";
 import type { SolarSite } from "../types/site";
-import { formatMw, formatPercent } from "../utils/format";
+import { formatMeasurement, formatMw, formatPercent } from "../utils/format";
 import { StatusBadge } from "./StatusBadge";
 
 export function SiteCard({ site }: { site: SolarSite }) {
@@ -50,6 +50,26 @@ export function SiteCard({ site }: { site: SolarSite }) {
         <span className="font-bold text-amber-700">Loss {formatPercent(site.powerLossPct)}</span>
       </div>
       <p className="mt-3 text-sm text-slate-500">{site.cleaningStatus}</p>
+      {!site.recorded ? (
+        <div className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-100 pt-3 text-xs sm:grid-cols-4">
+          <div className="rounded-lg bg-slate-50 p-2">
+            <p className="text-slate-500">Swept area</p>
+            <p className="mt-0.5 font-bold text-slate-900">{formatMeasurement(site.sweptAreaPct, "%")}</p>
+          </div>
+          <div className="rounded-lg bg-slate-50 p-2">
+            <p className="text-slate-500">Cleanliness</p>
+            <p className="mt-0.5 font-bold text-slate-900">{formatMeasurement(site.modelCleanlinessPct, "%")}</p>
+          </div>
+          <div className="rounded-lg bg-slate-50 p-2">
+            <p className="text-slate-500">Water used</p>
+            <p className="mt-0.5 font-bold text-slate-900">{formatMeasurement(site.waterUsedMl, " mL")}</p>
+          </div>
+          <div className="rounded-lg bg-slate-50 p-2">
+            <p className="text-slate-500">Reservoir</p>
+            <p className="mt-0.5 font-bold text-slate-900">{formatMeasurement(site.reservoirMl, " mL")}</p>
+          </div>
+        </div>
+      ) : null}
     </article>
   );
 }

@@ -43,6 +43,17 @@ struct EvStart : tinyfsm::Event {
     std::string runId;
 };
 
+struct EvPause : tinyfsm::Event {
+    std::string commandId;
+    std::string runId;
+};
+
+struct EvResume : tinyfsm::Event {
+    std::string commandId;
+    std::string runId;
+    std::string pauseId;
+};
+
 struct EvDebrisDetected : tinyfsm::Event {
     int sectorId = 0;
     DebrisType debrisType = DebrisType::Unknown;

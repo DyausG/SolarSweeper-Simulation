@@ -1,10 +1,10 @@
 # Demo data sources
 
-The default demo loads the two prepared files in this directory. It runs offline after the app image has been built. Original source downloads are saved locally in `backend/data/sources/`, which is ignored by Git.
+The default demo loads the two prepared files in this directory. It runs offline after the app image has been built. The four original downloads are tracked byte-for-byte in [backend/data/sources](../data/sources).
 
 ## Solar generation and weather
 
-Boyd, M., Chen, T., and Dougherty, B. (2017). *NIST Campus Photovoltaic (PV) Arrays and Weather Station Data Sets*. National Institute of Standards and Technology. [Dataset DOI](https://doi.org/10.18434/M3S67G)
+Boyd, M., Chen, T., and Dougherty, B. (2017). *NIST Campus Photovoltaic (PV) Arrays and Weather Station Data Sets*. National Institute of Standards and Technology. [Dataset DOI](https://doi.org/10.18434/M3S67G) · [NIST data license](https://www.nist.gov/open/license)
 
 | Original download | NIST location |
 | --- | --- |
@@ -23,7 +23,7 @@ To get the same archives, select **Canopy**, **Ground**, or **Roof**, choose a d
 
 ## Cleaning comparison
 
-Makrides, G. (2026). *PV Soiling Monitoring and Assessment Testbed*, version 1. University of Cyprus, Zenodo, CC BY 4.0. [Source record and license](https://zenodo.org/records/22960421)
+Makrides, G. (2026). *PV Soiling Monitoring and Assessment Testbed*, version 1. University of Cyprus, Zenodo, CC BY 4.0. [Source record](https://zenodo.org/records/22960421) · [CC BY 4.0 license](https://creativecommons.org/licenses/by/4.0/)
 
 The original `soiling_testbed_data.csv` contains a year of 15-minute readings for uncleaned, seasonally cleaned, and daily-cleaned modules, plus environmental measurements. [Original CSV](https://zenodo.org/records/22960421/files/soiling_testbed_data.csv?download=1)
 
@@ -31,8 +31,17 @@ The original `soiling_testbed_data.csv` contains a year of 15-minute readings fo
 
 ## Rebuild from the source files
 
-Place the four downloads listed above in `backend/data/sources/` and run from the project root.
+Run from the project root with Python 3.12 or newer.
 
 ```bash
 python3 backend/datasets/prepare.py
 ```
+
+Compare the original downloads against these SHA-256 checksums.
+
+| File | SHA-256 |
+| --- | --- |
+| `onemin-Canopy-2016.zip` | `c6042e9da4864a29b6506e138e13d72b959445b22e5f3db91ab0ec0dd54231c4` |
+| `onemin-Ground-2016.zip` | `f12498294ad3bec41150a9263ac28344563bc24896d907a8b05576d18ae1abf8` |
+| `onemin-Roof-2016.zip` | `fb0aa0d3edcf2102a697a1e642903dc5d61816f7c5fcbf4dda55452d9981355f` |
+| `soiling_testbed_data.csv` | `6ef1d5050de10df5fc86797af2ca1e4699dae20b005b4b69dc4ac287291cd0d4` |

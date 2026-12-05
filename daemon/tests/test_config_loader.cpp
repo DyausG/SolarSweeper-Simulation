@@ -79,7 +79,7 @@ TEST_CASE("Config validates protocol_mode, ports, thresholds, and camera_device 
     CHECK(derived.system().cleanTimeoutMs == 8000);
     CHECK(derived.serial().protocolMode == "ascii_line");
     CHECK(derived.vision().cameraDevice == "/dev/video2");
-    CHECK(derived.mqtt().routes.size() == 3);
+    CHECK(derived.mqtt().routes.size() == 5);
 
     // Invalid protocol_mode
     CHECK_THROWS_AS(writeAndLoad(R"({

@@ -1,0 +1,2 @@
+/backend/data/sources/* -text -diff
+/backend/edge-pause.patch whitespace=-blank-at-eol

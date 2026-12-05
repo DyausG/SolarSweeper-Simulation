@@ -26,6 +26,10 @@ export interface SolarSite {
   robotState: string;
   waterTankPct: number | null;
   cleaningProgressPct: number | null;
+  sweptAreaPct: number | null;
+  modelCleanlinessPct: number | null;
+  reservoirMl: number | null;
+  waterUsedMl: number | null;
 }
 
 export interface PortfolioSummary {

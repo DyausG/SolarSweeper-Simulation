@@ -52,7 +52,7 @@
     },
     "applicator_bar": {
       "mesh": "meshes/applicator_bar.obj",
-      "color": "#38bdf8",
+      "color": "#6b7a8f",
       "parent": "moving_bridge"
     },
     "cleaning_head": {

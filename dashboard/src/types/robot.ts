@@ -1,11 +1,13 @@
-export type RobotStatus = "Idle" | "Cleaning" | "Emergency Stopped" | "Maintenance" | "Offline";
-export type RobotAction = "start" | "stop" | "reset";
+export type RobotStatus = "Idle" | "Cleaning" | "Paused" | "Emergency Stopped" | "Maintenance" | "Offline";
+export type RobotAction = "start" | "pause" | "resume" | "stop" | "reset";
 
 export interface RobotCommand {
   id: string;
   action: RobotAction;
   status: "Pending" | "Confirmed" | "Unconfirmed";
 }
+
+export type RobotCommandResult = Pick<RobotCommand, "id" | "status">;
 
 export interface CleaningRobot {
   id: string;
@@ -14,12 +16,18 @@ export interface CleaningRobot {
   currentSite: string;
   status: RobotStatus;
   online: boolean;
+  supportsPause: boolean;
+  canPause: boolean;
   edgeState: string | null;
   lastSeen: string | null;
   lastCommand: RobotCommand | null;
   batteryPct: number | null;
   waterTankPct: number | null;
   progressPct: number | null;
+  sweptAreaPct: number | null;
+  modelCleanlinessPct: number | null;
+  reservoirMl: number | null;
+  waterUsedMl: number | null;
   section: string;
   cpuTempC: number | null;
   uptimeSec: number | null;

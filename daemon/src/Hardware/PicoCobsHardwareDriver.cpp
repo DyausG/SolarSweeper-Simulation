@@ -225,6 +225,26 @@ void PicoCobsHardwareDriver::beginWetClean(const iface::CleanCommand& cmd) {
     taskCv_.notify_one();
 }
 
+void PicoCobsHardwareDriver::advanceSector(int sectorId) {
+    if (core::IsEstopActive() || !observeVirtualStops_) {
+        return;
+    }
+    iface::CleanCommand cmd;
+    cmd.sectorId = sectorId;
+    std::lock_guard<std::mutex> lock(taskMutex_);
+    tasks_.push_back({TaskType::AdvanceSector, cmd});
+    taskCv_.notify_one();
+}
+
+void PicoCobsHardwareDriver::returnHome() {
+    if (core::IsEstopActive()) {
+        return;
+    }
+    std::lock_guard<std::mutex> lock(taskMutex_);
+    tasks_.push_back({TaskType::ReturnHome, {}});
+    taskCv_.notify_one();
+}
+
 void PicoCobsHardwareDriver::stopActuators() {
     abortActiveOp_.store(true);
     std::lock_guard<std::mutex> lock(taskMutex_);
@@ -602,29 +622,10 @@ void PicoCobsHardwareDriver::executeSelfTest() {
     queue_.push(events::EvBootHardwareFailed{{}, "Timed out waiting for OP_HOME completion"});
 }
 
-void PicoCobsHardwareDriver::executeClean(const iface::CleanCommand& cmd, bool wet) {
+bool PicoCobsHardwareDriver::moveAndWait(int64_t targetXmm, bool spinRoller, int timeoutSec) {
     if (core::IsEstopActive() || abortActiveOp_.load()) {
-        return;
+        return false;
     }
-
-    // EC01 vision reports world X. The virtual Pico uses millimeters from
-    // the home reference at world X = 150. Preserve the hardware sector path.
-    const auto requestedX = (observeVirtualStops_ && std::isfinite(cmd.physicalXmm) && cmd.physicalXmm >= 150.0f)
-        ? static_cast<int64_t>(std::lround(cmd.physicalXmm - 150.0f))
-        : static_cast<int64_t>(250 + cmd.sectorId * 200);
-    const auto xMm = std::clamp(requestedX, int64_t{0}, int64_t{1200});
-    const int64_t xUm = xMm * 1000LL;
-
-    const std::string movePayload =
-        "{\"x_um\":" + std::to_string(xUm) + ",\"v_um_s\":25000,\"a_um_s2\":100000}";
-    PicoFrame moveResp;
-    if (!sendAndAwaitAck(kOpMoveAbs, movePayload, 250, moveResp, 500)) {
-        util::Logger::Error("PicoCobsDriver", "OP_MOVE_ABS failed for sector " + std::to_string(cmd.sectorId));
-        return;
-    }
-
-    // Wait past Pico's 100 ms status latch window so we observe MOVING rather than stale READY_HOMED.
-    std::this_thread::sleep_for(std::chrono::milliseconds(120));
 
     std::string st;
     int ref = 0;
@@ -632,60 +633,202 @@ void PicoCobsHardwareDriver::executeClean(const iface::CleanCommand& cmd, bool w
     int wm = 0;
     int rc = 0;
     int rpm = 0;
-    const auto moveDeadline = std::chrono::steady_clock::now() +
-                              std::chrono::seconds(observeVirtualStops_ ? 55 : 25);
+    if (queryStatusPage(0, st, ref, fc, wm, rc, rpm) && st == "STOPPING") {
+        const auto settleDeadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(1500);
+        while (running_.load() && !abortActiveOp_.load() && !core::IsEstopActive() &&
+               std::chrono::steady_clock::now() < settleDeadline) {
+            sendKeepaliveIfArmed();
+            if (queryStatusPage(0, st, ref, fc, wm, rc, rpm) && st != "STOPPING") {
+                break;
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(30));
+        }
+    }
+
+    const int64_t xMm = std::clamp(targetXmm, int64_t{0}, int64_t{1200});
+    const int64_t xUm = xMm * 1000LL;
+    const std::string movePayload =
+        "{\"x_um\":" + std::to_string(xUm) + ",\"v_um_s\":25000,\"a_um_s2\":100000}";
+    PicoFrame moveResp;
+    if (!sendAndAwaitAck(kOpMoveAbs, movePayload, 250, moveResp, 500)) {
+        util::Logger::Error("PicoCobsDriver", "OP_MOVE_ABS failed for x=" + std::to_string(xMm) + " mm");
+        return false;
+    }
+
+    if (spinRoller) {
+        PicoFrame rollerResp;
+        if (!sendAndAwaitAck(kOpRoller, "{\"rpm\":45,\"max_ms\":9500}", 250, rollerResp, 500)) {
+            util::Logger::Warn("PicoCobsDriver", "OP_ROLLER NACKed");
+        }
+    }
+
+    // Wait past Pico's 100 ms status latch window so we observe MOVING rather than stale READY_HOMED.
+    std::this_thread::sleep_for(std::chrono::milliseconds(120));
+
+    const auto moveDeadline = std::chrono::steady_clock::now() + std::chrono::seconds(timeoutSec);
     while (running_.load() && !abortActiveOp_.load() && !core::IsEstopActive() &&
            std::chrono::steady_clock::now() < moveDeadline) {
         sendKeepaliveIfArmed();
-        if (queryStatusPage(0, st, ref, fc, wm, rc, rpm)) {
+        const bool gotPage2 = !spinRoller || queryStatusPage(2, st, ref, fc, wm, rc, rpm);
+        if (queryStatusPage(0, st, ref, fc, wm, rc, rpm) && gotPage2) {
             if (st == "READY_HOMED" &&
                 (!hasBridgeXmm_.load(std::memory_order_relaxed) ||
                  std::abs(bridgeXmm_.load(std::memory_order_relaxed) - static_cast<float>(xMm)) < 10.0f)) {
                 break;
             }
+            if (st == "MOVING" && spinRoller && rc == 0) {
+                PicoFrame refreshResp;
+                (void)sendAndAwaitAck(kOpRoller, "{\"rpm\":45,\"max_ms\":9500}", 250, refreshResp, 500);
+            }
             if (st == "FAULT" || st == "DISARMED") {
-                return;
+                return false;
             }
         }
         std::this_thread::sleep_for(std::chrono::milliseconds(80));
     }
     if (st != "READY_HOMED" || abortActiveOp_.load() || core::IsEstopActive()) {
+        return false;
+    }
+
+    if (spinRoller) {
+        PicoFrame stopRollerResp;
+        (void)sendAndAwaitAck(kOpRoller, "{\"rpm\":0,\"max_ms\":0}", 250, stopRollerResp, 500);
+        const auto stopDeadline = std::chrono::steady_clock::now() + std::chrono::seconds(3);
+        while (running_.load() && !abortActiveOp_.load() && !core::IsEstopActive() &&
+               std::chrono::steady_clock::now() < stopDeadline) {
+            sendKeepaliveIfArmed();
+            if (queryStatusPage(2, st, ref, fc, wm, rc, rpm) &&
+                queryStatusPage(0, st, ref, fc, wm, rc, rpm)) {
+                if (rc == 0 && rpm == 0 && st == "READY_HOMED") {
+                    return true;
+                }
+                if (st == "FAULT" || st == "DISARMED") {
+                    return false;
+                }
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(60));
+        }
+    }
+    return true;
+}
+
+void PicoCobsHardwareDriver::executeClean(const iface::CleanCommand& cmd, bool wet) {
+    if (core::IsEstopActive() || abortActiveOp_.load()) {
         return;
     }
 
-    PicoFrame rollerResp;
-    if (!sendAndAwaitAck(kOpRoller, "{\"rpm\":45,\"max_ms\":500}", 250, rollerResp, 500)) {
-        util::Logger::Warn("PicoCobsDriver", "OP_ROLLER NACKed");
-    }
+    const int moveTimeoutSec = observeVirtualStops_ ? 55 : 25;
+    const int64_t sectorStartMm = std::clamp(static_cast<int64_t>(cmd.sectorId) * 200, int64_t{0}, int64_t{1200});
+    const int64_t sectorEndMm = std::clamp(static_cast<int64_t>(cmd.sectorId + 1) * 200, int64_t{0}, int64_t{1200});
 
     if (wet) {
+        int64_t sprayXMm = sectorEndMm;
+        if (observeVirtualStops_) {
+            sprayXMm = (sectorStartMm + sectorEndMm) / 2;
+            if (std::isfinite(cmd.physicalXmm) && cmd.physicalXmm >= 150.0f) {
+                const auto detX = static_cast<int64_t>(std::lround(cmd.physicalXmm - 150.0f));
+                if (detX >= sectorStartMm && detX <= sectorEndMm) {
+                    sprayXMm = detX;
+                }
+            }
+        }
+
+        if (!moveAndWait(sprayXMm, /*spinRoller=*/true, moveTimeoutSec)) {
+            return;
+        }
+
         const int nozzle = std::clamp(cmd.targetNozzleId >= 0 ? cmd.targetNozzleId : 0, 0, 2);
         const int mask = 1 << nozzle;
-        const std::string wetPayload = "{\"mask\":" + std::to_string(mask) + ",\"ms\":400,\"cal\":1}";
+        const std::string wetPayload = "{\"mask\":" + std::to_string(mask) + ",\"ms\":1000,\"cal\":1}";
         PicoFrame wetResp;
         if (!sendAndAwaitAck(kOpWetZones, wetPayload, 250, wetResp, 500)) {
             util::Logger::Warn("PicoCobsDriver", "OP_WET_ZONES NACKed");
         }
-    }
+        std::this_thread::sleep_for(std::chrono::milliseconds(120));
 
-    std::this_thread::sleep_for(std::chrono::milliseconds(120));
-
-    const auto actDeadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
-    while (running_.load() && !abortActiveOp_.load() && !core::IsEstopActive() &&
-           std::chrono::steady_clock::now() < actDeadline) {
-        sendKeepaliveIfArmed();
-        if (queryStatusPage(2, st, ref, fc, wm, rc, rpm) &&
-            queryStatusPage(0, st, ref, fc, wm, rc, rpm)) {
-            if (wm == 0 && rc == 0 && rpm == 0 && st == "READY_HOMED") {
-                queue_.push(events::EvCleanComplete{{}, cmd.sectorId});
-                return;
+        std::string st;
+        int ref = 0;
+        int fc = 0;
+        int wm = 0;
+        int rc = 0;
+        int rpm = 0;
+        const auto wetDeadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+        while (running_.load() && !abortActiveOp_.load() && !core::IsEstopActive() &&
+               std::chrono::steady_clock::now() < wetDeadline) {
+            sendKeepaliveIfArmed();
+            if (queryStatusPage(2, st, ref, fc, wm, rc, rpm) &&
+                queryStatusPage(0, st, ref, fc, wm, rc, rpm)) {
+                if (wm == 0 && st == "READY_HOMED") {
+                    break;
+                }
+                if (st == "FAULT" || st == "DISARMED") {
+                    return;
+                }
             }
-            if (st == "FAULT" || st == "DISARMED") {
-                return;
-            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(80));
         }
-        std::this_thread::sleep_for(std::chrono::milliseconds(80));
+        if (abortActiveOp_.load() || core::IsEstopActive() || st == "FAULT" || st == "DISARMED") {
+            return;
+        }
+
+        if (sprayXMm < sectorEndMm) {
+            if (!moveAndWait(sectorEndMm, /*spinRoller=*/true, moveTimeoutSec)) {
+                return;
+            }
+        } else {
+            PicoFrame rollerResp;
+            if (!sendAndAwaitAck(kOpRoller, "{\"rpm\":45,\"max_ms\":500}", 250, rollerResp, 500)) {
+                util::Logger::Warn("PicoCobsDriver", "OP_ROLLER NACKed");
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(120));
+            const auto actDeadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+            while (running_.load() && !abortActiveOp_.load() && !core::IsEstopActive() &&
+                   std::chrono::steady_clock::now() < actDeadline) {
+                sendKeepaliveIfArmed();
+                if (queryStatusPage(2, st, ref, fc, wm, rc, rpm) &&
+                    queryStatusPage(0, st, ref, fc, wm, rc, rpm)) {
+                    if (wm == 0 && rc == 0 && rpm == 0 && st == "READY_HOMED") {
+                        queue_.push(events::EvCleanComplete{{}, cmd.sectorId});
+                        return;
+                    }
+                    if (st == "FAULT" || st == "DISARMED") {
+                        return;
+                    }
+                }
+                std::this_thread::sleep_for(std::chrono::milliseconds(80));
+            }
+            return;
+        }
+    } else {
+        if (!moveAndWait(sectorEndMm, /*spinRoller=*/true, moveTimeoutSec)) {
+            return;
+        }
     }
+
+    if (!abortActiveOp_.load() && !core::IsEstopActive()) {
+        queue_.push(events::EvCleanComplete{{}, cmd.sectorId});
+    }
+}
+
+void PicoCobsHardwareDriver::executeAdvanceSector(int sectorId) {
+    if (core::IsEstopActive() || abortActiveOp_.load()) {
+        return;
+    }
+    const int64_t sectorEndMm = std::clamp(static_cast<int64_t>(sectorId + 1) * 200, int64_t{0}, int64_t{1200});
+    (void)moveAndWait(sectorEndMm, /*spinRoller=*/false, 55);
+}
+
+void PicoCobsHardwareDriver::executeReturnHome() {
+    if (core::IsEstopActive() || abortActiveOp_.load()) {
+        return;
+    }
+    if (observeVirtualStops_ && hasBridgeXmm_.load(std::memory_order_relaxed) &&
+        bridgeXmm_.load(std::memory_order_relaxed) < 1190.0f) {
+        if (!moveAndWait(1200, /*spinRoller=*/false, 55)) {
+            return;
+        }
+    }
+    (void)moveAndWait(0, /*spinRoller=*/false, 65);
 }
 
 void PicoCobsHardwareDriver::executeStop(bool disarm, bool isEstop) {
@@ -713,6 +856,22 @@ void PicoCobsHardwareDriver::executeStop(bool disarm, bool isEstop) {
             if (queryStatusPage(0, st, ref, fc, wm, rc, rpm) &&
                 (st == "DISARMED" || st == "FAULT")) {
                 outputsOffConfirmed_.store(true);
+                break;
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(25));
+        }
+    } else if (!disarm) {
+        std::string st;
+        int ref = 0;
+        int fc = 0;
+        int wm = 0;
+        int rc = 0;
+        int rpm = 0;
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(600);
+        while (running_.load() && std::chrono::steady_clock::now() < deadline) {
+            sendKeepaliveIfArmed();
+            if (queryStatusPage(0, st, ref, fc, wm, rc, rpm) &&
+                (st == "READY_HOMED" || st == "READY_UNHOMED" || st == "DISARMED" || st == "FAULT")) {
                 break;
             }
             std::this_thread::sleep_for(std::chrono::milliseconds(25));
@@ -766,6 +925,14 @@ void PicoCobsHardwareDriver::workerLoop() {
             case TaskType::WetClean:
                 abortActiveOp_.store(false);
                 executeClean(task.cleanCmd, true);
+                break;
+            case TaskType::AdvanceSector:
+                abortActiveOp_.store(false);
+                executeAdvanceSector(task.cleanCmd.sectorId);
+                break;
+            case TaskType::ReturnHome:
+                abortActiveOp_.store(false);
+                executeReturnHome();
                 break;
             case TaskType::Stop:
                 executeStop(false, false);

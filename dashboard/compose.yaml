@@ -42,7 +42,9 @@ services:
         RUN apt-get update && apt-get install -y --no-install-recommends build-essential ca-certificates cmake curl git libssl-dev pkg-config && rm -rf /var/lib/apt/lists/*
         COPY --from=daemon . /src
         COPY backend/edge-mock-vision.patch /tmp/edge-mock-vision.patch
+        COPY backend/edge-pause.patch /tmp/edge-pause.patch
         RUN cd /src && git apply /tmp/edge-mock-vision.patch
+        RUN cd /src && git apply /tmp/edge-pause.patch
         RUN cmake -S /src -B /build -DCMAKE_BUILD_TYPE=Release -DENABLE_ONNX_VISION=OFF -DFETCHCONTENT_QUIET=OFF -DCMAKE_INSTALL_PREFIX=/opt/edge
         RUN cmake --build /build -j4 && ctest --test-dir /build --output-on-failure && cmake --install /build
         FROM debian:bookworm-slim

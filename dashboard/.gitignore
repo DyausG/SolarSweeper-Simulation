@@ -14,6 +14,12 @@ yarn-error.log*
 pnpm-debug.log*
 .venv/
 __pycache__/
-/backend/data/
+/backend/data/*
+!/backend/data/sources/
+/backend/data/sources/*
+!/backend/data/sources/onemin-Canopy-2016.zip
+!/backend/data/sources/onemin-Ground-2016.zip
+!/backend/data/sources/onemin-Roof-2016.zip
+!/backend/data/sources/soiling_testbed_data.csv
 /Solar-Sweeper-Edge-Daemon/
 /backend/registry.json

@@ -1,0 +1,289 @@
+diff --git a/include/solaredge/Core/EventQueue.h b/include/solaredge/Core/EventQueue.h
+index 4b9b98f..58bfb1e 100644
+--- a/include/solaredge/Core/EventQueue.h
++++ b/include/solaredge/Core/EventQueue.h
+@@ -15,6 +15,8 @@ namespace sse::core {
+ // through one moodycamel queue by being wrapped in this variant.
+ using EventVariant = std::variant<
+     events::EvStart,
++    events::EvPause,
++    events::EvResume,
+     events::EvDebrisDetected,
+     events::EvSectorClear,
+     events::EvCleanComplete,
+diff --git a/include/solaredge/Core/Events.h b/include/solaredge/Core/Events.h
+index 71e362d..588a052 100644
+--- a/include/solaredge/Core/Events.h
++++ b/include/solaredge/Core/Events.h
+@@ -43,6 +43,17 @@ struct EvStart : tinyfsm::Event {
+     std::string runId;
+ };
+ 
++struct EvPause : tinyfsm::Event {
++    std::string commandId;
++    std::string runId;
++};
++
++struct EvResume : tinyfsm::Event {
++    std::string commandId;
++    std::string runId;
++    std::string pauseId;
++};
++
+ struct EvDebrisDetected : tinyfsm::Event {
+     int sectorId = 0;
+     DebrisType debrisType = DebrisType::Unknown;
+diff --git a/include/solaredge/Core/States.h b/include/solaredge/Core/States.h
+index 900279d..8560f6c 100644
+--- a/include/solaredge/Core/States.h
++++ b/include/solaredge/Core/States.h
+@@ -50,6 +50,8 @@ public:
+         std::chrono::steady_clock::time_point lastSweepDetectionTime{};
+ 
+         iface::CleanCommand pendingCleanCommand{};
++        std::string activeRunId;
++        std::string pauseCommandId;
+ 
+         std::string lastFaultReason;
+         std::string lastFaultCode = "ESTOP_TRIGGERED";
+@@ -97,6 +99,8 @@ public:
+     virtual void exit() {}
+ 
+     virtual void react(events::EvStart const&) {}
++    virtual void react(events::EvPause const&) {}
++    virtual void react(events::EvResume const&) {}
+     virtual void react(events::EvDebrisDetected const&) {}
+     virtual void react(events::EvSectorClear const&) {}
+     virtual void react(events::EvCleanComplete const&) {}
+@@ -119,6 +123,7 @@ public:
+     virtual void react(events::EvTick const&) {}
+ 
+ protected:
++    void RequestPause(const events::EvPause& event);
+     void AdvanceSectorOrFinish();
+     static void HandlePeriodicTelemetry(const char* stateName, int sector);
+     static void PublishStateStatus(const char* stateName, int sector);
+@@ -141,6 +146,7 @@ class Inspection;
+ class Sweeping;
+ class DryClean;
+ class WetClean;
++class Paused;
+ class Error;
+ class Hardware_Fault;
+ 
+@@ -169,6 +175,8 @@ public:
+         ctx.dirtCount = 0;
+         ctx.inferenceTimesMs.clear();
+         ctx.currentSectorIndex = startSector;
++        ctx.activeRunId = event.runId;
++        ctx.pauseCommandId.clear();
+         ctx.hasLastSweepDetection = false;
+         if (ctx.operationMode == "continuous_sweep") {
+             transit<Sweeping>();
+@@ -227,6 +235,8 @@ public:
+         transit<Error>();
+     }
+ 
++    void react(events::EvPause const& event) override { RequestPause(event); }
++
+     void react(events::EvCleanComplete const&) override {
+         if (IsEstopActive()) {
+             util::Logger::Warn("FSM", "discarded EvCleanComplete -- estop active");
+@@ -412,6 +422,8 @@ class Inspection : public EdgeStateMachine {
+ public:
+     using EdgeStateMachine::react;
+ 
++    void react(events::EvPause const& event) override { RequestPause(event); }
++
+     void entry() override {
+         util::Logger::Info("FSM", "Inspection: sector " + std::to_string(ctx.currentSectorIndex));
+         ctx.sectorStartTime = std::chrono::steady_clock::now();
+@@ -725,6 +737,41 @@ public:
+     }
+ };
+ 
++class Paused : public EdgeStateMachine {
++public:
++    using EdgeStateMachine::react;
++
++    void entry() override {
++        PublishStateStatus("Paused", ctx.currentSectorIndex);
++    }
++
++    void react(events::EvResume const& event) override {
++        if (IsEstopActive() || !ctx.networkAvailable || event.runId != ctx.activeRunId ||
++            event.pauseId != ctx.pauseCommandId || event.commandId.empty()) {
++            return;
++        }
++        ctx.pauseCommandId.clear();
++        if (ctx.network) {
++            ctx.network->setCommandContext(event.commandId, ctx.activeRunId);
++        }
++        transit<Inspection>();
++    }
++
++    void react(events::EvEmergencyStop const& event) override {
++        ctx.lastFaultCode = "ESTOP_TRIGGERED";
++        ctx.lastFaultReason = event.reason;
++        transit<Error>();
++    }
++
++    void react(events::EvNetworkLost const&) override { ctx.networkAvailable = false; }
++    void react(events::EvNetworkRestored const&) override { ctx.networkAvailable = true; }
++    void react(events::EvBootNetworkReady const&) override { ctx.networkAvailable = true; }
++
++    void react(events::EvTick const&) override {
++        HandlePeriodicTelemetry("Paused", ctx.currentSectorIndex);
++    }
++};
++
+ class Error : public EdgeStateMachine {
+ public:
+     using EdgeStateMachine::react;
+diff --git a/src/Config/Config.cpp b/src/Config/Config.cpp
+index 881b94d..f9b703d 100644
+--- a/src/Config/Config.cpp
++++ b/src/Config/Config.cpp
+@@ -237,6 +237,8 @@ MqttConfig ParseMqttConfig(const json& root) {
+     } else {
+         cfg.routes = {
+             {"cmd/start_clean", "START"},
++            {"cmd/pause", "PAUSE"},
++            {"cmd/resume", "RESUME"},
+             {"cmd/abort", "ABORT"},
+             {"cmd/reset", "RESET"},
+         };
+diff --git a/src/Core/StateMachine.cpp b/src/Core/StateMachine.cpp
+index 519b491..b012129 100644
+--- a/src/Core/StateMachine.cpp
++++ b/src/Core/StateMachine.cpp
+@@ -96,6 +96,14 @@ void EdgeStateMachine::HandlePeriodicTelemetry(const char* stateName, int sector
+     }
+ }
+ 
++void EdgeStateMachine::RequestPause(const events::EvPause& event) {
++    if (ctx.operationMode == "sector_stepped" && !IsEstopActive() && ctx.networkAvailable &&
++        !event.commandId.empty() && !event.runId.empty() && event.runId == ctx.activeRunId &&
++        ctx.currentSectorIndex + 1 < ctx.totalSectors) {
++        ctx.pauseCommandId = event.commandId;
++    }
++}
++
+ void EdgeStateMachine::AdvanceSectorOrFinish() {
+     if (ctx.network) {
+         long long sectorDurationMs = 0;
+@@ -141,6 +149,11 @@ void EdgeStateMachine::AdvanceSectorOrFinish() {
+         } else {
+             transit<Offline_Idle>();
+         }
++    } else if (!ctx.pauseCommandId.empty()) {
++        if (ctx.network) {
++            ctx.network->setCommandContext(ctx.pauseCommandId, ctx.activeRunId);
++        }
++        transit<Paused>();
+     } else {
+         transit<Inspection>();
+     }
+diff --git a/src/Network/MqttNetworkClient.cpp b/src/Network/MqttNetworkClient.cpp
+index 4013aac..d052e35 100644
+--- a/src/Network/MqttNetworkClient.cpp
++++ b/src/Network/MqttNetworkClient.cpp
+@@ -478,6 +478,21 @@ void MqttNetworkClient::dispatchAction(const std::string& action, const std::str
+ 
+     const std::string commandId = extractIdStr({"/command_id", "/commandId", "/data/command_id"});
+     const std::string runId = extractIdStr({"/run_id", "/runId", "/data/run_id"});
++    if (action == "PAUSE" || action == "RESUME") {
++        const auto expiresAt = util::JsonHelper::ExtractField<long long>(j, {"/expires_at_ms"}, 0);
++        if (commandId.empty() || runId.empty() || expiresAt < getTimestampMs()) {
++            return;
++        }
++        if (action == "PAUSE") {
++            queue_.push(events::EvPause{{}, commandId, runId});
++        } else {
++            const auto pauseId = extractIdStr({"/pause_id"});
++            if (!pauseId.empty()) {
++                queue_.push(events::EvResume{{}, commandId, runId, pauseId});
++            }
++        }
++        return;
++    }
+     if (!commandId.empty() || !runId.empty()) {
+         setCommandContext(commandId, runId);
+     }
+@@ -631,6 +646,11 @@ void MqttNetworkClient::publishStatus(const std::string& state, int sector) {
+     json j = {
+         {"device_id", config_.mqtt().clientId},
+         {"state", state},
++        {"pause_at_sector_boundary", config_.system().operationMode == "sector_stepped" &&
++            std::any_of(config_.mqtt().routes.begin(), config_.mqtt().routes.end(),
++                        [](const auto& route) { return route.action == "PAUSE"; }) &&
++            std::any_of(config_.mqtt().routes.begin(), config_.mqtt().routes.end(),
++                        [](const auto& route) { return route.action == "RESUME"; })},
+         {"current_sector", sector},
+         {"total_sectors", config_.system().totalSectors},
+         {"estop_latched", core::IsEstopActive()},
+diff --git a/tests/test_config_loader.cpp b/tests/test_config_loader.cpp
+index c8b70a4..2102445 100644
+--- a/tests/test_config_loader.cpp
++++ b/tests/test_config_loader.cpp
+@@ -79,7 +79,7 @@ TEST_CASE("Config validates protocol_mode, ports, thresholds, and camera_device
+     CHECK(derived.system().cleanTimeoutMs == 8000);
+     CHECK(derived.serial().protocolMode == "ascii_line");
+     CHECK(derived.vision().cameraDevice == "/dev/video2");
+-    CHECK(derived.mqtt().routes.size() == 3);
++    CHECK(derived.mqtt().routes.size() == 5);
+ 
+     // Invalid protocol_mode
+     CHECK_THROWS_AS(writeAndLoad(R"({
+diff --git a/tests/test_fsm_cleaning_cycle.cpp b/tests/test_fsm_cleaning_cycle.cpp
+index fad6035..6df7c9d 100644
+--- a/tests/test_fsm_cleaning_cycle.cpp
++++ b/tests/test_fsm_cleaning_cycle.cpp
+@@ -151,3 +151,47 @@ TEST_CASE("Normal EvCleanComplete does not blast stopActuators, while clean time
+     CHECK(net.lastAlertSeverity == "CRITICAL");
+     CHECK(net.lastAlertCode == "CLEAN_TIMEOUT");
+ }
++
++TEST_CASE("A pause completes its sector and resumes the same run at the next sector", "[fsm][cycle][pause]") {
++    BootToIdle(/*totalSectors=*/3);
++    EdgeStateMachine::dispatch(EvStart{{}, 0, "start-1", "run-1"});
++    EdgeStateMachine::dispatch(EvDebrisDetected{{}, 0, DebrisType::Dust});
++    REQUIRE(EdgeStateMachine::is_in_state<DryClean>());
++
++    EdgeStateMachine::dispatch(EvPause{{}, "pause-1", "run-1"});
++    CHECK(EdgeStateMachine::is_in_state<DryClean>());
++    EdgeStateMachine::dispatch(EvCleanComplete{{}, 0});
++    REQUIRE(EdgeStateMachine::is_in_state<Paused>());
++    CHECK(EdgeStateMachine::ctx.currentSectorIndex == 1);
++
++    EdgeStateMachine::dispatch(EvResume{{}, "resume-old", "run-1", "old-pause"});
++    EdgeStateMachine::dispatch(EvSectorClear{{}, 1});
++    CHECK(EdgeStateMachine::is_in_state<Paused>());
++    EdgeStateMachine::dispatch(EvNetworkLost{});
++    EdgeStateMachine::dispatch(EvResume{{}, "resume-offline", "run-1", "pause-1"});
++    CHECK(EdgeStateMachine::is_in_state<Paused>());
++    EdgeStateMachine::dispatch(EvNetworkRestored{});
++
++    EdgeStateMachine::dispatch(EvResume{{}, "resume-1", "run-1", "pause-1"});
++    REQUIRE(EdgeStateMachine::is_in_state<Inspection>());
++    CHECK(EdgeStateMachine::ctx.currentSectorIndex == 1);
++    CHECK(EdgeStateMachine::ctx.activeRunId == "run-1");
++    EdgeStateMachine::dispatch(EvSectorClear{{}, 1});
++    EdgeStateMachine::dispatch(EvPause{{}, "pause-final", "run-1"});
++    EdgeStateMachine::dispatch(EvSectorClear{{}, 2});
++    CHECK(EdgeStateMachine::is_in_state<Idle>());
++}
++
++TEST_CASE("An emergency stop overrides pause and prevents resume", "[fsm][cycle][pause]") {
++    BootToIdle();
++    EdgeStateMachine::dispatch(EvStart{{}, 0, "start-1", "run-1"});
++    EdgeStateMachine::dispatch(EvPause{{}, "pause-old", "run-old"});
++    EdgeStateMachine::dispatch(EvSectorClear{{}, 0});
++    REQUIRE(EdgeStateMachine::is_in_state<Inspection>());
++    EdgeStateMachine::dispatch(EvPause{{}, "pause-1", "run-1"});
++    EdgeStateMachine::dispatch(EvSectorClear{{}, 1});
++    REQUIRE(EdgeStateMachine::is_in_state<Paused>());
++    EdgeStateMachine::dispatch(EvEmergencyStop{{}, "operator"});
++    EdgeStateMachine::dispatch(EvResume{{}, "resume-1", "run-1", "pause-1"});
++    CHECK(EdgeStateMachine::is_in_state<Error>());
++}

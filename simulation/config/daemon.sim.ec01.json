@@ -7,7 +7,7 @@
     "queue_capacity_hint": 1024,
     "boot_timeout_ms": 280000,
     "boot_max_retries": 3,
-    "clean_timeout_ms": 60000,
+    "clean_timeout_ms": 120000,
     "operation_mode": "continuous_sweep",
     "inspection_timeout_ms": 5000,
     "sweep_dedup_distance_mm": 150.0,
@@ -38,6 +38,8 @@
     "cache_path": "/tmp/solar_edge_sim_cache.json",
     "routes": [
       { "topic": "cmd/start_clean", "action": "START" },
+      { "topic": "cmd/pause", "action": "PAUSE" },
+      { "topic": "cmd/resume", "action": "RESUME" },
       { "topic": "cmd/abort", "action": "ABORT" },
       { "topic": "cmd/reset", "action": "RESET" },
       { "topic": "commands", "action": "COMMAND" }

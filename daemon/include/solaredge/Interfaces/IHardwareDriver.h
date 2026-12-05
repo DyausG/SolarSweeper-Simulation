@@ -28,6 +28,11 @@ public:
     // Idempotent: safe to call repeatedly, including when already stopped.
     virtual void stopActuators() = 0;
 
+    // Optional virtual/gantry positioning hooks for continuous sector tracking
+    // and automatic end-of-cycle return-to-home.
+    virtual void advanceSector(int /*sectorId*/) {}
+    virtual void returnHome() {}
+
     // Symbolic in Phase 1 — the real halt already happened via the atomic
     // E-Stop flag before this is ever called. Real drivers may use this to
     // release/park hardware explicitly.

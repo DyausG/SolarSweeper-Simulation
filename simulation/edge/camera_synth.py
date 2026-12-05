@@ -166,7 +166,7 @@ class SyntheticOverheadCamera:
         img[self.panel_mask & busbar_y] = [95, 118, 148]
         return img
 
-    def capture(self, env: SolarPanelEnvironment, phys: GantryPhysics3D) -> np.ndarray:
+    def capture(self, env: SolarPanelEnvironment, phys: GantryPhysics3D, wet_mask: int = 0) -> np.ndarray:
         """Render synthetic RGB uint8 frame (368, 640, 3) from current plant state."""
         frame = self._base_frame.copy()
 
@@ -204,9 +204,24 @@ class SyntheticOverheadCamera:
         bridge_wx = 150.0 + phys.x_mm
         bridge_mask = (np.abs(self.wx_grid - bridge_wx) <= 12.0) & (np.abs(self.wy_grid) <= 430.0)
         roller_mask = (np.abs(self.wx_grid - bridge_wx) <= 25.0) & (np.abs(self.wy_grid) <= 315.0)
-        app_mask = (np.abs(self.wx_grid - (bridge_wx + self.cfg.applicator_x_offset_mm)) <= 5.0) & (np.abs(self.wy_grid) <= 315.0)
+        app_wx = bridge_wx + self.cfg.applicator_x_offset_mm
+        app_mask = (np.abs(self.wx_grid - app_wx) <= 5.0) & (np.abs(self.wy_grid) <= 315.0)
         frame[roller_mask] = [214, 140, 22]
-        frame[app_mask] = [56, 189, 248]
+        frame[app_mask] = [120, 134, 150]
+        if wet_mask:
+            for z in range(3):
+                if wet_mask & (1 << z):
+                    y0 = -315.0 + z * 210.0
+                    y1 = y0 + 210.0
+                    zone_y = (self.wy_grid >= y0) & (self.wy_grid <= y1)
+                    active_app = app_mask & zone_y
+                    spray_plume = (
+                        (np.abs(self.wx_grid - app_wx) <= 12.0)
+                        & (np.abs(self.wx_grid - app_wx) > 5.0)
+                        & zone_y
+                    )
+                    frame[active_app] = [56, 189, 248]
+                    frame[spray_plume] = frame[spray_plume] * 0.45 + np.array([56, 189, 248], dtype=np.float32) * 0.55
         frame[bridge_mask] = [180, 190, 205]
 
         # Lighting effects for Perception Challenge scenarios (Group B)

@@ -17,7 +17,7 @@
     "vision_engine": true,
     "hardware_fault_injection": false,
     "network_start_offline": false,
-    "vision_cycle_ms": 800,
+    "vision_cycle_ms": 1800,
     "cleaning_duration_ms": 500
   },
   "serial": {
@@ -73,6 +73,14 @@
       {
         "topic": "cmd/start_clean",
         "action": "START"
+      },
+      {
+        "topic": "cmd/pause",
+        "action": "PAUSE"
+      },
+      {
+        "topic": "cmd/resume",
+        "action": "RESUME"
       },
       {
         "topic": "cmd/abort",

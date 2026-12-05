@@ -3,7 +3,7 @@ import { api, ApiError, WS_URL } from "../services/api";
 import type { ActivityEntry } from "../types/activity";
 import type { AlertStatus, SolarAlert } from "../types/alert";
 import type { Device } from "../types/device";
-import type { CleaningHistoryEntry, CleaningRobot, RobotAction, RobotCommand, SectorResult } from "../types/robot";
+import type { CleaningHistoryEntry, CleaningRobot, RobotAction, RobotCommandResult, SectorResult } from "../types/robot";
 import type { DashboardSettings } from "../types/settings";
 import type { PortfolioSummary, SolarSite } from "../types/site";
 import type { TelemetryReading } from "../types/telemetry";
@@ -39,7 +39,7 @@ interface SolarDataContextValue extends Snapshot {
   connected: boolean;
   error: string;
   updateAlertStatus: (id: string, status: AlertStatus) => Promise<void>;
-  commandRobot: (id: string, action: RobotAction) => Promise<void>;
+  commandRobot: (id: string, action: RobotAction) => Promise<RobotCommandResult | undefined>;
   updateSettings: (settings: DashboardSettings) => Promise<boolean>;
 }
 
@@ -145,14 +145,18 @@ export function SolarDataProvider({ children }: { children: ReactNode }) {
 
   const commandRobot = useCallback(async (id: string, action: RobotAction) => {
     try {
-      const result = await api<RobotCommand>(`/robots/${encodeURIComponent(id)}/commands/${action}`, { method: "POST" });
+      const result = await api<RobotCommandResult>(`/robots/${encodeURIComponent(id)}/commands/${action}`, { method: "POST" });
       if (result.status === "Confirmed") {
-        const labels = { start: "Cleaning started", stop: "Stop latched", reset: "Fault reset confirmed" };
+        const labels = {
+          start: "Cleaning started", pause: "Cleaning paused", resume: "Cleaning resumed",
+          stop: "Stop latched", reset: "Fault reset confirmed"
+        };
         addToast(labels[action], `${id} reported the requested state.`, action === "stop" ? "warning" : "success");
       } else {
         const message = action === "stop" ? "Use the local emergency stop and check the machine." : "Check the robot state before retrying.";
         addToast("Robot command unconfirmed", message, "warning");
       }
+      return result;
     } catch (failure) {
       addToast("Robot command failed", errorMessage(failure), "error");
     }

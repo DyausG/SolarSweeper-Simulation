@@ -96,6 +96,14 @@ void EdgeStateMachine::HandlePeriodicTelemetry(const char* stateName, int sector
     }
 }
 
+void EdgeStateMachine::RequestPause(const events::EvPause& event) {
+    if (ctx.operationMode == "sector_stepped" && !IsEstopActive() && ctx.networkAvailable &&
+        !event.commandId.empty() && !event.runId.empty() && event.runId == ctx.activeRunId &&
+        ctx.currentSectorIndex + 1 < ctx.totalSectors) {
+        ctx.pauseCommandId = event.commandId;
+    }
+}
+
 void EdgeStateMachine::AdvanceSectorOrFinish() {
     if (ctx.network) {
         long long sectorDurationMs = 0;
@@ -141,6 +149,15 @@ void EdgeStateMachine::AdvanceSectorOrFinish() {
         } else {
             transit<Offline_Idle>();
         }
+
+        if (ctx.hardware) {
+            ctx.hardware->returnHome();
+        }
+    } else if (!ctx.pauseCommandId.empty()) {
+        if (ctx.network) {
+            ctx.network->setCommandContext(ctx.pauseCommandId, ctx.activeRunId);
+        }
+        transit<Paused>();
     } else {
         transit<Inspection>();
     }

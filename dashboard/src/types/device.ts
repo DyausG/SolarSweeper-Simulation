@@ -5,7 +5,7 @@ export type DeviceType =
   | "Irradiance Sensor"
   | "Solar Sweeper Robot";
 
-export type DeviceStatus = "Online" | "Offline" | "Warning" | "Cleaning" | "Emergency Stopped" | "Recorded";
+export type DeviceStatus = "Online" | "Offline" | "Warning" | "Cleaning" | "Paused" | "Emergency Stopped" | "Recorded";
 
 export interface Device {
   id: string;

@@ -15,6 +15,8 @@ namespace sse::core {
 // through one moodycamel queue by being wrapped in this variant.
 using EventVariant = std::variant<
     events::EvStart,
+    events::EvPause,
+    events::EvResume,
     events::EvDebrisDetected,
     events::EvSectorClear,
     events::EvCleanComplete,

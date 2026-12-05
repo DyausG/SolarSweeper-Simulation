@@ -237,6 +237,8 @@ MqttConfig ParseMqttConfig(const json& root) {
     } else {
         cfg.routes = {
             {"cmd/start_clean", "START"},
+            {"cmd/pause", "PAUSE"},
+            {"cmd/resume", "RESUME"},
             {"cmd/abort", "ABORT"},
             {"cmd/reset", "RESET"},
         };

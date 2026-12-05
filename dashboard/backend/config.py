@@ -24,7 +24,7 @@ METERS = {meter["id"]: meter for meter in REGISTRY.get("meters", [])}
 RECORDING = REGISTRY.get("recording") if DEMO else None
 TOPICS = {}
 for entries, kinds in (
-    (ROBOTS, ("status", "alert", "cycle_summary", "health", "detections", "clean_result")),
+    (ROBOTS, ("status", "alert", "cycle_summary", "health", "detections", "clean_result", "maintenance")),
     (METERS, ("power",)),
 ):
     for entry in entries.values():
@@ -43,6 +43,8 @@ for entries, kinds in (
 
 COMMANDS = {
     "start": ("cmd/start_clean", 1),
+    "pause": ("cmd/pause", 1),
+    "resume": ("cmd/resume", 1),
     "stop": ("cmd/abort", 2),
     "reset": ("cmd/reset", 1),
 }

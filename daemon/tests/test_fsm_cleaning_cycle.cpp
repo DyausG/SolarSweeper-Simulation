@@ -151,3 +151,47 @@ TEST_CASE("Normal EvCleanComplete does not blast stopActuators, while clean time
     CHECK(net.lastAlertSeverity == "CRITICAL");
     CHECK(net.lastAlertCode == "CLEAN_TIMEOUT");
 }
+
+TEST_CASE("A pause completes its sector and resumes the same run at the next sector", "[fsm][cycle][pause]") {
+    BootToIdle(/*totalSectors=*/3);
+    EdgeStateMachine::dispatch(EvStart{{}, 0, "start-1", "run-1"});
+    EdgeStateMachine::dispatch(EvDebrisDetected{{}, 0, DebrisType::Dust});
+    REQUIRE(EdgeStateMachine::is_in_state<DryClean>());
+
+    EdgeStateMachine::dispatch(EvPause{{}, "pause-1", "run-1"});
+    CHECK(EdgeStateMachine::is_in_state<DryClean>());
+    EdgeStateMachine::dispatch(EvCleanComplete{{}, 0});
+    REQUIRE(EdgeStateMachine::is_in_state<Paused>());
+    CHECK(EdgeStateMachine::ctx.currentSectorIndex == 1);
+
+    EdgeStateMachine::dispatch(EvResume{{}, "resume-old", "run-1", "old-pause"});
+    EdgeStateMachine::dispatch(EvSectorClear{{}, 1});
+    CHECK(EdgeStateMachine::is_in_state<Paused>());
+    EdgeStateMachine::dispatch(EvNetworkLost{});
+    EdgeStateMachine::dispatch(EvResume{{}, "resume-offline", "run-1", "pause-1"});
+    CHECK(EdgeStateMachine::is_in_state<Paused>());
+    EdgeStateMachine::dispatch(EvNetworkRestored{});
+
+    EdgeStateMachine::dispatch(EvResume{{}, "resume-1", "run-1", "pause-1"});
+    REQUIRE(EdgeStateMachine::is_in_state<Inspection>());
+    CHECK(EdgeStateMachine::ctx.currentSectorIndex == 1);
+    CHECK(EdgeStateMachine::ctx.activeRunId == "run-1");
+    EdgeStateMachine::dispatch(EvSectorClear{{}, 1});
+    EdgeStateMachine::dispatch(EvPause{{}, "pause-final", "run-1"});
+    EdgeStateMachine::dispatch(EvSectorClear{{}, 2});
+    CHECK(EdgeStateMachine::is_in_state<Idle>());
+}
+
+TEST_CASE("An emergency stop overrides pause and prevents resume", "[fsm][cycle][pause]") {
+    BootToIdle();
+    EdgeStateMachine::dispatch(EvStart{{}, 0, "start-1", "run-1"});
+    EdgeStateMachine::dispatch(EvPause{{}, "pause-old", "run-old"});
+    EdgeStateMachine::dispatch(EvSectorClear{{}, 0});
+    REQUIRE(EdgeStateMachine::is_in_state<Inspection>());
+    EdgeStateMachine::dispatch(EvPause{{}, "pause-1", "run-1"});
+    EdgeStateMachine::dispatch(EvSectorClear{{}, 1});
+    REQUIRE(EdgeStateMachine::is_in_state<Paused>());
+    EdgeStateMachine::dispatch(EvEmergencyStop{{}, "operator"});
+    EdgeStateMachine::dispatch(EvResume{{}, "resume-1", "run-1", "pause-1"});
+    CHECK(EdgeStateMachine::is_in_state<Error>());
+}

@@ -5,11 +5,11 @@
 
 # Solar Sweeper
 
-Solar Sweeper monitors solar sites and operates cleaning robots from the Capstone dashboard. React connects to a FastAPI backend over REST and WebSocket. The backend stores telemetry, alerts, operator commands, reports, and settings in SQLite. Mosquitto links the backend to the C++ Solar Sweeper Edge Daemon.
+Solar Sweeper is a solar monitoring and robot cleaning dashboard. It brings together measured solar production, weather observations, cleaning runs, device status, and alerts. React provides the dashboard, FastAPI and SQLite handle application data, and Mosquitto connects the backend to the C++ edge daemon.
 
-## Run the working demo
+## Run the demo
 
-From the Capstone directory, use Docker Desktop or Docker Engine with Compose v2 and Git.
+Install Git and Docker with Compose v2. From the Capstone folder, clone the edge daemon at the revision used by this project and start the services.
 
 ```bash
 git clone git@github.com:rohanmalhotracodes/Solar-Sweeper-Edge-Daemon.git
@@ -17,23 +17,28 @@ git -C Solar-Sweeper-Edge-Daemon checkout dfe057c6a0bfb2bdfab7b12c6acec62eca76d2
 docker compose up -d --build --wait
 ```
 
-Open [Solar Sweeper](http://localhost:8080/) and use **Fill demo credentials** or sign in with `admin@solarsweeper.com` and `admin123`. The demo runs the C++ daemon’s actual state machine and MQTT client with mock actuators and vision. The solar and weather pages use recorded NIST measurements. Cleaning Operations also shows a University of Cyprus field study. [Demo data sources and preparation](backend/datasets/README.md)
+Open [localhost:8080](http://localhost:8080/) and select **Fill demo credentials**, or sign in with `admin@solarsweeper.com` and `admin123`.
 
-1. Open **Cleaning Operations** and start a cycle when Sweeper-01 is idle. Watch its sector and check the completed run in Cleaning History.
-2. Open **Emergency Stop**, select Sweeper-01, and confirm a stop. The dashboard waits for the edge to report the latched stop. Select **Reset Fault** after the stop to rerun the daemon’s boot self-test.
-3. Review and resolve the event in **Alerts**. Use **Reports** for meter-derived totals, date-range filtering, CSV download, and the browser’s print or Save as PDF dialog.
+| Page | What to try |
+| --- | --- |
+| Overview and Telemetry | Compare recorded and expected generation. Select a meter to see its last recorded hour. |
+| Weather | View recorded ambient temperature, wind speed, and irradiance at the NIST arrays. |
+| Cleaning Operations | Select **Start Cleaning**. Select **Pause Cleaning** to finish the current sector and hold the run. Select **Resume Cleaning** to continue at the next sector. |
+| Emergency Stop and Alerts | Confirm an emergency stop on the demo rig, review its alert, and use **Reset Fault** to run the boot self-test. |
+| Reports | Export meter totals as CSV, print the report, or select **Recent Robot Runs** for recent cleaning cycles. |
 
-```bash
-docker compose ps
-docker compose logs -f app mqtt edge
-docker compose down
-```
+The demo uses the C++ state machine and MQTT client with mock vision and actuators. The Compose build applies [the mock vision patch](backend/edge-mock-vision.patch) and [the sector pause patch](backend/edge-pause.patch). The SQLite database, broker state, and edge cache persist in Docker volumes.
 
-Compose keeps the database, broker state and daemon cache in named volumes. The Docker build applies [the mock vision patch](backend/edge-mock-vision.patch) to the pinned daemon checkout. The daemon’s original ONNX archive URL returned 404 during setup, so the demo builds without ONNX and runs the remaining C++ tests. The standalone daemon checkout can still use its original build for hardware and ONNX when the required runtime and model files are available.
+## Demo data
 
-## Local development
+- **NIST Campus PV Arrays** supplies 127,262 one-minute measurements from the canopy, ground-mounted, and rooftop arrays from July 1 through July 30, 2016. Actual DC production is measured. Expected generation and power loss are model estimates. [NIST dataset](https://doi.org/10.18434/M3S67G)
+- **University of Cyprus** supplies the cleaning comparison. The demo shows 201 matched daylight intervals for uncleaned, seasonally cleaned, and daily-cleaned panels. [Zenodo dataset](https://zenodo.org/records/22960421)
 
-Run the broker and daemon in Docker and the app locally. Use Node 24 and Python 3.12.
+The four original downloads are in [`backend/data/sources/`](backend/data/sources). The app image uses the smaller prepared files in [`backend/datasets/`](backend/datasets). See the [data documentation](backend/datasets/README.md) for licenses, checksums, and preparation instructions.
+
+## Develop and verify locally
+
+Use Node 24 and Python 3.12. Start the broker and edge daemon in Docker and run FastAPI locally.
 
 ```bash
 docker compose up -d --build mqtt edge
@@ -43,36 +48,36 @@ npm ci
 SOLAR_MQTT_CLIENT_ID=solar-dashboard-dev .venv/bin/python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-In a second terminal, run `npm run dev` and open the Vite URL. Vite proxies the API and WebSocket to FastAPI. To serve a production build directly through FastAPI, run `npm run build` before starting Uvicorn.
+In another terminal, run `npm run dev` and open the Vite URL. Vite proxies the API and WebSocket to FastAPI. To serve the compiled frontend through FastAPI, run `npm run build`.
 
 ```bash
 .venv/bin/python -m backend.smoke
-# Use --url http://localhost:8000 if testing the locally served build.
+# For a local FastAPI instance, add --url http://127.0.0.1:8000.
+docker compose logs -f app mqtt edge
 ```
 
-The smoke test uses the demo rig to verify login, MQTT command confirmation, a completed cleaning cycle, emergency stop and reset, persistent alerts, WebSocket updates, settings, reporting, and logout.
+The smoke test covers login, cleaning commands and robot state, emergency stop and reset, reports, alerts, and WebSocket updates on the mock rig. Run `docker compose down` to stop the services.
 
 ## Connect deployed equipment
 
-Set `VITE_SITE_URL` to the public dashboard URL when building for deployment so link previews can use the branded share image.
+Copy [the registry example](backend/registry.example.json) to `backend/registry.json`. Match the site and device IDs to the deployed equipment. Set each robot's `deviceId` to the daemon’s MQTT `client_id`, then set `mock.network_client` to `false` in the daemon config to use MQTT. Registry entries can override command suffixes with `commandTopics` and telemetry suffixes with `telemetryTopics`.
 
-Copy [the registry example](backend/registry.example.json) to `backend/registry.json`. Set site and device IDs, site location, and each MQTT topic prefix to match the deployed equipment. The robot’s `deviceId` must match the daemon’s MQTT `client_id`. Set `mock.network_client` to `false` in the daemon configuration for MQTT. The dashboard uses the command and telemetry suffixes from the daemon’s current implementation. Set per-robot `commandTopics` or `telemetryTopics` overrides in the registry if the daemon uses custom suffixes.
-
-Set these values on the FastAPI host. For a deployment, use an authenticated broker with ACLs and expose FastAPI through HTTPS with WebSocket forwarding. The bundled broker and demo credentials are for the loopback demo.
+Sector pause and resume are available when the daemon advertises support in sector-stepped mode. Build the daemon with [the sector pause patch](backend/edge-pause.patch) and keep the `PAUSE` and `RESUME` routes when using a custom MQTT route list. Use the physical emergency stop for immediate intervention.
 
 | Variable | Purpose |
 | --- | --- |
-| `SOLAR_MODE=live` | Use registered equipment and suppress demonstration readings and forecasts |
-| `SOLAR_ADMIN_EMAIL`, `SOLAR_ADMIN_PASSWORD` | Operator credentials. Live mode requires a password of at least 12 characters |
-| `SOLAR_ORIGIN` | Public dashboard origin, for example `https://solar.example.com` |
-| `SOLAR_REGISTRY`, `SOLAR_DB` | Optional registry and SQLite file paths |
+| `SOLAR_MODE=live` | Use registered equipment and live readings |
+| `SOLAR_ADMIN_EMAIL`, `SOLAR_ADMIN_PASSWORD` | Operator credentials. Live mode requires a password of at least 12 characters. |
+| `SOLAR_ORIGIN` | Dashboard origin, such as `https://solar.example.com` |
+| `SOLAR_REGISTRY`, `SOLAR_DB` | Optional registry and SQLite paths |
 | `SOLAR_MQTT_HOST`, `SOLAR_MQTT_PORT` | Broker address |
-| `SOLAR_MQTT_USER`, `SOLAR_MQTT_PASSWORD` | Optional broker credentials |
+| `SOLAR_MQTT_USER`, `SOLAR_MQTT_PASSWORD` | Broker credentials |
 | `SOLAR_MQTT_TLS=1`, `SOLAR_MQTT_CA` | Broker TLS and optional CA file |
-| `SOLAR_MQTT_CLIENT_ID` | Persistent subscriber ID, default `solar-dashboard` |
-| `SOLAR_WEATHER_API_KEY` | Optional server-side API key for [WeatherAPI forecasts](https://www.weatherapi.com/docs/) in live mode or a demo registry without an archive |
+| `SOLAR_MQTT_CLIENT_ID` | Persistent subscriber ID. The default is `solar-dashboard`. |
+| `SOLAR_WEATHER_API_KEY` | Optional WeatherAPI forecasts in live mode or a demo registry without an archive |
+| `VITE_SITE_URL` | Public site URL at frontend build time for branded link previews |
 
-The daemon reports robot status, sectors, diagnostics, detections, cycle summaries, and faults. For live solar readings, register a separate meter that publishes JSON on its configured `<topicPrefix>/telemetry/power` with QoS 1. Use UTC epoch milliseconds for the end of each nonoverlapping interval. The following is an example payload.
+Use an authenticated broker with ACLs and expose FastAPI over HTTPS with WebSocket forwarding for a live deployment. For live solar telemetry, register a meter that publishes JSON to `<topicPrefix>/telemetry/power` with MQTT QoS 1. Use UTC epoch milliseconds for the end of each nonoverlapping measurement interval.
 
 ```json
 {
@@ -89,5 +94,3 @@ The daemon reports robot status, sectors, diagnostics, detections, cycle summari
   "irradianceWm2": 875
 }
 ```
-
-The dashboard shows available measurements and tracks start, emergency stop, and fault reset. Reset clears a recoverable fault through a boot self-test. The daemon protocol has no pause, resume-in-place, or return-to-base command. Use the local physical emergency stop for immediate intervention.

@@ -93,6 +93,7 @@ TEST_CASE("PicoCobsHardwareDriver executes boot handshake, clean, keepalive, and
 
     std::atomic<bool> simRunning{true};
     std::atomic<bool> sawMoveAbs{false};
+    std::atomic<int64_t> lastMoveXUm{-1};
     std::atomic<bool> sawWetZones{false};
     std::atomic<int> wetMask{0};
     std::atomic<bool> sawStop{false};
@@ -137,6 +138,8 @@ TEST_CASE("PicoCobsHardwareDriver executes boot handshake, clean, keepalive, and
                 ack.payloadJson = R"({"ok":1})";
             } else if (req.opcode == PicoCobsHardwareDriver::kOpMoveAbs) {
                 sawMoveAbs.store(true);
+                const auto j = json::parse(req.payloadJson);
+                lastMoveXUm.store(j.value("x_um", int64_t{-1}));
                 ack.payloadJson = R"({"ok":1})";
             } else if (req.opcode == PicoCobsHardwareDriver::kOpRoller) {
                 ack.payloadJson = R"({"ok":1})";
@@ -192,8 +195,15 @@ TEST_CASE("PicoCobsHardwareDriver executes boot handshake, clean, keepalive, and
     REQUIRE(std::holds_alternative<sse::events::EvCleanComplete>(ev));
     REQUIRE(std::get<sse::events::EvCleanComplete>(ev).sectorId == 2);
     REQUIRE(sawMoveAbs.load());
+    REQUIRE(lastMoveXUm.load() == 600000);
     REQUIRE(sawWetZones.load());
     REQUIRE(wetMask.load() == (1 << 1));
+
+    driver.returnHome();
+    for (int i = 0; i < 40 && lastMoveXUm.load() != 0; ++i) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(25));
+    }
+    REQUIRE(lastMoveXUm.load() == 0);
 
     driver.emergencyHalt();
     std::this_thread::sleep_for(std::chrono::milliseconds(200));

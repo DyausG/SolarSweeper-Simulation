@@ -30,6 +30,29 @@ PANEL_IMAGE_ASSETS: dict[str, Path] = {
     "img:soiled": DASHBOARD_DIR / "assets" / "panels" / "soiled_panel.png",
     "img:bird_droppings": DASHBOARD_DIR / "assets" / "panels" / "bird_droppings_panel.png",
 }
+MACHINE_SPECS: tuple[dict[str, str], ...] = (
+    {
+        "machine_id": "ec01",
+        "label": "EC01",
+        "device_uid": "SS-BOT-01",
+        "panel_style": "img:dirty",
+        "panel_label": "Dirty Panel (Mud/Dust)",
+    },
+    {
+        "machine_id": "ec02",
+        "label": "EC02",
+        "device_uid": "SS-BOT-02",
+        "panel_style": "img:soiled",
+        "panel_label": "Soiled Panel (Bird Droppings 1)",
+    },
+    {
+        "machine_id": "ec03",
+        "label": "EC03",
+        "device_uid": "SS-BOT-03",
+        "panel_style": "img:bird_droppings",
+        "panel_label": "Bird Droppings (Pure White BG)",
+    },
+)
 PANEL_STYLES = frozenset(("mono", "poly", "halfcut", "thinfilm", *PANEL_IMAGE_ASSETS))
 FAULTS = ("stall", "belt_slip", "roller_jam", "low_water", "leak", "watchdog_hang", "crc_noise", "network_outage")
 TERMINAL = ("COMPLETED", "STOPPED", "ERROR", "EMERGENCY_STOP")
@@ -343,14 +366,31 @@ class TelemetryRepository:
 class DigitalTwinOrchestrator:
     """Runs the live interactive 3D Digital Twin loop and companion simulated fleet."""
 
-    def __init__(self, initial_scenario: str = "SCN-A03", db_path: Path | str = ":memory:",
-                 external_daemon: bool = False) -> None:
+    def __init__(
+        self,
+        initial_scenario: str = "SCN-A03",
+        db_path: Path | str = ":memory:",
+        external_daemon: bool = False,
+        *,
+        device_uid: str = "SS-BOT-01",
+        machine_id: str = "ec01",
+        machine_label: str = "EC01",
+        panel_label: str = "",
+        initial_panel_style: str = "mono",
+        repo: TelemetryRepository | None = None,
+    ) -> None:
         self.cfg = load_baseline_config()
         self.external_daemon = external_daemon
+        self.device_uid = device_uid
+        self.machine_id = machine_id
+        self.machine_label = machine_label
+        self.panel_label = panel_label
+        self._default_panel_style = initial_panel_style
         self.broker = InProcessMQTTBroker()
-        self.repo = TelemetryRepository(db_path)
+        self._owns_repo = repo is None
+        self.repo = repo if repo is not None else TelemetryRepository(db_path)
         self._lock = threading.RLock()
-        self._cache_dir = tempfile.TemporaryDirectory(prefix="solarsweeper-workbench-")
+        self._cache_dir = tempfile.TemporaryDirectory(prefix=f"solarsweeper-{machine_id}-")
         self._snapshot_publisher = uuid4().hex
         self._snapshot_revision = 0
         self._world_revision = 0
@@ -359,13 +399,15 @@ class DigitalTwinOrchestrator:
         self.broker.subscribe("solarsweeper/+/telemetry", self._on_mqtt_telemetry)
 
         self.current_scenario_id = initial_scenario
-        self.selected_panel_style = "mono"
+        self.selected_panel_style = initial_panel_style
         self.running = False
         self.speed_multiplier = 2.0
         self._stop_event = threading.Event()
         self._thread: threading.Thread | None = None
         self._job_logged = False
         self._native_command: tuple[str, int] | None = None
+        self._next_maint_wall_s = 0.0
+        self._last_maint_key: tuple[float, float, float] | None = None
 
         # Companion fleet sites (simulated virtual devices alongside primary twin SS-BOT-01)
         self.companion_fleet = [
@@ -394,7 +436,7 @@ class DigitalTwinOrchestrator:
         spec = SCENARIO_CATALOGUE[scenario_id]
         self.current_scenario_id = spec.scenario_id
         self.spec = spec
-        self.selected_panel_style = "mono"
+        self.selected_panel_style = self._default_panel_style
         self.running = False
         self._job_logged = False
         self._world_active = self.external_daemon
@@ -416,6 +458,7 @@ class DigitalTwinOrchestrator:
             spec, cfg=self.cfg, telemetry_callback=self._publish_telemetry,
             cache_path=Path(self._cache_dir.name) / f"world-{self._world_revision}.jsonl",
         )
+        self.daemon.device_uid = self.device_uid
         self._display_camera = SyntheticOverheadCamera(self.cfg, seed=spec.seed)
         self._preview_vision = SolarVisionPipeline(self.cfg, self._display_camera)
 
@@ -434,7 +477,7 @@ class DigitalTwinOrchestrator:
         self._event("Loaded " + spec.scenario_id)
 
     def _refresh_preview_locked(self) -> None:
-        rgb = self._display_camera.capture(self.env, self.phys)
+        rgb = self._display_camera.capture(self.env, self.phys, wet_mask=int(self.pico.cmd_wet_mask))
         self._preview_camera_b64 = self._display_camera.frame_to_base64_png(rgb)
         self._live_camera_b64 = self._preview_camera_b64
         self._preview_report = self._preview_vision.inspect(rgb, self.phys.x_mm, 0)
@@ -449,9 +492,9 @@ class DigitalTwinOrchestrator:
                 and abs(self.phys.roller_rpm) <= 0.2 and all(flow == 0 for flow in self.hw.pump_flows_mL_s))
 
     def _native_status(self) -> tuple[str, int]:
-        for rec in reversed(self.repo.recent_daemon_telemetry("SS-BOT-01", 80)):
+        for rec in reversed(self.repo.recent_daemon_telemetry(self.device_uid, 80)):
             if (rec["topic"].endswith("telemetry/status")
-                    and rec["payload"].get("device_id") == "SS-BOT-01"):
+                    and rec["payload"].get("device_id") == self.device_uid):
                 return str(rec["payload"].get("state", "UNKNOWN")), int(rec["received_ns"])
         return "UNKNOWN", 0
 
@@ -474,7 +517,7 @@ class DigitalTwinOrchestrator:
     def _native_stop_status_locked(self, quiet_s: float) -> dict[str, Any]:
         gateway = getattr(self, "mqtt_gateway", None)
         bridge = getattr(self, "_pty_bridge", None)
-        record = gateway.active_stop() if gateway and hasattr(gateway, "active_stop") else None
+        record = gateway.active_stop(self.device_uid) if gateway and hasattr(gateway, "active_stop") else None
         requested = bool(record or (self._native_command and self._native_command[0] == "EMERGENCY_HALT"))
         acknowledged = bool(record and record["acked_at_ns"] is not None)
         observation = None
@@ -619,7 +662,7 @@ class DigitalTwinOrchestrator:
     def _send_native_locked(self, command: str, start_sector: int = 0) -> str:
         sent_ns = time.monotonic_ns()
         try:
-            command_id = self.mqtt_gateway.publish_command("SS-BOT-01", command, start_sector=start_sector)
+            command_id = self.mqtt_gateway.publish_command(self.device_uid, command, start_sector=start_sector)
         except (OSError, RuntimeError) as exc:
             if command == "START_CYCLE":
                 self.running = False
@@ -755,7 +798,7 @@ class DigitalTwinOrchestrator:
         wall_s = time.monotonic()
         if not self.external_daemon and wall_s >= self._next_camera_wall_s:
             self._next_camera_wall_s = wall_s + 0.2
-            rgb = self._display_camera.capture(self.env, self.phys)
+            rgb = self._display_camera.capture(self.env, self.phys, wet_mask=int(self.pico.cmd_wet_mask))
             self._live_camera_b64 = self._display_camera.frame_to_base64_png(rgb)
 
         if self._last_phase != self.daemon.fsm_state:
@@ -795,8 +838,40 @@ class DigitalTwinOrchestrator:
 
     def close(self) -> None:
         self.stop_background_loop()
-        self.repo.conn.close()
+        if self._owns_repo:
+            self.repo.conn.close()
         self._cache_dir.cleanup()
+
+    def publish_maintenance_snapshot(self, *, force: bool = False) -> None:
+        gateway = getattr(self, "mqtt_gateway", None)
+        if gateway is None or getattr(gateway, "connected", False) is not True:
+            return
+        wall_s = time.monotonic()
+        with self._lock:
+            m = self.env.metrics()
+            hw_s = self.hw.snapshot()
+            swept = round(float(m["coverage_pct"]), 1)
+            cleanliness = round(float(m["cleanliness_pct"]), 1)
+            reservoir = round(float(hw_s["reservoir_mL"]), 1)
+            water_used = round(float(m["water_delivered_mL"]), 1)
+            cap = round(float(self.cfg.reservoir_working_fill_mL), 1)
+            key = (swept, cleanliness, reservoir, water_used)
+            if not force and wall_s < self._next_maint_wall_s:
+                return
+            if not force and key == self._last_maint_key and wall_s < self._next_maint_wall_s + 4.0:
+                return
+            self._next_maint_wall_s = wall_s + 1.0
+            self._last_maint_key = key
+        gateway.publish_maintenance(
+            self.device_uid,
+            {
+                "swept_area_pct": swept,
+                "model_cleanliness_pct": cleanliness,
+                "reservoir_ml": reservoir,
+                "water_used_ml": water_used,
+                "reservoir_capacity_ml": cap,
+            },
+        )
 
     def _run_loop(self) -> None:
         budget = 0.0
@@ -810,6 +885,7 @@ class DigitalTwinOrchestrator:
                     if not (self._world_active and not self._world_paused):
                         break
                     self._step_locked(0.02)
+            self.publish_maintenance_snapshot()
             time.sleep(0.02)
 
     def get_state_payload(self, include_camera: bool = True) -> dict[str, Any]:
@@ -849,59 +925,100 @@ class DigitalTwinOrchestrator:
                     pending_rgb = None
                     pending_fid = -1
                     pending_cam = None
-                recs = self.repo.recent_daemon_telemetry("SS-BOT-01", 30)
+                recs = self.repo.recent_daemon_telemetry(self.device_uid, 60)
                 latest_det: dict[str, Any] | None = None
+                latest_cycle: dict[str, Any] | None = None
+                latest_clear_result = False
+                last_inf_ms: float | None = None
                 for rec in reversed(recs):
-                    if (rec["topic"].endswith("telemetry/status") and rec["payload"].get("device_id") == "SS-BOT-01"
+                    if (rec["topic"].endswith("telemetry/status") and rec["payload"].get("device_id") == self.device_uid
                             and time.monotonic_ns() - int(rec["received_ns"]) < NATIVE_STATUS_TIMEOUT_NS):
                         fsm_state = str(rec["payload"].get("state", fsm_state))
                         break
                 if fsm_state.lower() in ("error", "hardware_fault"):
-                    alerts = self.repo.recent_daemon_alerts("SS-BOT-01", 1)
+                    alerts = self.repo.recent_daemon_alerts(self.device_uid, 1)
                     if alerts:
                         fault_code = alerts[0]["code"]
                         fault_reason = alerts[0]["message"]
                 for rec in reversed(recs):
-                    if rec["topic"].endswith("telemetry/detections") and time.monotonic_ns() - int(rec["received_ns"]) < 1_500_000_000:
-                        latest_det = rec["payload"]
+                    topic = rec["topic"]
+                    pl = rec["payload"]
+                    if topic.endswith("telemetry/detections"):
+                        if last_inf_ms is None:
+                            last_inf_ms = float(pl.get("profiling", {}).get("inference_time_ms", 0.0))
+                        if latest_det is None and not latest_clear_result and latest_cycle is None:
+                            latest_det = pl
                         break
-                    if rec["topic"].endswith("telemetry/clean_result") and not rec["payload"].get("debris_detected", True):
-                        latest_det = None
-                        break
+                    if topic.endswith("telemetry/cycle_summary"):
+                        if last_inf_ms is None and isinstance(pl.get("avg_inference_latency_ms"), (int, float)):
+                            last_inf_ms = float(pl["avg_inference_latency_ms"])
+                        if latest_det is None and latest_cycle is None:
+                            latest_cycle = pl
+                    if topic.endswith("telemetry/clean_result"):
+                        if not pl.get("debris_detected", True) and latest_det is None and latest_cycle is None:
+                            latest_clear_result = True
+                glare_frac = round(float(self.env.glare_intensity), 3) if self.env.glare_enabled else 0.0
+                lens_occ = bool(self.env.lens_occlusion)
                 if latest_det is not None:
                     prof = latest_det.get("profiling", {})
-                    inf_ms = float(prof.get("inference_time_ms", 0.0))
+                    inf_ms = round(float(prof.get("inference_time_ms", 0.0)), 1)
                     dtype = str(latest_det.get("debris_type", "debris"))
                     conf = float(latest_det.get("confidence", 0.0))
-                    nozzle = int(latest_det.get("target_nozzle_id", 0))
+                    nozzle = max(0, min(2, int(latest_det.get("target_nozzle_id", 0))))
+                    is_wet = dtype in ("dirt", "bird_dropping")
                     bbox_px = latest_det.get("bbox_px", [0, 0, 0, 0])
                     frame_size = latest_det.get("frame_size", [640, 368])
+                    phys_x_mm = float(latest_det.get("physical_x_mm", self.phys.x_mm + 150.0))
+                    phys_y_mm = float(latest_det.get("physical_y_mm", -210.0 + nozzle * 210.0))
+                    cx_mm = max(40.0, min(1160.0, phys_x_mm - 150.0))
+                    cy_mm = max(40.0, min(590.0, phys_y_mm + 315.0))
+                    det_entry: dict[str, Any] = {
+                        "class": dtype,
+                        "confidence": conf,
+                        "target_nozzle_id": nozzle,
+                        "zone": nozzle,
+                        "bbox_px": bbox_px,
+                        "frame_size": frame_size,
+                        "x0_mm": round(cx_mm - 45.0, 1),
+                        "y0_mm": round(cy_mm - 45.0, 1),
+                        "x1_mm": round(cx_mm + 45.0, 1),
+                        "y1_mm": round(cy_mm + 45.0, 1),
+                    }
+                    active_mask = int(self.pico.cmd_wet_mask)
                     vision_d = {
-                        "recommended_action": "WET_CLEAN" if dtype == "dirt" else "DRY_CLEAN",
+                        "recommended_action": "WET_CLEAN" if is_wet else "DRY_CLEAN",
                         "estimated_dust_level": round(conf, 3),
-                        "glare_fraction": 0.0,
-                        "wet_zone_mask": (1 << max(0, min(2, nozzle))) if dtype == "dirt" else 0,
+                        "glare_fraction": glare_frac,
+                        "wet_zone_mask": active_mask if active_mask > 0 else ((1 << nozzle) if is_wet else 0),
                         "inference_latency_ms": inf_ms,
-                        "detections": [
-                            {
-                                "class": dtype,
-                                "confidence": conf,
-                                "target_nozzle_id": nozzle,
-                                "bbox_px": bbox_px,
-                                "frame_size": frame_size,
-                            }
-                        ],
+                        "lens_occlusion_suspected": lens_occ,
+                        "detections": [det_entry],
                     }
                 else:
+                    if latest_cycle is not None and fsm_state.lower() == "idle":
+                        action_label = "CYCLE COMPLETE"
+                    elif latest_clear_result:
+                        action_label = "SECTOR CLEAR"
+                    elif fsm_state.lower() == "inspection":
+                        action_label = "INSPECTING"
+                    elif fsm_state.lower() == "idle":
+                        action_label = "IDLE · READY"
+                    else:
+                        action_label = "MONITORING"
                     vision_d = {
-                        "recommended_action": "NO CURRENT DETECTION",
-                        "estimated_dust_level": None,
-                        "glare_fraction": None,
-                        "wet_zone_mask": None,
-                        "inference_latency_ms": None,
+                        "recommended_action": action_label,
+                        "estimated_dust_level": round(float(env_m["mean_residual_soiling"]), 3),
+                        "glare_fraction": glare_frac,
+                        "wet_zone_mask": int(self.pico.cmd_wet_mask),
+                        "inference_latency_ms": round(last_inf_ms, 1) if last_inf_ms is not None else None,
+                        "lens_occlusion_suspected": lens_occ,
                         "detections": [],
                     }
             payload = {
+                "machine_id": self.machine_id,
+                "machine_label": self.machine_label,
+                "device_uid": self.device_uid,
+                "panel_label": self.panel_label,
                 "scenario_id": self.current_scenario_id,
                 "scenario_name": self.spec.name,
                 "scenario_description": self.spec.description,
@@ -957,6 +1074,7 @@ class DigitalTwinOrchestrator:
                 "vision": vision_d,
                 "telemetry": self.daemon.last_telemetry,
                 "cmd_wet_mask": self.pico.cmd_wet_mask,
+                "active_wet_mask": int(self.pico.cmd_wet_mask),
                 "panel_style": self.selected_panel_style,
                 "camera_b64": camera_b64,
             }
@@ -1032,8 +1150,16 @@ class DigitalTwinOrchestrator:
         }
 
 
-def make_http_handler(orchestrator: DigitalTwinOrchestrator) -> type[BaseHTTPRequestHandler]:
-    """Build HTTP handler bound to the DigitalTwinOrchestrator instance."""
+def make_http_handler(
+    orchestrator_or_machines: DigitalTwinOrchestrator | dict[str, DigitalTwinOrchestrator],
+) -> type[BaseHTTPRequestHandler]:
+    """Build HTTP handler bound to one or more DigitalTwinOrchestrator instances."""
+    if isinstance(orchestrator_or_machines, dict):
+        machines = orchestrator_or_machines
+    else:
+        machines = {orchestrator_or_machines.machine_id: orchestrator_or_machines}
+    primary = next(iter(machines.values()))
+    robots_by_uid = {orch.device_uid: orch for orch in machines.values()}
 
     class DashboardHandler(BaseHTTPRequestHandler):
         def log_message(self, format: str, *args: Any) -> None:
@@ -1077,9 +1203,37 @@ def make_http_handler(orchestrator: DigitalTwinOrchestrator) -> type[BaseHTTPReq
             except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
                 pass
 
+        def _send_camera(self, target_orch: DigitalTwinOrchestrator, qs: dict[str, list[str]]) -> None:
+            world = qs.get("world", [""])[0]
+            at = qs.get("at", [""])[0]
+            png = target_orch.get_camera_png_bytes(
+                inspection=qs.get("view") == ["inspection"],
+                world=int(world) if world.isdecimal() else None,
+                inspected_at=int(at) if at.isdecimal() else None,
+            )
+            if png is None:
+                self.send_response(HTTPStatus.NO_CONTENT)
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+            else:
+                self.send_response(200)
+                self.send_header("Content-Type", "image/png")
+                self.send_header("Content-Length", str(len(png)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                try:
+                    self.wfile.write(png)
+                except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+                    pass
+
+        def _machine_from_qs(self, qs: dict[str, list[str]]) -> DigitalTwinOrchestrator | None:
+            mid = qs.get("machine", [""])[0].strip().lower()
+            return machines.get(mid) if mid else primary
+
         def do_GET(self) -> None:
             parsed = urlparse(self.path)
             path = parsed.path
+            qs = parse_qs(parsed.query)
 
             if path == "/" or path == "/index.html":
                 self._serve_static(DASHBOARD_DIR, "index.html")
@@ -1088,34 +1242,44 @@ def make_http_handler(orchestrator: DigitalTwinOrchestrator) -> type[BaseHTTPReq
             elif path.startswith("/cad_assets/"):
                 self._serve_static(CAD_ASSETS_DIR, path[len("/cad_assets/"):])
             elif path == "/healthz":
-                health = orchestrator.health()
-                self._send_json(health, HTTPStatus.OK if health["ready"] else HTTPStatus.SERVICE_UNAVAILABLE)
-            elif path == "/api/state":
-                qs = parse_qs(parsed.query)
-                hdr_cam = self.headers.get("X-Include-Camera", "1")
-                inc_cam = qs.get("include_camera", [hdr_cam])[0] != "0"
-                self._send_json(orchestrator.get_state_payload(include_camera=inc_cam))
-            elif path == "/api/camera":
-                qs = parse_qs(parsed.query)
-                world = qs.get("world", [""])[0]
-                at = qs.get("at", [""])[0]
-                png = orchestrator.get_camera_png_bytes(inspection=qs.get("view") == ["inspection"],
-                                                        world=int(world) if world.isdecimal() else None,
-                                                        inspected_at=int(at) if at.isdecimal() else None)
-                if png is None:
-                    self.send_response(HTTPStatus.NO_CONTENT)
-                    self.send_header("Cache-Control", "no-store")
-                    self.end_headers()
+                if len(machines) == 1:
+                    health = primary.health()
+                    self._send_json(health, HTTPStatus.OK if health["ready"] else HTTPStatus.SERVICE_UNAVAILABLE)
                 else:
-                    self.send_response(200)
-                    self.send_header("Content-Type", "image/png")
-                    self.send_header("Content-Length", str(len(png)))
-                    self.send_header("Cache-Control", "no-store")
-                    self.end_headers()
-                    try:
-                        self.wfile.write(png)
-                    except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
-                        pass
+                    statuses = {mid: orch.health() for mid, orch in machines.items()}
+                    ready = all(h["ready"] for h in statuses.values())
+                    self._send_json({"ready": ready, "machines": statuses},
+                                    HTTPStatus.OK if ready else HTTPStatus.SERVICE_UNAVAILABLE)
+            elif path == "/api/machines":
+                self._send_json({"machines": [orch.get_state_payload(include_camera=False) for orch in machines.values()]})
+            elif path.startswith("/api/machines/"):
+                parts = [p for p in path.split("/") if p]
+                if len(parts) == 4 and parts[3] in ("state", "camera"):
+                    target_orch = machines.get(parts[2])
+                    if target_orch is None:
+                        self.send_error(HTTPStatus.NOT_FOUND, "Unknown machine")
+                    elif parts[3] == "state":
+                        hdr_cam = self.headers.get("X-Include-Camera", "1")
+                        inc_cam = qs.get("include_camera", [hdr_cam])[0] != "0"
+                        self._send_json(target_orch.get_state_payload(include_camera=inc_cam))
+                    else:
+                        self._send_camera(target_orch, qs)
+                else:
+                    self.send_error(HTTPStatus.NOT_FOUND, "Unknown machine endpoint")
+            elif path == "/api/state":
+                target_orch = self._machine_from_qs(qs)
+                if target_orch is None:
+                    self.send_error(HTTPStatus.NOT_FOUND, "Unknown machine")
+                else:
+                    hdr_cam = self.headers.get("X-Include-Camera", "1")
+                    inc_cam = qs.get("include_camera", [hdr_cam])[0] != "0"
+                    self._send_json(target_orch.get_state_payload(include_camera=inc_cam))
+            elif path == "/api/camera":
+                target_orch = self._machine_from_qs(qs)
+                if target_orch is None:
+                    self.send_error(HTTPStatus.NOT_FOUND, "Unknown machine")
+                else:
+                    self._send_camera(target_orch, qs)
             elif path == "/api/scenarios":
                 items = [
                     {
@@ -1128,23 +1292,24 @@ def make_http_handler(orchestrator: DigitalTwinOrchestrator) -> type[BaseHTTPReq
                 ]
                 self._send_json({"scenarios": items})
             elif path == "/api/fleet":
-                self._send_json(orchestrator.get_fleet_payload())
+                self._send_json(primary.get_fleet_payload())
             elif path == "/api/telemetry":
-                self._send_json({"records": orchestrator.repo.recent_telemetry(40)})
+                self._send_json({"records": primary.repo.recent_telemetry(40)})
             elif path.startswith("/api/robots/"):
                 parts = [p for p in path.split("/") if p]
                 if len(parts) == 5 and parts[3] == "commands":
-                    rec = orchestrator.repo.get_command_lifecycle(parts[4])
+                    rec = primary.repo.get_command_lifecycle(parts[4])
                     if rec is None:
                         self.send_error(HTTPStatus.NOT_FOUND, "Command not found")
                     else:
                         self._send_json(rec)
                 elif len(parts) == 4 and parts[3] == "telemetry":
                     robot_id = parts[2]
+                    target_orch = robots_by_uid.get(robot_id, primary)
                     self._send_json({
                         "device_uid": robot_id,
-                        "telemetry": orchestrator.repo.recent_daemon_telemetry(robot_id, 60),
-                        "alerts": orchestrator.repo.recent_daemon_alerts(robot_id, 40),
+                        "telemetry": target_orch.repo.recent_daemon_telemetry(robot_id, 60),
+                        "alerts": target_orch.repo.recent_daemon_alerts(robot_id, 40),
                     })
                 else:
                     self.send_error(HTTPStatus.NOT_FOUND, "Unknown robot endpoint")
@@ -1155,57 +1320,77 @@ def make_http_handler(orchestrator: DigitalTwinOrchestrator) -> type[BaseHTTPReq
             path = urlparse(self.path).path
             try:
                 body = self._read_json_body()
-                with orchestrator._lock:
-                    result = self._control(path, body)
+                target_orch = self._resolve_post_target(path)
+                with target_orch._lock:
+                    result = self._control(path, body, target_orch)
                 self._send_json(result)
             except ControlError as exc:
                 self._send_json({"ok": False, "error": str(exc)}, exc.status)
             except (ValueError, TypeError, OverflowError, UnicodeDecodeError):
                 self._send_json({"ok": False, "error": "Invalid control request."}, HTTPStatus.BAD_REQUEST)
 
-        def _control(self, path: str, body: dict[str, Any]) -> dict[str, Any]:
-            action = path.removeprefix("/api/control/")
-            if not path.startswith("/api/control/"):
-                if path != "/api/robots/SS-BOT-01/commands":
-                    raise ControlError("Unknown control endpoint.", HTTPStatus.NOT_FOUND)
-                if not orchestrator.external_daemon:
+        def _resolve_post_target(self, path: str) -> DigitalTwinOrchestrator:
+            parts = [p for p in path.split("/") if p]
+            if len(parts) == 5 and parts[0] == "api" and parts[1] == "machines" and parts[3] == "control":
+                target_orch = machines.get(parts[2])
+                if target_orch is None:
+                    raise ControlError("Unknown machine.", HTTPStatus.NOT_FOUND)
+                return target_orch
+            if len(parts) == 4 and parts[0] == "api" and parts[1] == "robots" and parts[3] == "commands":
+                target_orch = robots_by_uid.get(parts[2])
+                if target_orch is None:
+                    raise ControlError("Unknown robot.", HTTPStatus.NOT_FOUND)
+                return target_orch
+            return primary
+
+        def _control(self, path: str, body: dict[str, Any], target_orch: DigitalTwinOrchestrator) -> dict[str, Any]:
+            parts = [p for p in path.split("/") if p]
+            if len(parts) == 4 and parts[0] == "api" and parts[1] == "robots" and parts[3] == "commands":
+                if not target_orch.external_daemon:
                     raise ControlError("The native MQTT gateway is unavailable.", HTTPStatus.SERVICE_UNAVAILABLE)
                 command = body.get("command")
                 if command == "START_CYCLE":
                     sector = body.get("start_sector", 0)
                     if type(sector) is not int or not 0 <= sector < 6:
                         raise ControlError("Invalid native start sector.", HTTPStatus.BAD_REQUEST)
-                    command_id = orchestrator.start(start_sector=sector)
+                    command_id = target_orch.start(start_sector=sector)
                 elif command == "EMERGENCY_HALT":
-                    command_id = orchestrator.trigger_estop()
+                    command_id = target_orch.trigger_estop()
                 else:
                     raise ControlError("Unsupported native workbench command.", HTTPStatus.BAD_REQUEST)
-                return {"ok": True, "command_id": command_id, "device_uid": "SS-BOT-01", "command": command}
+                return {"ok": True, "command_id": command_id, "device_uid": target_orch.device_uid, "command": command}
+
+            if len(parts) == 5 and parts[0] == "api" and parts[1] == "machines" and parts[3] == "control":
+                action = parts[4]
+            elif path.startswith("/api/control/"):
+                action = path.removeprefix("/api/control/")
+            else:
+                raise ControlError("Unknown control endpoint.", HTTPStatus.NOT_FOUND)
 
             # A delayed command from an old browser view cannot mutate a new virtual world.
-            if action != "estop" and "world" in body and body["world"] != orchestrator._world_revision:
+            if action != "estop" and "world" in body and body["world"] != target_orch._world_revision:
                 raise ControlError("The scenario changed. Refresh the current state before trying again.")
 
-            simple = {"start": orchestrator.start, "pause": orchestrator.pause, "resume": orchestrator.resume,
-                      "stop": orchestrator.stop, "reset": orchestrator.reset}
+            simple = {"start": target_orch.start, "pause": target_orch.pause, "resume": target_orch.resume,
+                      "stop": target_orch.stop, "reset": target_orch.reset}
             if action in simple:
                 command_id = simple[action]()
                 return {"ok": True, "command_id": command_id}
             if action == "load_scenario":
-                orchestrator.load_scenario(str(body.get("scenario_id", "")))
-                return {"ok": True, "scenario_id": orchestrator.current_scenario_id}
+                target_orch.load_scenario(str(body.get("scenario_id", "")))
+                return {"ok": True, "scenario_id": target_orch.current_scenario_id}
             if action == "speed":
-                orchestrator.set_speed(float(body.get("multiplier")))
-                return {"ok": True, "multiplier": orchestrator.speed_multiplier}
+                target_orch.set_speed(float(body.get("multiplier")))
+                return {"ok": True, "multiplier": target_orch.speed_multiplier}
             if action == "estop":
-                command_id = orchestrator.trigger_estop()
+                command_id = target_orch.trigger_estop()
                 return {"ok": True, "accepted": True, "command_id": command_id,
-                        "state": orchestrator.daemon.fsm_state, "stop_status": orchestrator.daemon.stop_status()}
+                        "state": target_orch.daemon.fsm_state, "stop_status": target_orch.daemon.stop_status()}
             if action == "inject_fault":
-                return {"ok": True, **orchestrator.inject_fault(str(body.get("fault", "")))}
+                return {"ok": True, **target_orch.inject_fault(str(body.get("fault", "")))}
             if action == "panel_image":
-                orchestrator.set_panel_image(str(body.get("style", "")))
-                return {"ok": True, "panel_style": orchestrator.selected_panel_style}
+                target_orch.set_panel_image(str(body.get("style", "")))
+                return {"ok": True, "panel_style": target_orch.selected_panel_style}
             raise ControlError("Unknown control endpoint.", HTTPStatus.NOT_FOUND)
 
     return DashboardHandler
@@ -1218,3 +1403,30 @@ def create_server(host: str = "127.0.0.1", port: int = 8080, initial_scenario: s
     orch.start_background_loop()
     server = ThreadingHTTPServer((host, port), make_http_handler(orch))
     return server, orch
+
+
+def create_multi_server(
+    host: str = "127.0.0.1",
+    port: int = 8080,
+    initial_scenario: str = "SCN-A03",
+    external_daemon: bool = False,
+    specs: tuple[dict[str, str], ...] = MACHINE_SPECS,
+) -> tuple[ThreadingHTTPServer, dict[str, DigitalTwinOrchestrator], TelemetryRepository]:
+    """Create and return a live HTTP server hosting EC01, EC02, and EC03 orchestrators."""
+    repo = TelemetryRepository(":memory:")
+    machines: dict[str, DigitalTwinOrchestrator] = {}
+    for spec in specs:
+        orch = DigitalTwinOrchestrator(
+            initial_scenario=initial_scenario,
+            external_daemon=external_daemon,
+            device_uid=spec["device_uid"],
+            machine_id=spec["machine_id"],
+            machine_label=spec["label"],
+            panel_label=spec["panel_label"],
+            initial_panel_style=spec["panel_style"],
+            repo=repo,
+        )
+        orch.start_background_loop()
+        machines[spec["machine_id"]] = orch
+    server = ThreadingHTTPServer((host, port), make_http_handler(machines))
+    return server, machines, repo

@@ -19,7 +19,7 @@ import { StatusBadge } from "../components/StatusBadge";
 import { useGeneration, type Timeframe } from "../hooks/useGeneration";
 import { useSolarData } from "../hooks/useSolarData";
 import type { SolarSite } from "../types/site";
-import { formatDateTime, formatKw, formatMw, formatPercent } from "../utils/format";
+import { formatDateTime, formatKw, formatMeasurement, formatMw, formatPercent } from "../utils/format";
 
 const timeframeOptions: Timeframe[] = ["Today", "7 Days", "30 Days"];
 
@@ -201,6 +201,24 @@ export function OverviewPage() {
                 <p className="mt-3 flex items-center justify-between text-sm text-slate-600">
                   Loss <span className="font-bold">{formatPercent(site.powerLossPct)}</span>
                 </p>
+                <div className="mt-2 space-y-1 border-t border-slate-200/80 pt-2 text-xs text-slate-600">
+                  <p className="flex items-center justify-between">
+                    <span>Swept area</span>
+                    <span className="font-bold text-slate-900">{formatMeasurement(site.sweptAreaPct, "%")}</span>
+                  </p>
+                  <p className="flex items-center justify-between">
+                    <span>Model cleanliness</span>
+                    <span className="font-bold text-slate-900">{formatMeasurement(site.modelCleanlinessPct, "%")}</span>
+                  </p>
+                  <p className="flex items-center justify-between">
+                    <span>Water used</span>
+                    <span className="font-bold text-slate-900">{formatMeasurement(site.waterUsedMl, " mL")}</span>
+                  </p>
+                  <p className="flex items-center justify-between">
+                    <span>Reservoir</span>
+                    <span className="font-bold text-slate-900">{formatMeasurement(site.reservoirMl, " mL")}</span>
+                  </p>
+                </div>
               </button>
             ))}
           </div>
@@ -242,6 +260,10 @@ export function OverviewPage() {
               <GaugeMetric label="Power Loss" value={formatPercent(selectedSite.powerLossPct)} />
               <GaugeMetric label="Panels" value={selectedSite.panels.toLocaleString()} />
               <GaugeMetric label="Robot State" value={selectedSite.robotState} />
+              <GaugeMetric label="Swept area" value={formatMeasurement(selectedSite.sweptAreaPct, "%")} />
+              <GaugeMetric label="Model cleanliness" value={formatMeasurement(selectedSite.modelCleanlinessPct, "%")} />
+              <GaugeMetric label="Water used" value={formatMeasurement(selectedSite.waterUsedMl, " mL")} />
+              <GaugeMetric label="Reservoir" value={formatMeasurement(selectedSite.reservoirMl, " mL")} />
             </div>
             <div className="rounded-lg border border-slate-200 p-4">
               <div className="mb-3 flex items-center gap-2 font-bold text-slate-900">

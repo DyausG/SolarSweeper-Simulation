@@ -51,6 +51,7 @@ class SimCameraSocketServer:
         fps: float = 10.0,
         calibration_id: int = 1,
         lock: threading.Lock | None = None,
+        pico: Any = None,
     ) -> None:
         self.socket_path = Path(socket_path)
         self.camera = camera
@@ -59,6 +60,7 @@ class SimCameraSocketServer:
         self.fps = fps
         self.calibration_id = calibration_id
         self._lock = lock
+        self.pico = pico
 
         self._srv_sock: socket.socket | None = None
         self._running = threading.Event()
@@ -121,6 +123,7 @@ class SimCameraSocketServer:
 
                     ctx = self._lock if self._lock is not None else contextlib.nullcontext()
                     with ctx:
+                        wet_mask = int(getattr(self.pico, "cmd_wet_mask", 0)) if self.pico is not None else 0
                         env_snap = SimpleNamespace(
                             NX=self.env.NX,
                             NY=self.env.NY,
@@ -144,7 +147,10 @@ class SimCameraSocketServer:
                             roller_angle_rad=self.phys.roller_angle_rad,
                             shaft_angle_rad=self.phys.shaft_angle_rad,
                         )
-                    rgb = self.camera.capture(env_snap, phys_snap)  # type: ignore[arg-type]
+                    if isinstance(self.camera, SyntheticOverheadCamera):
+                        rgb = self.camera.capture(env_snap, phys_snap, wet_mask=wet_mask)  # type: ignore[arg-type]
+                    else:
+                        rgb = self.camera.capture(env_snap, phys_snap)  # type: ignore[arg-type]
                     self.frame_id += 1
                     self.latest_rgb = rgb
                     self.latest_frame_id = self.frame_id

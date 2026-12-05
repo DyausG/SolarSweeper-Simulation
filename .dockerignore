@@ -14,6 +14,7 @@ simulation/reports
 design-baseline/hardware-v1/verification
 daemon/build
 dashboard/dist
+dashboard/backend/data/sources
 ml/reference/runs
 ml/reference/demo_output
 ml/reference/.ultralytics

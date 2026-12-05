@@ -478,6 +478,21 @@ void MqttNetworkClient::dispatchAction(const std::string& action, const std::str
 
     const std::string commandId = extractIdStr({"/command_id", "/commandId", "/data/command_id"});
     const std::string runId = extractIdStr({"/run_id", "/runId", "/data/run_id"});
+    if (action == "PAUSE" || action == "RESUME") {
+        const auto expiresAt = util::JsonHelper::ExtractField<long long>(j, {"/expires_at_ms"}, 0);
+        if (commandId.empty() || runId.empty() || expiresAt < getTimestampMs()) {
+            return;
+        }
+        if (action == "PAUSE") {
+            queue_.push(events::EvPause{{}, commandId, runId});
+        } else {
+            const auto pauseId = extractIdStr({"/pause_id"});
+            if (!pauseId.empty()) {
+                queue_.push(events::EvResume{{}, commandId, runId, pauseId});
+            }
+        }
+        return;
+    }
     if (!commandId.empty() || !runId.empty()) {
         setCommandContext(commandId, runId);
     }
@@ -631,6 +646,11 @@ void MqttNetworkClient::publishStatus(const std::string& state, int sector) {
     json j = {
         {"device_id", config_.mqtt().clientId},
         {"state", state},
+        {"pause_at_sector_boundary", config_.system().operationMode == "sector_stepped" &&
+            std::any_of(config_.mqtt().routes.begin(), config_.mqtt().routes.end(),
+                        [](const auto& route) { return route.action == "PAUSE"; }) &&
+            std::any_of(config_.mqtt().routes.begin(), config_.mqtt().routes.end(),
+                        [](const auto& route) { return route.action == "RESUME"; })},
         {"current_sector", sector},
         {"total_sectors", config_.system().totalSectors},
         {"estop_latched", core::IsEstopActive()},

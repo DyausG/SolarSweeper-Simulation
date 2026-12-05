@@ -8,6 +8,7 @@
 !backend/datasets/*.csv.gz
 !backend/datasets/*.json
 !backend/edge-mock-vision.patch
+!backend/edge-pause.patch
 !src/
 !src/**
 !public/

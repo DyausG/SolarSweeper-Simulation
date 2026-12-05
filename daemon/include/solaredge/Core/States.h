@@ -50,6 +50,8 @@ public:
         std::chrono::steady_clock::time_point lastSweepDetectionTime{};
 
         iface::CleanCommand pendingCleanCommand{};
+        std::string activeRunId;
+        std::string pauseCommandId;
 
         std::string lastFaultReason;
         std::string lastFaultCode = "ESTOP_TRIGGERED";
@@ -97,6 +99,8 @@ public:
     virtual void exit() {}
 
     virtual void react(events::EvStart const&) {}
+    virtual void react(events::EvPause const&) {}
+    virtual void react(events::EvResume const&) {}
     virtual void react(events::EvDebrisDetected const&) {}
     virtual void react(events::EvSectorClear const&) {}
     virtual void react(events::EvCleanComplete const&) {}
@@ -119,6 +123,7 @@ public:
     virtual void react(events::EvTick const&) {}
 
 protected:
+    void RequestPause(const events::EvPause& event);
     void AdvanceSectorOrFinish();
     static void HandlePeriodicTelemetry(const char* stateName, int sector);
     static void PublishStateStatus(const char* stateName, int sector);
@@ -141,6 +146,7 @@ class Inspection;
 class Sweeping;
 class DryClean;
 class WetClean;
+class Paused;
 class Error;
 class Hardware_Fault;
 
@@ -169,6 +175,8 @@ public:
         ctx.dirtCount = 0;
         ctx.inferenceTimesMs.clear();
         ctx.currentSectorIndex = startSector;
+        ctx.activeRunId = event.runId;
+        ctx.pauseCommandId.clear();
         ctx.hasLastSweepDetection = false;
         if (ctx.operationMode == "continuous_sweep") {
             transit<Sweeping>();
@@ -226,6 +234,8 @@ public:
         }
         transit<Error>();
     }
+
+    void react(events::EvPause const& event) override { RequestPause(event); }
 
     void react(events::EvCleanComplete const&) override {
         if (IsEstopActive()) {
@@ -411,6 +421,8 @@ public:
 class Inspection : public EdgeStateMachine {
 public:
     using EdgeStateMachine::react;
+
+    void react(events::EvPause const& event) override { RequestPause(event); }
 
     void entry() override {
         util::Logger::Info("FSM", "Inspection: sector " + std::to_string(ctx.currentSectorIndex));
@@ -722,6 +734,41 @@ public:
             return;
         }
         HandlePeriodicTelemetry("WetClean", ctx.currentSectorIndex);
+    }
+};
+
+class Paused : public EdgeStateMachine {
+public:
+    using EdgeStateMachine::react;
+
+    void entry() override {
+        PublishStateStatus("Paused", ctx.currentSectorIndex);
+    }
+
+    void react(events::EvResume const& event) override {
+        if (IsEstopActive() || !ctx.networkAvailable || event.runId != ctx.activeRunId ||
+            event.pauseId != ctx.pauseCommandId || event.commandId.empty()) {
+            return;
+        }
+        ctx.pauseCommandId.clear();
+        if (ctx.network) {
+            ctx.network->setCommandContext(event.commandId, ctx.activeRunId);
+        }
+        transit<Inspection>();
+    }
+
+    void react(events::EvEmergencyStop const& event) override {
+        ctx.lastFaultCode = "ESTOP_TRIGGERED";
+        ctx.lastFaultReason = event.reason;
+        transit<Error>();
+    }
+
+    void react(events::EvNetworkLost const&) override { ctx.networkAvailable = false; }
+    void react(events::EvNetworkRestored const&) override { ctx.networkAvailable = true; }
+    void react(events::EvBootNetworkReady const&) override { ctx.networkAvailable = true; }
+
+    void react(events::EvTick const&) override {
+        HandlePeriodicTelemetry("Paused", ctx.currentSectorIndex);
     }
 };
 

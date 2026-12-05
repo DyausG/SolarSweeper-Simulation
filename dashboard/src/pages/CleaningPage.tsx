@@ -48,8 +48,8 @@ export function CleaningPage() {
         <StatCard title="Pump Runtime Today" value={`${completed.reduce((sum, row) => sum + (row.pumpUptimeSec ?? 0), 0).toFixed(1)} s`}
           subtitle="Across completed cycles" icon={Waves} tone="blue" />
       </div>
-      <div className="mt-6 grid gap-4 xl:grid-cols-2">
-        {robots.map((robot) => <RobotCard key={robot.id} robot={robot} timeZone={settings.timezone} onStart={(id) => commandRobot(id, "start")} />)}
+      <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {robots.map((robot) => <RobotCard key={robot.id} robot={robot} timeZone={settings.timezone} onCommand={commandRobot} />)}
         {!robots.length ? <p className="text-sm text-slate-600">No robots are registered.</p> : null}
       </div>
       <section className="mt-6 rounded-lg border border-slate-200 bg-white p-5 shadow-card">

@@ -9,7 +9,7 @@ from urllib.request import Request, urlopen
 
 import numpy as np
 
-from simulation.cloud.broker_backend import create_server
+from simulation.cloud.broker_backend import MACHINE_SPECS, create_multi_server, create_server
 from simulation.edge.camera_synth import SyntheticOverheadCamera
 
 
@@ -109,3 +109,46 @@ class WorkbenchControls(unittest.TestCase):
         self.assertEqual(state["stop_status"]["confirmation"], "REQUESTED")
         self.assertFalse(state["stop_status"]["request_acknowledged"])
         self.assertFalse(state["stop_status"]["outputs_confirmed"])
+
+
+class MultiMachineWorkbenchTests(unittest.TestCase):
+    def test_three_machines_independent_panel_images_and_controls(self):
+        server, machines, repo = create_multi_server(port=0, initial_scenario="SCN-A03")
+        server_thread = threading.Thread(target=server.serve_forever, daemon=True)
+        server_thread.start()
+        self.addCleanup(repo.conn.close)
+        for orch in machines.values():
+            self.addCleanup(orch.close)
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        base = f"http://127.0.0.1:{server.server_address[1]}"
+
+        with urlopen(base + "/api/machines", timeout=4) as response:
+            payload = json.load(response)["machines"]
+        self.assertEqual(
+            [(m["machine_id"], m["device_uid"], m["panel_style"]) for m in payload],
+            [(s["machine_id"], s["device_uid"], s["panel_style"]) for s in MACHINE_SPECS],
+        )
+
+        # Start EC02 independently; EC01 and EC03 must remain idle.
+        req = Request(
+            base + "/api/machines/ec02/control/start",
+            method="POST",
+            data=b"{}",
+            headers={"Content-Type": "application/json"},
+        )
+        with urlopen(req, timeout=4) as response:
+            self.assertTrue(json.load(response)["ok"])
+
+        with urlopen(base + "/api/machines", timeout=4) as response:
+            phases = {m["machine_id"]: m["interaction"]["phase"] for m in json.load(response)["machines"]}
+        self.assertEqual(phases["ec01"], "idle")
+        self.assertEqual(phases["ec02"], "running")
+        self.assertEqual(phases["ec03"], "idle")
+
+        with urlopen(base + "/api/machines/ec03/camera", timeout=4) as response:
+            self.assertTrue(response.read().startswith(b"\x89PNG"))
+
+        with urlopen(base + "/", timeout=4) as response:
+            html = response.read().decode("utf-8")
+        self.assertNotIn('data-feed="inspection"', html)
